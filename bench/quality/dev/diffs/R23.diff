@@ -1,0 +1,10 @@
+diff --git a/accounts/views.py b/accounts/views.py
+--- a/accounts/views.py
++++ b/accounts/views.py
+@@ -1,6 +1,5 @@
+ from django_ratelimit.decorators import ratelimit
+ 
+ 
+-@ratelimit(key="ip", rate="5/m", block=True)
+ def signin(request):
+     return do_signin(request)

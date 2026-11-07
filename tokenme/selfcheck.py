@@ -25,6 +25,7 @@ def run() -> int:
     check("is_estimate-~est", estimate.is_estimate("~est"))
     check("is_estimate-None", estimate.is_estimate(None))
     check("is_estimate-tiktoken-false", not estimate.is_estimate("tiktoken:cl100k_base"))
+    check("is_estimate-given-false", not estimate.is_estimate("given"))
     check("count_for_model-gpt4o-tuple", len(estimate.count_for_model("hi", "gpt-4o")) == 2)
 
     # ── quality false-positives ───────────────────────────────────────────────
@@ -48,10 +49,25 @@ def run() -> int:
     cdiff = "@@\n-    if not is_admin(user):\n+    if True:\n"
     rc = quality.scan_diff(cdiff)
     check("qtp-const-guard", not rc["ok"], rc)
-    cross = "@@\n-    if not authorize(user): raise Forbidden()\n@@\n+    auth_config = {}\n"
+    # the other hunk re-adds a real matching signal (TM-06)
+    cross = ("@@\n-    if not authorize(user): raise Forbidden()\n"
+             "@@\n+    authorize(admin)\n")
     check("qtp-per-hunk-not-cancelled", not quality.scan_diff(cross)["ok"])
     check("qtp-risk-key", "risk" in rv)
     check("qtp-language-key", "language" in rv)
+
+    # ── quality rule table (P3-8): every rule's own examples ──────────────────
+    for failure in quality.check_rule_examples():
+        check("qrule-example", False, failure)
+    check("qsev-max-not-sum", quality.scan_diff(
+        "@@\n-    assert a\n-    assert b\n-    assert c\n")["risk"] == "medium")
+    rlock = quality.scan_before_after(
+        "def w(db):\n    lock.acquire()\n    try:\n        db.put()\n    finally:\n"
+        "        lock.release()\n",
+        "def w(db):\n    lock.acquire()\n    db.put()\n    lock.release()\n", path="w.py")
+    check("qast-finally-high", ("w.py", 5, "error_handling", "high") in
+          [(i["file"], i["line"], i["category"], i["severity"]) for i in rlock["items"]], rlock)
+    check("qast-engine", "ast" in rlock["engines"], rlock["engines"])
 
     # ── scan_before_after (proper difflib, #4) ────────────────────────────────
     before = "def foo():\n    if not validate(x):\n        raise ValueError()\n    return x\n"
@@ -84,6 +100,12 @@ def run() -> int:
         check("tracker-metric", regression["metric"] == "command_output_reduction")
         check("is_day_bucket-true", tracker.is_day_bucket("day-20260619"))
         check("is_day_bucket-false", not tracker.is_day_bucket("selftest"))
+        check("safe-session-traversal-hashed",
+              tracker.safe_session_id("../../x").startswith("h-"))
+        raw_only = tracker.record(kind="x", raw_tokens=10, layer=3)
+        check("tracker-raw-only-unknown-kept",
+              raw_only["measurement_status"] == "unknown_kept"
+              and raw_only["saved"] is None, raw_only)
         os.environ.pop("TOKENME_HOME", None)
         os.environ.pop("TOKENME_SESSION", None)
 

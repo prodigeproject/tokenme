@@ -1,0 +1,12 @@
+{
+  "session_id": "codex-probe",
+  "turn_id": "turn-1",
+  "hook_event_name": "PostModelRequest",
+  "status": "completed",
+  "error": null,
+  "token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "_provenance": "docs-derived: shape and values transcribed from the official docs fetched 2026-11-06, NOT captured from a live session. Placeholder ids and paths. Replace with scripts/host_spike/run_spike.py --live output."
+}

@@ -1,0 +1,30 @@
+{
+  "session_id": "fx-payloads",
+  "transcript_path": "/home/user/.claude/projects/x/fx.jsonl",
+  "cwd": "/home/user/project",
+  "permission_mode": "default",
+  "hook_event_name": "PostToolUse",
+  "tool_use_id": "toolu_fx",
+  "tool_name": "mcp__issues__get",
+  "tool_input": {
+    "id": 1
+  },
+  "tool_response": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"id\": 1, \"title\": \"t\"}"
+      }
+    ],
+    "isError": false
+  },
+  "_provenance": "anonymised: key structure of Claude Code tool results observed in local transcripts (toolUseResult) and the documented hook payloads; all values are synthetic placeholders",
+  "_expect": {
+    "kind": "tool_call",
+    "layer": 3,
+    "label": "mcp__issues__get",
+    "channels": [
+      "content[].text"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+# P3-4 held-out corpus seal: sha256 of manifest.json (which holds the facts)
+# and every item file. Written by bench/offline/build_seed.py.
+# STATUS: SEED (h2h, auditor-built); not a confirmatory batch.
+d42a1c501b5840acb9f18ba6ce9e491fb8671c60daebad094045f9f1302379bd  ../../_cleanroom/h2h/corpus/cargo_test_pass.txt
+4a3ba2c1dfb27110fe8e826ac6b4502d423f8458d6bc340c420486f20f7128e8  ../../_cleanroom/h2h/corpus/git_diff_rtk.txt
+6b69b4c0360ef8d2cc3ee747d0fc72d9a6192d78bfc8e89c038e3521a7efa607  ../../_cleanroom/h2h/corpus/git_diff_ts.txt
+b498dd3c1361873582ffac691d13b84de4c887326eac42dca561bc76d35f473a  ../../_cleanroom/h2h/corpus/git_log_stat.txt
+145dc62218d5272f0bc0da10312d188b96f038498850f81a5ddd9582cb4b717b  ../../_cleanroom/h2h/corpus/git_status.txt
+569e776562ac56a395bb98d803fcc1aac1bd5dc5b60d3e925e6c9d662b0bf2af  ../../_cleanroom/h2h/corpus/ls_listing.txt
+de967487fe9003d98e0295be9da48e48401c6ddcc2e04f56a13cb619c436f137  ../../_cleanroom/h2h/corpus/pytest_fail_default.txt
+ea35c338e1f8c13660a6fdd0af02f717fa14d00617398adf850eb4433bd16240  ../../_cleanroom/h2h/corpus/pytest_fail_masked.txt
+ea35c338e1f8c13660a6fdd0af02f717fa14d00617398adf850eb4433bd16240  ../../_cleanroom/h2h/corpus/pytest_fail_verbose.txt
+3bc7bf084faf3768f8d08a4ecdd5088da62506628e60d067218449a09cb02f18  ../../_cleanroom/h2h/corpus/python_traceback.txt
+6b9665be85a0fe6aa0648d761112c269f93bc3aba64efbfb0e0468d6a61d0693  ../../_cleanroom/h2h/corpus/read_runner_rs.txt
+6cd3824ddd416f408049a450fcbf7543a9b488f036f52ee899a4ddc07ee3672b  ../../_cleanroom/h2h/corpus/rg_search.txt
+f4783190c79b9e3a4e76729eccc21cbd23199c96df5d65dec7cf26fbecb9d8ae  ../../_cleanroom/h2h/corpus/service_log.txt
+6f2360b99ef98f5911357ed820644a28afee15b67c88122a25642b8547a0db7a  ../../_cleanroom/h2h/corpus/verbose_prose.txt
+7cbbaeea9ba61c0643613863df7f11db0fc32920654d7ae1ea7ab11ab6f3180d  manifest.json

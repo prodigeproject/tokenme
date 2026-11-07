@@ -1,0 +1,14 @@
+{
+  "name": "tokenme",
+  "owner": {
+    "name": "TokenMe maintainers"
+  },
+  "description": "TokenMe: local token tracking hooks and skill.",
+  "plugins": [
+    {
+      "name": "tokenme",
+      "source": "./",
+      "description": "Local token tracking hooks (PostToolUse, Stop), opt-in policy injection hooks (SessionStart, SubagentStart; off unless TOKENME_POLICY is set) and the tokenme skill."
+    }
+  ]
+}

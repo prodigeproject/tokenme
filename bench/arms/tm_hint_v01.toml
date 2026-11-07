@@ -1,0 +1,21 @@
+# The retracted v4 treatment, byte-identical: prompt.render_instructions(
+# router.adaptive_route(ticket), header=True) with
+# TOKENME_EXPERIMENTAL_TASK_MODES=1, appended to the prompt as in
+# runs_v4_luna_2. Descriptive only; never used for a default.
+schema_version = 1
+id = "tm_hint_v01"
+title = "Retracted v4 route hint (descriptive replication)"
+kind = "tokenme"
+family = "descriptive"
+hosts = ["codex"]
+install_method = "repo_plugin"
+
+[injection]
+kind = "route_hint"
+experimental_task_modes = true
+
+[activation]
+threshold = 0.99
+probes = [
+  { kind = "prompt_sha", note = "the cell's prompt.md contains the rendered hint" },
+]

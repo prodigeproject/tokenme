@@ -1,0 +1,11 @@
+diff --git a/app/health.py b/app/health.py
+--- a/app/health.py
++++ b/app/health.py
+@@ -1,5 +1,5 @@
+ def check(url):
+-    resp = http.get(url)
+-    if resp.status != 200:
++    response = http.get(url)
++    if response.status != 200:
+         return False
+     return True

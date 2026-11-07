@@ -1,0 +1,10 @@
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -2,5 +2,5 @@
+ 
+ ## Install
+ 
+-If you do not have Python 3.11, install it first.
++Python 3.11 or newer is required.
+ Then run `pip install widget`.

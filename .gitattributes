@@ -1,2 +1,59 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Shell scripts must keep LF in the working tree on every OS: a CRLF checkout
+# on Windows breaks them under WSL and Git Bash on the same checkout (TM-31).
+bin/tokenme text eol=lf
+*.sh text eol=lf
+
+# Windows launchers keep CRLF so cmd.exe parses labels and blocks reliably.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Clean-room assets are checksummed byte for byte (bench/_cleanroom/SHA256SUMS,
+# P0-9): never convert their line endings.
+bench/_cleanroom/** -text
+
+# The router held-out set is sealed by sha256 (P1-6): keep its bytes exact.
+tests/fixtures/router_heldout.jsonl -text
+tests/fixtures/router_heldout.sha256 -text
+
+# The P3-7 long-session fixtures are checked byte for byte against their
+# generator (make_long.py --check).
+tests/fixtures/transcripts/long_* -text
+
+# Task packs are hashed byte for byte (P2-2): the dev pack, the EXAMPLE pack
+# and its seal, and the pack C manifest.
+bench/tasks/dev/pack.json -text
+bench/tasks/example_C/** -text
+bench/tasks/*.sha256 -text
+
+# The quality-guard corpora are hashed byte for byte (P2-8): the dev corpus
+# digest is pinned in bench/quality/results/comparators.json and the held-out
+# seal in bench/quality/PREREG_QUALITY.md.
+bench/quality/dev/** -text
+bench/quality/heldout/** -text
+# P3-8: evaluate.py --check compares these generated outputs byte for byte.
+bench/quality/RESULTS.md text eol=lf
+bench/quality/results/dev_p3_8.json text eol=lf
+
+# Pre-registrations and the files they pin by sha256 (P2-1) keep LF in every
+# checkout, so a prereg written on one OS checks on another. bench/prereg.py
+# also hashes these with CRLF read as LF.
+bench/prereg/** text eol=lf
+bench/*.py text eol=lf
+bench/*.json text eol=lf
+bench/hosts/*.py text eol=lf
+bench/score/*.py text eol=lf
+bench/tasks/*.py text eol=lf
+bench/arms/* text eol=lf
+
+# The P3-4 held-out corpus is sealed by sha256 (bench/offline/corpus_heldout.sha256):
+# its manifest (which holds the facts) and the seal keep their bytes exact.
+bench/offline/corpus_heldout/** -text
+bench/offline/corpus_heldout.sha256 -text
+
+# P4-4: the published confirmatory data is hashed (bench/replicate.py
+# analysis-only compares report.json and gates.json by sha256); keep LF.
+bench/results/c1/** text eol=lf
+bench/replicate.ps1 text eol=crlf

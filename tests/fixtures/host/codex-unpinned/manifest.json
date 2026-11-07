@@ -1,0 +1,17 @@
+{
+  "host": "codex",
+  "host_version": "unpinned",
+  "host_version_source": "Codex is not installed on the development machine; no version could be pinned",
+  "observed": false,
+  "provenance": "docs-derived: expectations transcribed from the Codex hooks documentation (developers.openai.com/codex/hooks, redirected to learn.chatgpt.com/docs/hooks), fetched 2026-11-06. No live session was run.",
+  "captured_by": "hand transcription (no run_spike.py --live run yet)",
+  "results": {
+    "5.session_start_in_context": true,
+    "5.post_model_request_token_usage": true,
+    "5.post_tool_use_substitution": false,
+    "5.plugin_hooks_supported": true
+  },
+  "fixtures": {
+    "5": ["p5_session_start.json", "p5_post_model_request.json", "p5_post_tool_use.json"]
+  }
+}

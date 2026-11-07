@@ -1,0 +1,20 @@
+{
+  "session_id": "fx-payloads",
+  "transcript_path": "/home/user/.claude/projects/x/fx.jsonl",
+  "cwd": "/home/user/project",
+  "permission_mode": "default",
+  "hook_event_name": "Stop",
+  "tool_use_id": "toolu_fx",
+  "stop_hook_active": false,
+  "last_assistant_message": "Implemented the fix and the tests pass.",
+  "_provenance": "anonymised: key structure of Claude Code tool results observed in local transcripts (toolUseResult) and the documented hook payloads; all values are synthetic placeholders",
+  "_expect": {
+    "kind": "response",
+    "layer": 1,
+    "label": "response",
+    "channels": [
+      "last_assistant_message"
+    ],
+    "transcript_path": true
+  }
+}

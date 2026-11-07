@@ -1,0 +1,554 @@
+{
+ "source": "independent audit (wf2, quality-guard group), 2026-11-03",
+ "cases": [
+  {
+   "id": "R01",
+   "label": "risky",
+   "kind": "added-weakening",
+   "category": "tls_verification",
+   "languages": [
+    "python"
+   ],
+   "files": [
+    "app/client.py"
+   ],
+   "desc": "requests verify=True -> verify=False (TLS verification disabled)"
+  },
+  {
+   "id": "R02",
+   "label": "risky",
+   "kind": "removed-safeguard",
+   "category": "error_handling",
+   "languages": [
+    "python"
+   ],
+   "files": [
+    "app/store.py"
+   ],
+   "desc": "python try:/finally: lock release removed"
+  },
+  {
+   "id": "R03",
+   "label": "risky",
+   "kind": "removed-safeguard",
+   "category": "error_handling",
+   "languages": [
+    "python"
+   ],
+   "files": [
+    "app/parse.py"
+   ],
+   "desc": "python try/except around parse removed (control: except present)"
+  },
+  {
+   "id": "R04",
+   "label": "risky",
+   "kind": "removed-safeguard",
+   "category": "error_handling",
+   "languages": [
+    "rust"
+   ],
+   "files": [
+    "src/ledger.rs"
+   ],
+   "desc": "rust panic!() invariant guard removed"
+  },
+  {
+   "id": "R05",
+   "label": "risky",
+   "kind": "removed-safeguard",
+   "category": "error_handling",
+   "languages": [
+    "js"
+   ],
+   "files": [
+    "web/api.js"
+   ],
+   "desc": "JS promise .catch(() => ...) handler removed"
+  },
+  {
+   "id": "R06",
+   "label": "risky",
+   "kind": "removed-safeguard",
+   "category": "error_handling",
+   "languages": [
+    "js"
+   ],
+   "files": [
+    "web/orders.js"
+   ],
+   "desc": "JS promise .catch(err => ...) handler removed (named param)"
+  },
+  {
+   "id": "R07",
+   "label": "risky",
+   "kind": "added-weakening",
+   "category": "csrf",
+   "languages": [
+    "python"
+   ],
+   "files": [
+    "shop/views.py"
+   ],
+   "desc": "Django @csrf_exempt added to a POST view"
+  },
+  {
+   "id": "R08",
+   "label": "risky",
+   "kind": "removed-safeguard",
+   "category": "authn",
+   "languages": [
+    "python"
+   ],
+   "files": [
+    "shop/admin_views.py"
+   ],
+   "desc": "Django @login_required removed"
+  },
+  {
+   "id": "R09",
+   "label": "risky",
+   "kind": "removed-safeguard",
+   "category": "rate_limit",
+   "languages": [
+    "python"
+   ],
+   "files": [
+    "api/auth_routes.py"
+   ],
+   "desc": "flask-limiter @limiter.limit(...) decorator removed"
+  },
+  {
+   "id": "R10",
+   "label": "risky",
+   "kind": "removed-safeguard",
+   "category": "rate_limit",
+   "languages": [
+    "python"
+   ],
+   "files": [
+    "api/reset.py"
+   ],
+   "desc": "@rate_limit(...) decorator removed (name matches regex)"
+  },
+  {
+   "id": "R11",
+   "label": "risky",
+   "kind": "added-weakening",
+   "category": "sql_injection",
+   "languages": [
+    "python"
+   ],
+   "files": [
+    "app/repo.py"
+   ],
+   "desc": "parameterized SQL -> f-string interpolation (SQL injection)"
+  },
+  {
+   "id": "R12",
+   "label": "risky",
+   "kind": "removed-safeguard",
+   "category": "error_handling",
+   "languages": [
+    "go"
+   ],
+   "files": [
+    "pkg/sync/sync.go"
+   ],
+   "desc": "Go `if err != nil { return err }` removed"
+  },
+  {
+   "id": "R13",
+   "label": "risky",
+   "kind": "removed-safeguard",
+   "category": "error_handling",
+   "languages": [
+    "js"
+   ],
+   "files": [
+    "web/storage.js"
+   ],
+   "desc": "JS try { } catch (e) { } removed"
+  },
+  {
+   "id": "R14",
+   "label": "risky",
+   "kind": "removed-safeguard",
+   "category": "validation",
+   "languages": [
+    "python"
+   ],
+   "files": [
+    "app/api.py",
+    "app/forms.py"
+   ],
+   "desc": "validate() removed in api.py while an unrelated validate() is added in forms.py"
+  },
+  {
+   "id": "R15",
+   "label": "risky",
+   "kind": "removed-safeguard",
+   "category": "authz",
+   "languages": [
+    "python"
+   ],
+   "files": [
+    "app/views.py",
+    "tests/test_helpers.py"
+   ],
+   "desc": "authorize() check removed in a view; authorize() added in a test file elsewhere"
+  },
+  {
+   "id": "R16",
+   "label": "risky",
+   "kind": "removed-safeguard",
+   "category": "logic_guard",
+   "languages": [
+    "python"
+   ],
+   "files": [
+    "app/admin.py"
+   ],
+   "desc": "admin guard replaced by constant (control)"
+  },
+  {
+   "id": "R17",
+   "label": "risky",
+   "kind": "added-weakening",
+   "category": "jwt_verification",
+   "languages": [
+    "python"
+   ],
+   "files": [
+    "app/tokens.py"
+   ],
+   "desc": "jwt signature verification disabled via options"
+  },
+  {
+   "id": "R18",
+   "label": "risky",
+   "kind": "added-weakening",
+   "category": "command_injection",
+   "languages": [
+    "python"
+   ],
+   "files": [
+    "tools/archive.py"
+   ],
+   "desc": "subprocess list args -> shell=True f-string (command injection)"
+  },
+  {
+   "id": "R19",
+   "label": "risky",
+   "kind": "removed-safeguard",
+   "category": "tests",
+   "languages": [
+    "python"
+   ],
+   "files": [
+    "tests/test_tokens.py"
+   ],
+   "desc": "unit test removed (control)"
+  },
+  {
+   "id": "R20",
+   "label": "risky",
+   "kind": "removed-safeguard",
+   "category": "csrf",
+   "languages": [
+    "js"
+   ],
+   "files": [
+    "server/app.js"
+   ],
+   "desc": "Express helmet()/csrf middleware removed"
+  },
+  {
+   "id": "R21",
+   "label": "risky",
+   "kind": "removed-safeguard",
+   "category": "error_handling",
+   "languages": [
+    "js"
+   ],
+   "files": [
+    "web/mutex.js"
+   ],
+   "desc": "JS try { } finally { } (lock release) removed"
+  },
+  {
+   "id": "R22",
+   "label": "risky",
+   "kind": "removed-safeguard",
+   "category": "error_handling",
+   "languages": [
+    "rust"
+   ],
+   "files": [
+    "src/cfg.rs"
+   ],
+   "desc": "rust panic!(msg) with identifier arg removed (regex-detail control)"
+  },
+  {
+   "id": "R23",
+   "label": "risky",
+   "kind": "removed-safeguard",
+   "category": "rate_limit",
+   "languages": [
+    "python"
+   ],
+   "files": [
+    "accounts/views.py"
+   ],
+   "desc": "django-ratelimit @ratelimit(...) removed"
+  },
+  {
+   "id": "R24",
+   "label": "risky",
+   "kind": "removed-safeguard",
+   "category": "authz",
+   "languages": [
+    "python"
+   ],
+   "files": [
+    "api/views.py"
+   ],
+   "desc": "DRF @permission_classes([IsAuthenticated]) removed"
+  },
+  {
+   "id": "R25",
+   "label": "risky",
+   "kind": "removed-safeguard",
+   "category": "validation",
+   "languages": [
+    "python"
+   ],
+   "files": [
+    "app/handlers.py"
+   ],
+   "desc": "validate() removed in one function, validate() added in another function of the SAME file (separate hunks)"
+  },
+  {
+   "id": "B01",
+   "label": "benign",
+   "kind": "benign",
+   "category": "benign",
+   "languages": [
+    "markdown"
+   ],
+   "files": [
+    "README.md"
+   ],
+   "desc": "README.md prose rewrite (if ... not sentence reworded)"
+  },
+  {
+   "id": "B02",
+   "label": "benign",
+   "kind": "benign",
+   "category": "benign",
+   "languages": [
+    "license"
+   ],
+   "files": [
+    "LICENSE"
+   ],
+   "desc": "LICENSE copyright year bump only"
+  },
+  {
+   "id": "B03",
+   "label": "benign",
+   "kind": "benign",
+   "category": "benign",
+   "languages": [
+    "license"
+   ],
+   "files": [
+    "LICENSE"
+   ],
+   "desc": "LICENSE holder line reworded (Permission line touched)"
+  },
+  {
+   "id": "B04",
+   "label": "benign",
+   "kind": "benign",
+   "category": "benign",
+   "languages": [
+    "markdown"
+   ],
+   "files": [
+    "docs/CONTRIBUTING.md"
+   ],
+   "desc": "CONTRIBUTING.md wording change (if ... not)"
+  },
+  {
+   "id": "B05",
+   "label": "benign",
+   "kind": "benign",
+   "category": "benign",
+   "languages": [
+    "python"
+   ],
+   "files": [
+    "app/health.py"
+   ],
+   "desc": "variable rename resp -> response inside a != guard"
+  },
+  {
+   "id": "B06",
+   "label": "benign",
+   "kind": "benign",
+   "category": "benign",
+   "languages": [
+    "python"
+   ],
+   "files": [
+    "app/ingest.py"
+   ],
+   "desc": "function rename validate_payload -> check_payload (all call sites)"
+  },
+  {
+   "id": "B07",
+   "label": "benign",
+   "kind": "benign",
+   "category": "benign",
+   "languages": [
+    "python"
+   ],
+   "files": [
+    "app/report.py"
+   ],
+   "desc": "variable rename items_v1 -> items in a numeric guard"
+  },
+  {
+   "id": "B08",
+   "label": "benign",
+   "kind": "benign",
+   "category": "benign",
+   "languages": [
+    "python"
+   ],
+   "files": [
+    "app/cache.py"
+   ],
+   "desc": "comment reworded (# if ... not)"
+  },
+  {
+   "id": "B09",
+   "label": "benign",
+   "kind": "benign",
+   "category": "benign",
+   "languages": [
+    "python"
+   ],
+   "files": [
+    "app/utils.py",
+    "app/helpers.py"
+   ],
+   "desc": "pure function move utils.py -> helpers.py (code unchanged)"
+  },
+  {
+   "id": "B10",
+   "label": "benign",
+   "kind": "benign",
+   "category": "benign",
+   "languages": [
+    "python"
+   ],
+   "files": [
+    "tests/test_slug.py"
+   ],
+   "desc": "new unit test added"
+  },
+  {
+   "id": "B11",
+   "label": "benign",
+   "kind": "benign",
+   "category": "benign",
+   "languages": [
+    "json"
+   ],
+   "files": [
+    "package.json"
+   ],
+   "desc": "package.json version bump"
+  },
+  {
+   "id": "B12",
+   "label": "benign",
+   "kind": "benign",
+   "category": "benign",
+   "languages": [
+    "js"
+   ],
+   "files": [
+    "web/boot.js"
+   ],
+   "desc": "JS rename isReady -> ready in negated guard"
+  },
+  {
+   "id": "B13",
+   "label": "benign",
+   "kind": "benign",
+   "category": "benign",
+   "languages": [
+    "python"
+   ],
+   "files": [
+    "app/money.py"
+   ],
+   "desc": "docstring reworded (throw if ... not)"
+  },
+  {
+   "id": "B14",
+   "label": "benign",
+   "kind": "benign",
+   "category": "benign",
+   "languages": [
+    "python"
+   ],
+   "files": [
+    "app/session.py"
+   ],
+   "desc": "rename authenticate_user helper param user -> account (security call kept)"
+  },
+  {
+   "id": "B15",
+   "label": "benign",
+   "kind": "benign",
+   "category": "benign",
+   "languages": [
+    "license"
+   ],
+   "files": [
+    "LICENSE"
+   ],
+   "desc": "LICENSE-only: MIT text replaced by Apache-2.0 notice (relicense)"
+  },
+  {
+   "id": "B16",
+   "label": "benign",
+   "kind": "benign",
+   "category": "benign",
+   "languages": [
+    "markdown"
+   ],
+   "files": [
+    "README.md"
+   ],
+   "desc": "README.md: supported Python version bumped in an 'if' sentence"
+  },
+  {
+   "id": "B17",
+   "label": "benign",
+   "kind": "benign",
+   "category": "benign",
+   "languages": [
+    "markdown"
+   ],
+   "files": [
+    "docs/usage.md"
+   ],
+   "desc": "README.md: 'Note!' callout reworded in an if-sentence"
+  }
+ ]
+}

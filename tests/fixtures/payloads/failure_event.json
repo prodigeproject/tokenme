@@ -1,0 +1,25 @@
+{
+  "session_id": "fx-payloads",
+  "transcript_path": "/home/user/.claude/projects/x/fx.jsonl",
+  "cwd": "/home/user/project",
+  "permission_mode": "default",
+  "hook_event_name": "PostToolUseFailure",
+  "tool_use_id": "toolu_fx",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "pytest -q"
+  },
+  "error": "Exit code 1\nFAILED tests/test_x.py::test_y",
+  "is_interrupt": false,
+  "duration_ms": 100,
+  "_provenance": "anonymised: key structure of Claude Code tool results observed in local transcripts (toolUseResult) and the documented hook payloads; all values are synthetic placeholders",
+  "_expect": {
+    "kind": "tool_call",
+    "layer": 3,
+    "label": "Bash",
+    "channels": [
+      "error"
+    ],
+    "status": "failure_event"
+  }
+}

@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "C:\Users\Pc\AppData\Local\Temp\claude\C--Users-Pc-Downloads-Prodigeproject-tokenme\39a5d14e-6990-4011-80d2-bd0b60350c2b\scratchpad\h2h\fixtures\crash.py", line 10, in <module>
+    load('cfg.json')
+    ~~~~^^^^^^^^^^^^
+  File "C:\Users\Pc\AppData\Local\Temp\claude\C--Users-Pc-Downloads-Prodigeproject-tokenme\39a5d14e-6990-4011-80d2-bd0b60350c2b\scratchpad\h2h\fixtures\crash.py", line 3, in load
+    return parse(open(p).read())
+  File "C:\Users\Pc\AppData\Local\Temp\claude\C--Users-Pc-Downloads-Prodigeproject-tokenme\39a5d14e-6990-4011-80d2-bd0b60350c2b\scratchpad\h2h\fixtures\crash.py", line 5, in parse
+    return walk(json.loads(s), 0)
+  File "C:\Users\Pc\AppData\Local\Temp\claude\C--Users-Pc-Downloads-Prodigeproject-tokenme\39a5d14e-6990-4011-80d2-bd0b60350c2b\scratchpad\h2h\fixtures\crash.py", line 8, in walk
+    return walk(o, d + 1)
+  File "C:\Users\Pc\AppData\Local\Temp\claude\C--Users-Pc-Downloads-Prodigeproject-tokenme\39a5d14e-6990-4011-80d2-bd0b60350c2b\scratchpad\h2h\fixtures\crash.py", line 8, in walk
+    return walk(o, d + 1)
+  File "C:\Users\Pc\AppData\Local\Temp\claude\C--Users-Pc-Downloads-Prodigeproject-tokenme\39a5d14e-6990-4011-80d2-bd0b60350c2b\scratchpad\h2h\fixtures\crash.py", line 8, in walk
+    return walk(o, d + 1)
+  [Previous line repeated 23 more times]
+  File "C:\Users\Pc\AppData\Local\Temp\claude\C--Users-Pc-Downloads-Prodigeproject-tokenme\39a5d14e-6990-4011-80d2-bd0b60350c2b\scratchpad\h2h\fixtures\crash.py", line 7, in walk
+    if d > 25: return o['missing_key']
+                      ~^^^^^^^^^^^^^^^
+KeyError: 'missing_key'

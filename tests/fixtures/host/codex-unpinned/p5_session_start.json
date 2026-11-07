@@ -1,0 +1,7 @@
+{
+  "session_id": "codex-probe",
+  "hook_event_name": "SessionStart",
+  "source": "startup",
+  "cwd": "/home/user/project",
+  "_provenance": "docs-derived: shape and values transcribed from the official docs fetched 2026-11-06, NOT captured from a live session. Placeholder ids and paths. Replace with scripts/host_spike/run_spike.py --live output."
+}

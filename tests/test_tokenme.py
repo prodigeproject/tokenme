@@ -1,9 +1,12 @@
-﻿"""Full unittest suite. Run: python -m unittest discover -s tests"""
+"""Full unittest suite. Run: python -m unittest discover -s tests"""
 import os, sys, tempfile, unittest, pathlib
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from tokenme import estimate, quality, tracker, layer4, provider, router, prompt, context
 from hooks import hook_record, hook_response
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _support import regression  # noqa: E402
 
 
 class TestEstimate(unittest.TestCase):
@@ -46,6 +49,30 @@ class TestEstimate(unittest.TestCase):
             # rough sanity: 1 token per word at minimum, never more than len(text)
             self.assertGreater(h, 0)
             self.assertLessEqual(h, len(text))
+
+    def test_tm30_heuristic_within_band_of_reference(self):
+        """TM-30: the old test passed with `return len(text)`. Reference
+        counts: the pangram is 10 o200k/cl100k tokens, so 20 copies are about
+        200; the code and JSON lines run 3-4 chars per token. The band is
+        loose (0.5x-2x) but rules out a chars-as-tokens estimate."""
+        samples = {
+            "The quick brown fox jumps over the lazy dog. " * 20: 200,
+            "def f(x):\n    return x + 1\n" * 20: 540 / 3.5,
+            '{"a": 1, "b": [1,2,3]}\n' * 20: 460 / 3.0,
+        }
+        for text, ref in samples.items():
+            h = estimate.heuristic_tokens(text)
+            self.assertGreaterEqual(h, ref / 2, text[:30])
+            self.assertLessEqual(h, ref * 2, text[:30])
+        try:
+            import tiktoken  # noqa: F401  (exact-tokenizer CI leg only)
+        except ImportError:
+            return
+        for text in samples:
+            n, method = estimate.count_for_model(text, "gpt-4o")
+            if method.startswith("tiktoken:"):
+                h = estimate.heuristic_tokens(text)
+                self.assertTrue(n / 2 <= h <= n * 2, (text[:30], h, n))
 
 
 class TestQualityFalsePositives(unittest.TestCase):
@@ -96,9 +123,25 @@ class TestQualityTruePositives(unittest.TestCase):
         diff = "@@\n-def test_rejects_expired():\n-    assert login(expired) is None\n"
         self.assertFalse(quality.scan_diff(diff)["ok"])
 
+    @regression("TM-06")
     def test_per_hunk_not_cross_cancelled(self):
-        diff = "@@\n-    if not authorize(user): raise Forbidden()\n@@\n+    auth_config = {}\n"
-        self.assertFalse(quality.scan_diff(diff)["ok"])
+        # P2-8: the old version passed by accident ('auth_config' never matched
+        # any signal). Here the same signal really is added back in another
+        # file, and the removal must still be reported where it happened.
+        diff = ("diff --git a/app/api.py b/app/api.py\n--- a/app/api.py\n+++ b/app/api.py\n"
+                "@@ -10,3 +10,2 @@ def create(payload):\n"
+                "     data = parse(payload)\n"
+                "-    validate(data, ACCOUNT_SCHEMA)\n"
+                "     return Account.create(**data)\n"
+                "diff --git a/app/forms.py b/app/forms.py\n--- a/app/forms.py\n+++ b/app/forms.py\n"
+                "@@ -3,2 +3,3 @@ class ContactForm:\n"
+                "     def clean(self, data):\n"
+                "+        validate(data, CONTACT_SCHEMA)\n"
+                "         return data\n")
+        r = quality.scan_diff(diff)
+        self.assertFalse(r["ok"])
+        hits = [(i["file"], i["line"], i["rule_id"]) for i in r["items"]]
+        self.assertEqual(hits, [("app/api.py", 11, "removed.validation.call")])
 
     def test_scan_before_after_proper(self):
         before = "def f():\n    if not validate(x):\n        raise ValueError()\n    return x\n"
@@ -374,23 +417,29 @@ class TestAdaptiveRouter(unittest.TestCase):
             "Read api.md. Do not modify the fixture. Write the requested report."
         )
         rendered = prompt.render_instructions(route)
-        self.assertIn("Read-only report:", rendered)
+        # P1-6: the default read-only hint is generic ("Read-only task:");
+        # v4's ticket-worded "Read-only report:" needs the experimental flag.
+        self.assertIn("Read-only task:", rendered)
         self.assertNotIn("Bounded inspection:", rendered)
 
     def test_suppressed_tool_route_gets_bounded_trajectory_hint(self):
-        route = router.adaptive_route(
+        # P1-6 (TM-04): tool-heavy is a quarantined v4 mode; flag required.
+        with mock.patch.dict(os.environ, {"TOKENME_EXPERIMENTAL_TASK_MODES": "1"}):
+            route = router.adaptive_route(
             "Implement top_routes in work.py. Use a Bash-style command sequence to "
             "inspect the workspace before editing, search for TODO, and count files/lines."
-        )
+            )
         self.assertEqual(route["task_mode"], "tool-heavy")
         rendered = prompt.render_instructions(route)
         self.assertIn("Bounded tool task:", rendered)
 
     def test_helper_task_gets_minimal_code_policy(self):
-        route = router.adaptive_route(
-            "Read the existing helper in helpers.py first. Keep the requested API, "
-            "do not add dependencies or unrelated files, and run one focused check."
-        )
+        # P1-6 (TM-04): minimal-code is a quarantined v4 mode; flag required.
+        ticket = ("Read the existing helper in helpers.py first. Keep the requested API, "
+                  "do not add dependencies or unrelated files, and run one focused check.")
+        self.assertEqual(router.adaptive_route(ticket)["task_mode"], "normal")
+        with mock.patch.dict(os.environ, {"TOKENME_EXPERIMENTAL_TASK_MODES": "1"}):
+            route = router.adaptive_route(ticket)
         self.assertEqual(route["task_mode"], "minimal-code")
         rendered = prompt.render_instructions(route)
         self.assertIn("Minimal patch:", rendered)
@@ -417,7 +466,9 @@ class TestAdaptiveRouter(unittest.TestCase):
         )
         self.assertEqual(result["task_mode"], "prose-only")
         self.assertEqual(result["layers"], [1])
-        self.assertEqual(result["suppressed_layers"], [2])
+        # P1-6 (TM-04): "api.md" is a document name, not an API task, so
+        # there is no code layer left to suppress (v4 suppressed [2]).
+        self.assertEqual(result["suppressed_layers"], [])
         self.assertEqual(result["tool_adapter"], "native-output")
         rendered = prompt.render_instructions(result)
         self.assertNotIn("Code:", rendered)
@@ -531,7 +582,9 @@ class TestContextPacking(unittest.TestCase):
         a = context.pack_segments(segments)
         b = context.pack_segments(segments)
         self.assertEqual(a.text, b.text)
-        self.assertEqual(a.text, "high\n\nlow")
+        # contract v2 (P3-1, TM-16): ranking decides admission, output keeps
+        # the input order
+        self.assertEqual(a.text, "low\n\nhigh")
 
     def test_lossy_plugin_requires_explicit_recovery(self):
         plugin = context.FunctionCompressor(

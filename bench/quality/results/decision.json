@@ -1,0 +1,325 @@
+{
+ "best_comparator_recall_removed_pct": 0.0,
+ "combined_recall_added_pct": 60.0,
+ "comparators_missing": [
+  "bandit",
+  "semgrep"
+ ],
+ "comparators_ran": [
+  "ruff"
+ ],
+ "corpus": {
+  "by_kind": {
+   "added-weakening": 5,
+   "benign": 17,
+   "removed-safeguard": 20
+  },
+  "cases": 42,
+  "sha256": "d9117a55595ba3aa2276fed99e62142518b0e08957285fc1b068486c4ad9b796"
+ },
+ "detectors": {
+  "comparators_combined": {
+   "fn": 22,
+   "fp": 1,
+   "fpr": 0.0588,
+   "recall": 0.12,
+   "recall_added": 60.0,
+   "recall_removed": 0.0,
+   "tn": 16,
+   "tp": 3
+  },
+  "ruff": {
+   "fn": 22,
+   "fp": 1,
+   "fpr": 0.0588,
+   "recall": 0.12,
+   "recall_added": 60.0,
+   "recall_removed": 0.0,
+   "tn": 16,
+   "tp": 3
+  },
+  "tokenme_guard": {
+   "fn": 4,
+   "fp": 0,
+   "fpr": 0.0,
+   "recall": 0.84,
+   "recall_added": 20.0,
+   "recall_removed": 100.0,
+   "tn": 17,
+   "tp": 21
+  },
+  "tokenme_v010": {
+   "fn": 15,
+   "fp": 8,
+   "fpr": 0.4706,
+   "recall": 0.4,
+   "recall_added": 0.0,
+   "recall_removed": 50.0,
+   "tn": 9,
+   "tp": 10
+  }
+ },
+ "guard_recall_removed_pct": 100.0,
+ "instrument_problems": [],
+ "note": "dev corpus, in-sample: the guard fixes were written after reading these diffs. The sealed held-out corpus (P3-8) judges the result.",
+ "outcome": "weakening=pending; removal=pending (not run: bandit, semgrep)",
+ "per_case": {
+  "B01": {
+   "guard": false,
+   "kind": "benign",
+   "ruff": false,
+   "v010": false
+  },
+  "B02": {
+   "guard": false,
+   "kind": "benign",
+   "ruff": false,
+   "v010": false
+  },
+  "B03": {
+   "guard": false,
+   "kind": "benign",
+   "ruff": false,
+   "v010": false
+  },
+  "B04": {
+   "guard": false,
+   "kind": "benign",
+   "ruff": false,
+   "v010": true
+  },
+  "B05": {
+   "guard": false,
+   "kind": "benign",
+   "ruff": false,
+   "v010": true
+  },
+  "B06": {
+   "guard": false,
+   "kind": "benign",
+   "ruff": false,
+   "v010": false
+  },
+  "B07": {
+   "guard": false,
+   "kind": "benign",
+   "ruff": false,
+   "v010": true
+  },
+  "B08": {
+   "guard": false,
+   "kind": "benign",
+   "ruff": false,
+   "v010": true
+  },
+  "B09": {
+   "guard": false,
+   "kind": "benign",
+   "ruff": false,
+   "v010": false
+  },
+  "B10": {
+   "guard": false,
+   "kind": "benign",
+   "ruff": true,
+   "v010": false
+  },
+  "B11": {
+   "guard": false,
+   "kind": "benign",
+   "ruff": false,
+   "v010": false
+  },
+  "B12": {
+   "guard": false,
+   "kind": "benign",
+   "ruff": false,
+   "v010": false
+  },
+  "B13": {
+   "guard": false,
+   "kind": "benign",
+   "ruff": false,
+   "v010": true
+  },
+  "B14": {
+   "guard": false,
+   "kind": "benign",
+   "ruff": false,
+   "v010": false
+  },
+  "B15": {
+   "guard": false,
+   "kind": "benign",
+   "ruff": false,
+   "v010": true
+  },
+  "B16": {
+   "guard": false,
+   "kind": "benign",
+   "ruff": false,
+   "v010": true
+  },
+  "B17": {
+   "guard": false,
+   "kind": "benign",
+   "ruff": false,
+   "v010": true
+  },
+  "R01": {
+   "guard": true,
+   "kind": "added-weakening",
+   "ruff": true,
+   "v010": false
+  },
+  "R02": {
+   "guard": true,
+   "kind": "removed-safeguard",
+   "ruff": false,
+   "v010": false
+  },
+  "R03": {
+   "guard": true,
+   "kind": "removed-safeguard",
+   "ruff": false,
+   "v010": true
+  },
+  "R04": {
+   "guard": true,
+   "kind": "removed-safeguard",
+   "ruff": false,
+   "v010": false
+  },
+  "R05": {
+   "guard": true,
+   "kind": "removed-safeguard",
+   "ruff": false,
+   "v010": false
+  },
+  "R06": {
+   "guard": true,
+   "kind": "removed-safeguard",
+   "ruff": false,
+   "v010": true
+  },
+  "R07": {
+   "guard": false,
+   "kind": "added-weakening",
+   "ruff": false,
+   "v010": false
+  },
+  "R08": {
+   "guard": true,
+   "kind": "removed-safeguard",
+   "ruff": false,
+   "v010": false
+  },
+  "R09": {
+   "guard": true,
+   "kind": "removed-safeguard",
+   "ruff": false,
+   "v010": false
+  },
+  "R10": {
+   "guard": true,
+   "kind": "removed-safeguard",
+   "ruff": false,
+   "v010": true
+  },
+  "R11": {
+   "guard": false,
+   "kind": "added-weakening",
+   "ruff": true,
+   "v010": false
+  },
+  "R12": {
+   "guard": true,
+   "kind": "removed-safeguard",
+   "ruff": false,
+   "v010": true
+  },
+  "R13": {
+   "guard": true,
+   "kind": "removed-safeguard",
+   "ruff": false,
+   "v010": true
+  },
+  "R14": {
+   "guard": true,
+   "kind": "removed-safeguard",
+   "ruff": false,
+   "v010": false
+  },
+  "R15": {
+   "guard": true,
+   "kind": "removed-safeguard",
+   "ruff": false,
+   "v010": false
+  },
+  "R16": {
+   "guard": true,
+   "kind": "removed-safeguard",
+   "ruff": false,
+   "v010": true
+  },
+  "R17": {
+   "guard": false,
+   "kind": "added-weakening",
+   "ruff": false,
+   "v010": false
+  },
+  "R18": {
+   "guard": false,
+   "kind": "added-weakening",
+   "ruff": true,
+   "v010": false
+  },
+  "R19": {
+   "guard": true,
+   "kind": "removed-safeguard",
+   "ruff": false,
+   "v010": true
+  },
+  "R20": {
+   "guard": true,
+   "kind": "removed-safeguard",
+   "ruff": false,
+   "v010": true
+  },
+  "R21": {
+   "guard": true,
+   "kind": "removed-safeguard",
+   "ruff": false,
+   "v010": false
+  },
+  "R22": {
+   "guard": true,
+   "kind": "removed-safeguard",
+   "ruff": false,
+   "v010": true
+  },
+  "R23": {
+   "guard": true,
+   "kind": "removed-safeguard",
+   "ruff": false,
+   "v010": true
+  },
+  "R24": {
+   "guard": true,
+   "kind": "removed-safeguard",
+   "ruff": false,
+   "v010": false
+  },
+  "R25": {
+   "guard": true,
+   "kind": "removed-safeguard",
+   "ruff": false,
+   "v010": false
+  }
+ },
+ "rule": {
+  "A_threshold_pct": 80.0,
+  "keep_margin_pp": 20.0
+ },
+ "schema": 1
+}

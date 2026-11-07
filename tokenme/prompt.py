@@ -8,6 +8,8 @@ than the policy saves.
 from __future__ import annotations
 
 
+# policy.INVARIANT_PHRASES must stay in this core, in SKILL.md, its references
+# and every policy v2 candidate (drift test, tests/test_policy.py, P1-7).
 COMPILED_CORE = (
     "Be concise without losing correctness. Preserve safety/security, validation, "
     "accessibility, compatibility, explicit requirements, exact identifiers, and checks. "
@@ -38,35 +40,33 @@ COMPILED_MODULES = {
 }
 
 
-READ_ONLY_PROSE = (
-    "Read-only report: preserve safety and exact requirements; read only the named fixture; do not modify files or run shell or "
-    "validation commands. Follow exact headings and requested word count; include every "
-    "stated fact without invented numbers; write and return the final response only."
+# Default-mode hint for a read-only deliverable (P1-6). It is written in
+# generic terms: router v4's hints quoted benchmark-ticket wording and now
+# live, unchanged, in tokenme/_experimental.py.
+READ_ONLY_TASK = (
+    "Read-only task: do not edit files; read only what the task needs. Keep the "
+    "requested structure and length, every stated fact and exact figure; invent nothing."
 )
 
-MINIMAL_CODE = (
-    "Minimal patch: preserve safety, validation, and the public API; read only the named helper and target; make "
-    "one smallest correct edit, add no dependencies or unrelated files, do not invent "
-    "edge cases, run one focused check, and stop on success."
-)
-
-BOUNDED_TOOL_ADVISORY = (
-    "Bounded tool task: preserve exact paths, errors, and requirements; combine the requested tree/search/fixture/diff/count inspection "
-    "into a targeted command, exclude generated files, and cap output; never print a full "
-    "diff or rerun sufficient output. Make one minimal edit, run one focused verification, "
-    "and stop."
-)
-
+# Summary budgets are templates: the sentence count is rendered from
+# summary_policy()["max_sentences"], so the text and the policy agree (TM-21).
 SUMMARY_MODES = {
     "brief": (
-        "Summary: final response one sentence when sufficient, at most 2 concise sentences "
-        "with result and check; mention useful path/caveat; no narration or repetition."
+        "Summary: final response one sentence when sufficient, at most {max_sentences} "
+        "concise sentences with result and check; mention useful path/caveat; no "
+        "narration or repetition."
     ),
     "expanded": (
-        "Summary: final response 1-2 complete sentences; state result, critical safeguard or "
-        "warning, and check; retain exact errors/numbers; omit exhaustive case lists."
+        "Summary: final response at most {max_sentences} complete sentences; state "
+        "result, critical safeguard or warning, and check; retain exact errors/numbers; "
+        "omit exhaustive case lists."
     ),
 }
+
+EXPANDED_GATE = (
+    "Output gate: keep the answer understandable; do not omit required "
+    "numbers, paths, errors, warnings, or unresolved next actions."
+)
 
 
 BOUNDED_TOOL_GUARD = (
@@ -90,23 +90,15 @@ def bounded_tool_guard() -> str:
 
 
 def _trajectory_hint(route: dict) -> str:
-    """Return a small task-mode hint that can change tool behaviour.
+    """Return the task-mode hint for a default-mode route.
 
-    The hint is intentionally separate from the optional layer-3 module.  An
-    adaptive route may suppress that module when economics are unknown, while
-    still needing a read-only or bounded-trajectory instruction to avoid
-    paying for unnecessary commands.  It is advisory; hosts that need a hard
-    output ceiling must enforce it around the tool adapter.
+    Only the read-only mode has one. The tool-heavy and minimal-code hints
+    exist only behind TOKENME_EXPERIMENTAL_TASK_MODES (tokenme/_experimental.py).
+    Router v4 also returned the bounded-tool advisory for a route with layer 3
+    suppressed, but render_instructions never reached that branch (TM-20).
     """
     if route.get("task_mode") == "prose-only":
-        return READ_ONLY_PROSE
-    if route.get("task_mode") == "minimal-code":
-        return MINIMAL_CODE
-    if route.get("task_mode") == "tool-heavy":
-        return BOUNDED_TOOL_ADVISORY
-    suppressed = set(route.get("suppressed_layers") or [])
-    if 3 in suppressed:
-        return BOUNDED_TOOL_ADVISORY
+        return READ_ONLY_TASK
     return ""
 
 
@@ -124,7 +116,7 @@ def summary_policy(
     A host quality callback can promote a brief answer to expanded mode.
     """
     state = (state or "completed").lower()
-    high_stakes = route.get("summary_mode") == "expanded"
+    high_stakes = route.get("summary_mode") == "expanded" or route.get("high_stakes") is True
     needs_evidence = high_stakes or requested_detail or quality_ok is False or state not in {
         "completed", "success", "done"
     }
@@ -141,29 +133,40 @@ def summary_policy(
     }
 
 
+def _legacy(route: dict) -> bool:
+    flag = route.get("experimental_task_modes")
+    if isinstance(flag, bool):
+        return flag
+    from . import _experimental
+    return _experimental.enabled()
+
+
 def render_instructions(route: dict, *, header: bool = False) -> str:
-    """Render only the selected policy, without the full Markdown references."""
-    compact_mode = route.get("task_mode")
-    if compact_mode in {"prose-only", "minimal-code", "tool-heavy"}:
-        text = _trajectory_hint(route)
-        if header:
-            return "\n## TokenMe compact policy\n" + text + "\n"
-        return "\n" + text + "\n"
+    """Render only the selected policy, without the full Markdown references.
+
+    Every default-mode rendering starts with COMPILED_CORE and states the
+    sentence budget from summary_policy(); an expanded summary always gets
+    EXPANDED_GATE, the read-only mode included (TM-21). A route made with
+    TOKENME_EXPERIMENTAL_TASK_MODES=1 renders exactly as prompt v4 did.
+    """
+    if _legacy(route):
+        from . import _experimental
+        return _experimental.render_instructions(route, header=header)
     modules = route.get("modules") or []
     parts = [COMPILED_CORE]
     parts.extend(COMPILED_MODULES[name] for name in modules if name in COMPILED_MODULES)
+    hint = _trajectory_hint(route)
+    if hint:
+        parts.append(hint)
     policy = summary_policy(
         route,
         state=route.get("task_state", "completed"),
         quality_ok=route.get("quality_ok"),
         requested_detail=bool(route.get("requested_detail")),
     )
-    parts.append(SUMMARY_MODES[policy["mode"]])
+    parts.append(SUMMARY_MODES[policy["mode"]].format(max_sentences=policy["max_sentences"]))
     if policy["mode"] == "expanded":
-        parts.append(
-            "Output gate: keep the answer understandable; do not omit required "
-            "numbers, paths, errors, warnings, or unresolved next actions."
-        )
+        parts.append(EXPANDED_GATE)
     else:
         parts.append("Output: concise.")
     text = " ".join(parts)

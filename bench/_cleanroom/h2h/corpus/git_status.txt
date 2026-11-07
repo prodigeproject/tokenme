@@ -1,0 +1,36 @@
+On branch master
+Changes not staged for commit:
+  (use "git add/rm <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   mod_00.py
+	modified:   mod_03.py
+	deleted:    mod_05.py
+	modified:   mod_06.py
+	modified:   mod_09.py
+	modified:   mod_12.py
+	modified:   mod_15.py
+	modified:   mod_18.py
+	modified:   mod_21.py
+	modified:   mod_24.py
+	modified:   mod_27.py
+	modified:   mod_30.py
+	modified:   mod_33.py
+	modified:   mod_36.py
+	modified:   mod_39.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	new_00.txt
+	new_01.txt
+	new_02.txt
+	new_03.txt
+	new_04.txt
+	new_05.txt
+	new_06.txt
+	new_07.txt
+	new_08.txt
+	new_09.txt
+	new_10.txt
+	new_11.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")

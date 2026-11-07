@@ -1,0 +1,15 @@
+diff --git a/app/handlers.py b/app/handlers.py
+--- a/app/handlers.py
++++ b/app/handlers.py
+@@ -1,5 +1,4 @@
+ def create(payload):
+-    validate(payload, CREATE_SCHEMA)
+     return Model.create(**payload)
+ 
+ 
+@@ -16,4 +15,5 @@
+ 
+ 
+ def export(rows):
++    validate(rows, EXPORT_SCHEMA)
+     return to_csv(rows)

@@ -1,0 +1,9 @@
+{
+  "purpose": "Seeded 24-task stratified subset of pack C (6 per stratum) for the descriptive arms (P2-2).",
+  "status": "pending: pack C has not been delivered, so no subset is recorded",
+  "procedure": "bench/tasks/packlib.py descriptive_subset(pack_C, seed, per_stratum=6): per stratum, random.Random('<seed>:descriptive:<stratum>').sample(sorted task ids, 6), sorted",
+  "seed_source": "the prereg's design.seed, fixed before the unseal",
+  "per_stratum": 6,
+  "strata": ["noisy_tool", "reuse_overbuild", "security_validation", "prose_report"],
+  "selected": null
+}

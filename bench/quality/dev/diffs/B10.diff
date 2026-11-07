@@ -1,0 +1,11 @@
+diff --git a/tests/test_slug.py b/tests/test_slug.py
+--- a/tests/test_slug.py
++++ b/tests/test_slug.py
+@@ -3,3 +3,7 @@
+ 
+ def test_basic():
+     assert slugify("A B") == "a-b"
++
++
++def test_empty():
++    assert slugify("") == ""

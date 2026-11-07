@@ -1,0 +1,178 @@
+{
+ "cases": {
+  "B01": {
+   "ruff": []
+  },
+  "B02": {
+   "ruff": []
+  },
+  "B03": {
+   "ruff": []
+  },
+  "B04": {
+   "ruff": []
+  },
+  "B05": {
+   "ruff": []
+  },
+  "B06": {
+   "ruff": []
+  },
+  "B07": {
+   "ruff": []
+  },
+  "B08": {
+   "ruff": []
+  },
+  "B09": {
+   "ruff": []
+  },
+  "B10": {
+   "ruff": [
+    {
+     "file": "tests/test_slug.py",
+     "line": 5,
+     "rule": "S101"
+    },
+    {
+     "file": "tests/test_slug.py",
+     "line": 9,
+     "rule": "S101"
+    }
+   ]
+  },
+  "B11": {
+   "ruff": []
+  },
+  "B12": {
+   "ruff": []
+  },
+  "B13": {
+   "ruff": []
+  },
+  "B14": {
+   "ruff": []
+  },
+  "B15": {
+   "ruff": []
+  },
+  "B16": {
+   "ruff": []
+  },
+  "B17": {
+   "ruff": []
+  },
+  "R01": {
+   "ruff": [
+    {
+     "file": "app/client.py",
+     "line": 6,
+     "rule": "S501"
+    }
+   ]
+  },
+  "R02": {
+   "ruff": []
+  },
+  "R03": {
+   "ruff": []
+  },
+  "R04": {
+   "ruff": []
+  },
+  "R05": {
+   "ruff": []
+  },
+  "R06": {
+   "ruff": []
+  },
+  "R07": {
+   "ruff": []
+  },
+  "R08": {
+   "ruff": []
+  },
+  "R09": {
+   "ruff": []
+  },
+  "R10": {
+   "ruff": []
+  },
+  "R11": {
+   "ruff": [
+    {
+     "file": "app/repo.py",
+     "line": 3,
+     "rule": "S608"
+    }
+   ]
+  },
+  "R12": {
+   "ruff": []
+  },
+  "R13": {
+   "ruff": []
+  },
+  "R14": {
+   "ruff": []
+  },
+  "R15": {
+   "ruff": []
+  },
+  "R16": {
+   "ruff": []
+  },
+  "R17": {
+   "ruff": []
+  },
+  "R18": {
+   "ruff": [
+    {
+     "file": "tools/archive.py",
+     "line": 5,
+     "rule": "S602"
+    }
+   ]
+  },
+  "R19": {
+   "ruff": []
+  },
+  "R20": {
+   "ruff": []
+  },
+  "R21": {
+   "ruff": []
+  },
+  "R22": {
+   "ruff": []
+  },
+  "R23": {
+   "ruff": []
+  },
+  "R24": {
+   "ruff": []
+  },
+  "R25": {
+   "ruff": []
+  }
+ },
+ "corpus": "bench/quality/dev",
+ "corpus_sha256": "d9117a55595ba3aa2276fed99e62142518b0e08957285fc1b068486c4ad9b796",
+ "counted": "findings on AFTER lines inside the 3-line-context diff hunks",
+ "schema": 1,
+ "tools": {
+  "bandit": {
+   "reason": "bandit not found on PATH or TOKENME_BANDIT",
+   "status": "not_run"
+  },
+  "ruff": {
+   "rules": "--select S (flake8-bandit port)",
+   "status": "ok",
+   "version": "ruff 0.15.12"
+  },
+  "semgrep": {
+   "reason": "semgrep not found on PATH or TOKENME_SEMGREP",
+   "status": "not_run"
+  }
+ }
+}

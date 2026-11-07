@@ -1,0 +1,7 @@
+{
+  "gate": "P3-4 offline held-out gate (bench/offline/summarize.py --write-flag)",
+  "passed": false,
+  "reason": "not evaluated: the sealed held-out corpus (>= 60 items, >= 40 host-reachable, independent author) does not exist yet; only the h2h seed (14 items, auditor-built) was scored, and it is not a confirmatory batch",
+  "corpus_sha256": null,
+  "evaluated": null
+}

@@ -1,3 +1,6 @@
+# WITHDRAWN - not a benchmark. These rows were hand-authored outputs counted with a
+# tokenizer, not live agent runs; the 'Winner' notes and the 92.7% average are retracted.
+# Kept only as history. See CLAIMS.md (C23) and BENCHMARK_RESULTS.md.
 Tool,Scenario,Input_Tokens,Output_Tokens,Tokens_Saved,Percent_Reduction,Quality_Risk,Notes
 rtk,Git Diff,1356,1507,-151,-11.1%,LOW,Actually increased tokens due to diff format overhead
 caveman,Git Diff,1356,57,1299,95.8%,MEDIUM,Winner - excellent at summarization but can lose nuance

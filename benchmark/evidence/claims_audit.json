@@ -1,0 +1,930 @@
+{
+ "_about": "Evidence for every number in the public docs (P0-7). Values were recomputed from raw provider JSONL by the 2026-11-03 audit and re-derived for this file by an independent parser. Runs marked 'owner-machine only' are gitignored: they exist on the maintainer's disk, not in a clone. Anchors: <!-- evidence: benchmark/evidence/claims_audit.json#<key> class=<class> -->.",
+ "audit": {
+  "date": "2026-11-03",
+  "head": "8de6180",
+  "claims_audited": 23
+ },
+ "runs": {
+  "runs_v4_luna_2": {
+   "path": "benchmark/audit_10_case/runs_v4_luna_2",
+   "availability": "owner-machine only (gitignored)",
+   "arms": {
+    "baseline": {
+     "cells": 10,
+     "total": 784541,
+     "input": 771540,
+     "cached_input": 631040,
+     "fresh_input": 140500,
+     "output": 13001,
+     "reasoning": 1833,
+     "est_cost_usd": 0.056322
+    },
+    "tokenme_v3_before": {
+     "cells": 10,
+     "total": 801199,
+     "input": 789510,
+     "cached_input": 656640,
+     "fresh_input": 132870,
+     "output": 11689,
+     "reasoning": 1680,
+     "est_cost_usd": 0.053734,
+     "policy_sha256": "f3558bb3d8a865ffb0013b352a74b94c44dc975d907d36aeeadca287328b175c"
+    },
+    "tokenme_v4": {
+     "cells": 10,
+     "total": 660517,
+     "input": 648958,
+     "cached_input": 523008,
+     "fresh_input": 125950,
+     "output": 11559,
+     "reasoning": 2392,
+     "est_cost_usd": 0.049521,
+     "policy_sha256": "de80290714912296fa21a4d56110f14a8db6d24ad612f189d2a326e4f4e63471"
+    }
+   },
+   "delta_total_pct_vs_baseline": {
+    "tokenme_v3_before": 2.12,
+    "tokenme_v4": -15.81
+   }
+  },
+  "runs_v4_luna_1": {
+   "path": "benchmark/audit_10_case/runs_v4_luna_1",
+   "availability": "owner-machine only (gitignored)",
+   "arms": {
+    "baseline": {
+     "cells": 10,
+     "total": 741877,
+     "input": 729441,
+     "cached_input": 589312,
+     "fresh_input": 140129,
+     "output": 12436,
+     "reasoning": 1855,
+     "est_cost_usd": 0.054735
+    },
+    "tokenme_v3_before": {
+     "cells": 10,
+     "total": 773029,
+     "input": 760162,
+     "cached_input": 598272,
+     "fresh_input": 161890,
+     "output": 12867,
+     "reasoning": 2304,
+     "est_cost_usd": 0.059784,
+     "policy_sha256": "f3558bb3d8a865ffb0013b352a74b94c44dc975d907d36aeeadca287328b175c"
+    },
+    "tokenme_v4": {
+     "cells": 10,
+     "total": 799916,
+     "input": 786424,
+     "cached_input": 628480,
+     "fresh_input": 157944,
+     "output": 13492,
+     "reasoning": 2516,
+     "est_cost_usd": 0.060349,
+     "policy_sha256": "bc4f6eda627bba1e7e191779aaaf2a3a6cde2975ef2e76f3ad9ba1e48e61a8e3"
+    }
+   },
+   "delta_total_pct_vs_baseline": {
+    "tokenme_v3_before": 4.2,
+    "tokenme_v4": 7.82
+   }
+  },
+  "runs_v4_prefix_luna_1": {
+   "path": "benchmark/audit_10_case/runs_v4_prefix_luna_1",
+   "availability": "owner-machine only (gitignored)",
+   "arms": {
+    "baseline": {
+     "cells": 10,
+     "total": 789457,
+     "input": 776392,
+     "cached_input": 645632,
+     "fresh_input": 130760,
+     "output": 13065,
+     "reasoning": 1963,
+     "est_cost_usd": 0.054743
+    },
+    "tokenme_v3_before": {
+     "cells": 10,
+     "total": 815494,
+     "input": 802469,
+     "cached_input": 640768,
+     "fresh_input": 161701,
+     "output": 13025,
+     "reasoning": 2175,
+     "est_cost_usd": 0.060786,
+     "policy_sha256": "f3558bb3d8a865ffb0013b352a74b94c44dc975d907d36aeeadca287328b175c"
+    },
+    "tokenme_v4": {
+     "cells": 10,
+     "total": 655894,
+     "input": 645272,
+     "cached_input": 499968,
+     "fresh_input": 145304,
+     "output": 10622,
+     "reasoning": 2298,
+     "est_cost_usd": 0.051807,
+     "policy_sha256": "4f9db2df9b99adb4c656580cc152de31eb81cbd281553fe3a1f12123c7c0991e"
+    }
+   },
+   "delta_total_pct_vs_baseline": {
+    "tokenme_v3_before": 3.3,
+    "tokenme_v4": -16.92
+   }
+  },
+  "runs_latest_six_v3": {
+   "path": "benchmark/audit_10_case/runs_latest_six_v3",
+   "availability": "owner-machine only (gitignored)",
+   "arms": {
+    "baseline": {
+     "cells": 10,
+     "total": 761557,
+     "input": 748680,
+     "cached_input": 657664,
+     "fresh_input": 91016,
+     "output": 12877,
+     "reasoning": 1913,
+     "est_cost_usd": 0.046809
+    },
+    "caveman": {
+     "cells": 10,
+     "total": 876701,
+     "input": 863825,
+     "cached_input": 725504,
+     "fresh_input": 138321,
+     "output": 12876,
+     "reasoning": 1973,
+     "est_cost_usd": 0.057625,
+     "policy_sha256": "537faa840b8806cc0dde88474d2252bf9e0c321851e45c0dd004312f9f27da9d"
+    },
+    "ponytail": {
+     "cells": 10,
+     "total": 845959,
+     "input": 833311,
+     "cached_input": 690944,
+     "fresh_input": 142367,
+     "output": 12648,
+     "reasoning": 2503,
+     "est_cost_usd": 0.05747,
+     "policy_sha256": "f4cd17ac229240014b36dd5dcee3a020fee77bfff6991288d0d3123dac47c99a"
+    },
+    "rtk": {
+     "cells": 10,
+     "total": 1195620,
+     "input": 1178595,
+     "cached_input": 1006848,
+     "fresh_input": 171747,
+     "output": 17025,
+     "reasoning": 3181,
+     "est_cost_usd": 0.074916,
+     "policy_sha256": "78f5f61b51c08a7d93b22b3b92ab25aa24aeb66adf135b55d471458abc23b0e0"
+    },
+    "tokenme_v2": {
+     "cells": 10,
+     "total": 911564,
+     "input": 897222,
+     "cached_input": 781824,
+     "fresh_input": 115398,
+     "output": 14342,
+     "reasoning": 2308,
+     "est_cost_usd": 0.055926,
+     "policy_sha256": "4869d00afee4fb9f40117b3e684b656cbf89533843b4fc9fd4a50913a7fe7036"
+    },
+    "tokenme_v3": {
+     "cells": 10,
+     "total": 865462,
+     "input": 851497,
+     "cached_input": 720640,
+     "fresh_input": 130857,
+     "output": 13965,
+     "reasoning": 2216,
+     "est_cost_usd": 0.057342,
+     "policy_sha256": "f3558bb3d8a865ffb0013b352a74b94c44dc975d907d36aeeadca287328b175c"
+    }
+   },
+   "delta_total_pct_vs_baseline": {
+    "caveman": 15.12,
+    "ponytail": 11.08,
+    "rtk": 57.0,
+    "tokenme_v2": 19.7,
+    "tokenme_v3": 13.64
+   }
+  },
+  "runs_luna": {
+   "path": "benchmark/audit_10_case/runs_luna",
+   "availability": "owner-machine only (gitignored)",
+   "arms": {
+    "baseline": {
+     "cells": 10,
+     "total": 836810,
+     "input": 823381,
+     "cached_input": 672512,
+     "fresh_input": 150869,
+     "output": 13429,
+     "reasoning": 2011,
+     "est_cost_usd": 0.059739
+    },
+    "caveman": {
+     "cells": 10,
+     "total": 941258,
+     "input": 928544,
+     "cached_input": 751616,
+     "fresh_input": 176928,
+     "output": 12714,
+     "reasoning": 2284,
+     "est_cost_usd": 0.065675,
+     "policy_sha256": "537faa840b8806cc0dde88474d2252bf9e0c321851e45c0dd004312f9f27da9d"
+    },
+    "tokenme": {
+     "cells": 10,
+     "total": 751435,
+     "input": 739038,
+     "cached_input": 570624,
+     "fresh_input": 168414,
+     "output": 12397,
+     "reasoning": 2292,
+     "est_cost_usd": 0.059972,
+     "policy_sha256": "4869d00afee4fb9f40117b3e684b656cbf89533843b4fc9fd4a50913a7fe7036"
+    }
+   },
+   "delta_total_pct_vs_baseline": {
+    "caveman": 12.48,
+    "tokenme": -10.2
+   }
+  },
+  "runs_v2_guard_v1": {
+   "path": "benchmark/audit_10_case/runs_v2_guard_v1",
+   "availability": "owner-machine only (gitignored)",
+   "arms": {
+    "baseline": {
+     "cells": 10,
+     "total": 844236,
+     "input": 830996,
+     "cached_input": 698880,
+     "fresh_input": 132116,
+     "output": 13240,
+     "reasoning": 2003,
+     "est_cost_usd": 0.056289
+    },
+    "tokenme_v2_guard": {
+     "cells": 10,
+     "total": 911562,
+     "input": 898024,
+     "cached_input": 722944,
+     "fresh_input": 175080,
+     "output": 13538,
+     "reasoning": 2503,
+     "est_cost_usd": 0.06572,
+     "policy_sha256": "27f5cbb59dcaff94df422a266970bae2a1ae8460625ee6f5c6f6615c43fca7df"
+    },
+    "tokenme_v2_legacy": {
+     "cells": 10,
+     "total": 832370,
+     "input": 820543,
+     "cached_input": 640768,
+     "fresh_input": 179775,
+     "output": 11827,
+     "reasoning": 1941,
+     "est_cost_usd": 0.062963,
+     "policy_sha256": "4869d00afee4fb9f40117b3e684b656cbf89533843b4fc9fd4a50913a7fe7036"
+    }
+   },
+   "delta_total_pct_vs_baseline": {
+    "tokenme_v2_guard": 7.97,
+    "tokenme_v2_legacy": -1.41
+   }
+  },
+  "runs_latest_all_v3": {
+   "path": "benchmark/audit_10_case/runs_latest_all_v3",
+   "availability": "owner-machine only (gitignored)",
+   "arms": {
+    "baseline": {
+     "cells": 10,
+     "total": 772077,
+     "input": 758909,
+     "cached_input": 632576,
+     "fresh_input": 126333,
+     "output": 13168,
+     "reasoning": 2133,
+     "est_cost_usd": 0.05372
+    },
+    "caveman": {
+     "cells": 10,
+     "total": 836982,
+     "input": 825983,
+     "cached_input": 683264,
+     "fresh_input": 142719,
+     "output": 10999,
+     "reasoning": 1663,
+     "est_cost_usd": 0.055408,
+     "policy_sha256": "537faa840b8806cc0dde88474d2252bf9e0c321851e45c0dd004312f9f27da9d"
+    },
+    "ponytail": {
+     "cells": 10,
+     "total": 776642,
+     "input": 764742,
+     "cached_input": 644096,
+     "fresh_input": 120646,
+     "output": 11900,
+     "reasoning": 1870,
+     "est_cost_usd": 0.051291,
+     "policy_sha256": "f4cd17ac229240014b36dd5dcee3a020fee77bfff6991288d0d3123dac47c99a"
+    },
+    "rtk": {
+     "cells": 10,
+     "total": 1323581,
+     "input": 1304413,
+     "cached_input": 1109760,
+     "fresh_input": 194653,
+     "output": 19168,
+     "reasoning": 3944,
+     "est_cost_usd": 0.084127,
+     "policy_sha256": "78f5f61b51c08a7d93b22b3b92ab25aa24aeb66adf135b55d471458abc23b0e0"
+    },
+    "tokenme_v3": {
+     "cells": 10,
+     "total": 755788,
+     "input": 743492,
+     "cached_input": 643584,
+     "fresh_input": 99908,
+     "output": 12296,
+     "reasoning": 1947,
+     "est_cost_usd": 0.047608,
+     "policy_sha256": "f3558bb3d8a865ffb0013b352a74b94c44dc975d907d36aeeadca287328b175c"
+    }
+   },
+   "delta_total_pct_vs_baseline": {
+    "caveman": 8.41,
+    "ponytail": 0.59,
+    "rtk": 71.43,
+    "tokenme_v3": -2.11
+   }
+  },
+  "runs_compact_v6": {
+   "path": "benchmark/provider_total/runs_compact_v6",
+   "availability": "tracked",
+   "arms": {
+    "baseline": {
+     "cells": 5,
+     "total": 422425,
+     "input": 416527,
+     "cached_input": 364032,
+     "fresh_input": 52495,
+     "output": 5898,
+     "reasoning": 1241,
+     "est_cost_usd": 0.024857
+    },
+    "caveman": {
+     "cells": 5,
+     "total": 465528,
+     "input": 460366,
+     "cached_input": 402944,
+     "fresh_input": 57422,
+     "output": 5162,
+     "reasoning": 1436,
+     "est_cost_usd": 0.025738,
+     "policy_sha256": "7c88f814415ec3fe742a3e5d6009bc78d91ab698ac94cadba08e31928de70024"
+    },
+    "ponytail": {
+     "cells": 5,
+     "total": 470208,
+     "input": 464644,
+     "cached_input": 357888,
+     "fresh_input": 106756,
+     "output": 5564,
+     "reasoning": 1547,
+     "est_cost_usd": 0.035186,
+     "policy_sha256": "d54d4151ed7baa0f160ede1751fbd945428f30eb6dada887ddcda78ffcdb7564"
+    },
+    "rtk": {
+     "cells": 5,
+     "total": 453129,
+     "input": 447576,
+     "cached_input": 398336,
+     "fresh_input": 49240,
+     "output": 5553,
+     "reasoning": 1160,
+     "est_cost_usd": 0.024478,
+     "policy_sha256": "c8c4a580b66ce311fefd614a4da4b94a7ae7972c021e420ac5eec439892dcc9c"
+    },
+    "tokenme": {
+     "cells": 5,
+     "total": 367739,
+     "input": 362981,
+     "cached_input": 300544,
+     "fresh_input": 62437,
+     "output": 4758,
+     "reasoning": 1274,
+     "est_cost_usd": 0.024208,
+     "policy_sha256": "fa0313f06c0a1d0612e9032df330cf215993ededc212ebba563e4abb2e669229"
+    }
+   },
+   "delta_total_pct_vs_baseline": {
+    "caveman": 10.2,
+    "ponytail": 11.31,
+    "rtk": 7.27,
+    "tokenme": -12.95
+   }
+  }
+ },
+ "stats": {
+  "method": "Recomputed by the audit from raw usage.jsonl (no tokenme import). Bootstrap: 10,000 case resamples, seed 12345.",
+  "headline": {
+   "run": "runs_v4_luna_2",
+   "arm_on_disk": "tokenme_v4",
+   "published_name": "v3 Compact Policy",
+   "n_cases": 10,
+   "k_sessions_per_cell": 1,
+   "total_pct": -15.81,
+   "input_pct": -15.89,
+   "output_pct": -11.09,
+   "cost_pct": -12.08,
+   "reasoning_pct": 30.5,
+   "fresh_input_pct": -10.36,
+   "total_ci95_pct": [
+    -33.1,
+    0.4
+   ],
+   "input_ci95_pct": [
+    -33.4,
+    0.4
+   ],
+   "output_ci95_pct": [
+    -21.9,
+    -1.1
+   ],
+   "cost_ci95_pct": [
+    -31.7,
+    10.5
+   ],
+   "mean_delta_tokens": -12402.4,
+   "median_delta_tokens": -12864.5,
+   "mean_delta_ci95_tokens": [
+    -25501,
+    320
+   ],
+   "repo_bootstrap_seed17_ci95_tokens": [
+    -25608.7,
+    464.6
+   ],
+   "sign_test_p": 0.754,
+   "wilcoxon_exact_p": 0.131,
+   "permutation_p": 0.094,
+   "paired_t_p": 0.113,
+   "log_ratio_t_p_post_hoc": 0.034,
+   "outlier_case": "pony_csv_column",
+   "outlier_share_of_saving_pct": 43.0,
+   "total_pct_without_outlier": -10.55,
+   "total_pct_vs_pooled_medians": -10.17,
+   "strata_pct": {
+    "prose": -38.1,
+    "tool_heavy_rtk": 11.7,
+    "pony": -27.7
+   },
+   "commands": [
+    30,
+    20
+   ],
+   "command_output_chars": [
+    55762,
+    49378
+   ],
+   "largest_command_chars": [
+    9849,
+    16521
+   ],
+   "verdict": "exploratory, in-sample, not significant"
+  },
+  "noise": {
+   "normal_batches": 11,
+   "normal_cv_pct": 4.56,
+   "aa_delta_range_pct": [
+    -12.8,
+    14.6
+   ],
+   "null_p_delta_le_headline": 0.052,
+   "repeat_deltas_pct": {
+    "tokenme_v3_pre_compact": [
+     -2.1,
+     13.6,
+     4.2,
+     2.1,
+     3.3
+    ],
+    "caveman": [
+     12.5,
+     10.0,
+     6.0,
+     -8.1,
+     8.4,
+     15.1
+    ],
+    "ponytail": [
+     5.1,
+     16.7,
+     0.6,
+     11.1
+    ],
+    "rtk": [
+     41.9,
+     37.5,
+     71.4,
+     57.0
+    ]
+   },
+   "means_pct": {
+    "caveman": 7.3,
+    "ponytail": 8.4,
+    "rtk": 52.0
+   }
+  },
+  "power": {
+   "mde_80pct_power_pct": [
+    26,
+    27
+   ],
+   "per_cell_log_sd": 0.232
+  },
+  "variants_same_day": {
+   "runs_v4_luna_1": 7.82,
+   "runs_v4_luna_2": -15.81,
+   "runs_v4_prefix_luna_1": -16.92
+  },
+  "pilot_iterations_5case_pct": {
+   "runs": 1.2,
+   "runs_adaptive_v1": 1.7,
+   "runs_compact_v3": -25.0,
+   "runs_compact_v4": 10.8,
+   "runs_compact_v5": 6.3,
+   "runs_compact_v6": -12.95
+  },
+  "six_arm": {
+   "run": "runs_latest_six_v3",
+   "v3_vs_v2_pct": {
+    "total": -5.06,
+    "input": -5.1,
+    "cache_read": -7.83,
+    "fresh_input": 13.4,
+    "reasoning": -3.99,
+    "output": -2.63,
+    "cost": 2.53
+   },
+   "v3_minus_v2_tokens": {
+    "mean": -4610.2,
+    "median": -6995.5,
+    "ci95": [
+     -22035.9,
+     14478.8
+    ]
+   },
+   "cost_delta_usd": {
+    "aggregate": 0.001416,
+    "aggregate_ci95": [
+     -0.00546,
+     0.011
+    ],
+    "per_case_mean": 0.000142,
+    "per_case_mean_ci95": [
+     -0.000546,
+     0.0011
+    ]
+   },
+   "competitor_ci95_pct": {
+    "caveman": [
+     -5.0,
+     42.9
+    ],
+    "ponytail": [
+     -3.7,
+     32.7
+    ]
+   },
+   "rtk_total_saved_cells": "0 in 10/10 cells",
+   "rtk_nonzero_exit": [
+    24,
+    51
+   ]
+  },
+  "audit_report_runs_luna": {
+   "published": {
+    "baseline": 814127,
+    "tokenme": 756177,
+    "total_pct": -7.12
+   },
+   "raw_on_disk": {
+    "baseline": 836810,
+    "caveman": 941258,
+    "tokenme": 751435,
+    "tokenme_pct": -10.2,
+    "caveman_pct": 12.48
+   },
+   "note": "rtk_routes usage.jsonl was written 10-23 s after result.json in all 3 arms: two runner invocations wrote to one artifact dir, so the published table cannot be reproduced from the raw files."
+  },
+  "quality_scorer": {
+   "cells_passing": [
+    418,
+    420
+   ],
+   "arm_batches": 42
+  }
+ },
+ "docs": {
+  "quality_guard_recall": {
+   "corpus": "audit corpus, 25 risky / 17 benign diffs, quality guard at v0.1.0",
+   "tp": 10,
+   "fn": 15,
+   "fp": 8,
+   "tn": 9,
+   "recall_pct": 40,
+   "precision_pct": 56,
+   "benign_fpr_pct": 47,
+   "source": "audit wf2.json verify.quality-guard (owner-machine only)"
+  },
+  "skill_tokens": {
+   "o200k_proxy": 226,
+   "source": "claims audit C23"
+  }
+ },
+ "claims": {
+  "C01": {
+   "claim": "30-cell paired table: Normal 784,541 total, TokenMe 660,517 total (all columns)",
+   "location": "README.md (old 'Latest live benchmark'); COMPACT_POLICY_REPORT.md provider table",
+   "audit_verdict": "verified",
+   "status": "reproduced",
+   "recomputed": "Every field matches the raw JSONL. The arm on disk is tokenme_v4, published as 'v3 Compact Policy'.",
+   "ci_or_test": "exact recount of turn.completed usage",
+   "source_run": "benchmark/audit_10_case/runs_v4_luna_2",
+   "owner_machine_only": true,
+   "policy_sha256": "de80290714912296fa21a4d56110f14a8db6d24ad612f189d2a326e4f4e63471"
+  },
+  "C02": {
+   "claim": "TokenMe used 15.81% fewer total, 15.89% fewer input, 11.09% fewer output tokens, 12.08% lower cost",
+   "location": "README.md (old headline); COMPACT_POLICY_REPORT.md deltas",
+   "audit_verdict": "verified-but-misleading",
+   "status": "restated",
+   "recomputed": "Arithmetic exact, but n=10, k=1, in-sample (policy tuned on these tickets). Total 95% CI [-33.1%, +0.4%], not significant. 43% of the saving is one outlier baseline cell; without it -10.55%; against pooled Normal medians -10.17%. Two same-day variants not published: +7.82% and -16.92%.",
+   "ci_or_test": "bootstrap CI [-33.1%, +0.4%]; sign test p=0.754; Wilcoxon exact p=0.131",
+   "source_run": "benchmark/audit_10_case/runs_v4_luna_2",
+   "owner_machine_only": true,
+   "policy_sha256": "de80290714912296fa21a4d56110f14a8db6d24ad612f189d2a326e4f4e63471"
+  },
+  "C03": {
+   "claim": "Reasoning increased by 30.5%; absolute cache-read was lower",
+   "location": "README.md (old headline); COMPACT_POLICY_REPORT.md",
+   "audit_verdict": "verified",
+   "status": "reproduced",
+   "recomputed": "2,392 vs 1,833 reasoning (+30.50%); cached input 523,008 vs 631,040.",
+   "ci_or_test": "exact recount",
+   "source_run": "benchmark/audit_10_case/runs_v4_luna_2",
+   "owner_machine_only": true,
+   "policy_sha256": "de80290714912296fa21a4d56110f14a8db6d24ad612f189d2a326e4f4e63471"
+  },
+  "C04": {
+   "claim": "Every listed arm passed 10/10 deterministic fixture checks",
+   "location": "README.md (old); COMPACT_POLICY_REPORT.md; LATEST_6_ARM_REPORT.md",
+   "audit_verdict": "verified-but-misleading",
+   "status": "restated",
+   "recomputed": "True, but the scorer is at its ceiling (418 of 420 cells pass across 42 arm-batches) and reads FINAL_RESPONSE.md, not the returned message. It cannot tell arms apart.",
+   "ci_or_test": "score.json recount",
+   "source_run": "benchmark/audit_10_case/runs_v4_luna_2",
+   "owner_machine_only": true,
+   "policy_sha256": "n/a (scorer claim)"
+  },
+  "C05": {
+   "claim": "Previous 60-cell reference: Caveman 876,701, Ponytail 845,959, RTK 1,195,620",
+   "location": "README.md (old table); LATEST_6_ARM_REPORT.md",
+   "audit_verdict": "verified-but-misleading",
+   "status": "restated",
+   "recomputed": "Exact, but the README showed 4 of 6 arms under another batch's Normal. The same batch's TokenMe v2 (+19.70%) and v3 (+13.64%) rows were omitted; v3 lost to Ponytail. The competitor table is removed from the README.",
+   "ci_or_test": "exact recount",
+   "source_run": "benchmark/audit_10_case/runs_latest_six_v3",
+   "owner_machine_only": true,
+   "policy_sha256": "v2 4869d00afee4fb9f40117b3e684b656cbf89533843b4fc9fd4a50913a7fe7036; v3 f3558bb3d8a865ffb0013b352a74b94c44dc975d907d36aeeadca287328b175c"
+  },
+  "C06": {
+   "claim": "Caveman, Ponytail and RTK were 15.12%, 11.08% and 57.00% above Normal",
+   "location": "README.md (old); LATEST_6_ARM_REPORT.md",
+   "audit_verdict": "overstated",
+   "status": "withdrawn",
+   "recomputed": "Single-batch figures; the same injected text over other batches gave Caveman mean +7.3% (6 batches), Ponytail +8.4% (4), RTK +52.0% (4). Arms were prompt-text imitations, not the shipped products, and RTK filtering never engaged. Withdrawn as a competitor comparison.",
+   "ci_or_test": "per-case bootstrap CI Caveman [-5.0%, +42.9%], Ponytail [-3.7%, +32.7%]",
+   "source_run": "benchmark/audit_10_case/runs_latest_six_v3",
+   "owner_machine_only": true,
+   "policy_sha256": "n/a (competitor text)"
+  },
+  "C07": {
+   "claim": "Compact policy reduced completed commands 30 to 20 and command-output chars 55,762 to 49,378",
+   "location": "README.md (old); COMPACT_POLICY_REPORT.md",
+   "audit_verdict": "verified",
+   "status": "reproduced",
+   "recomputed": "Commands 30 to 20; chars 55,762 to 49,378; the largest single command grew 9,849 to 16,521.",
+   "ci_or_test": "count of item.completed command_execution events",
+   "source_run": "benchmark/audit_10_case/runs_v4_luna_2",
+   "owner_machine_only": true,
+   "policy_sha256": "de80290714912296fa21a4d56110f14a8db6d24ad612f189d2a326e4f4e63471"
+  },
+  "C08": {
+   "claim": "Estimated cost = uncached x $0.20/MTok + cached x $0.02/MTok + output x $1.20/MTok",
+   "location": "README.md; COMPACT_POLICY_REPORT.md",
+   "audit_verdict": "unverifiable",
+   "status": "restated",
+   "recomputed": "The formula reproduces every published dollar value; the price sheet is not in the repo and sessions ran on a local Codex login, so it is labelled an estimate, never a bill.",
+   "ci_or_test": "arithmetic check",
+   "source_run": "benchmark/audit_10_case/runs_v4_luna_2",
+   "owner_machine_only": true,
+   "policy_sha256": "n/a"
+  },
+  "C09": {
+   "claim": "The 30-cell run pairs Normal and the Compact Policy; 'two compatible Luna runs'",
+   "location": "README.md (old); COMPACT_POLICY_REPORT.md",
+   "audit_verdict": "verified-but-misleading",
+   "status": "restated",
+   "recomputed": "30 cells = 3 arms. The third arm, tokenme_v3_before, was 801,199 (+2.12% vs Normal). The run was two invocations; the batches differ in cache state (81.79% vs 87.84%).",
+   "ci_or_test": "manifest and timestamps",
+   "source_run": "benchmark/audit_10_case/runs_v4_luna_2",
+   "owner_machine_only": true,
+   "policy_sha256": "v3_before f3558bb3d8a865ffb0013b352a74b94c44dc975d907d36aeeadca287328b175c"
+  },
+  "C10": {
+   "claim": "Paired mean delta -12,402; bootstrap 95% [-25,609, +465]",
+   "location": "COMPACT_POLICY_REPORT.md",
+   "audit_verdict": "verified",
+   "status": "reproduced",
+   "recomputed": "Mean -12,402.4; repo bootstrap (seed 17) [-25,608.7, +464.6]; audit bootstrap (seed 12345) [-25,501, +320]. The interval includes 0.",
+   "ci_or_test": "run.py _bootstrap_ci re-executed",
+   "source_run": "benchmark/audit_10_case/runs_v4_luna_2",
+   "owner_machine_only": true,
+   "policy_sha256": "de80290714912296fa21a4d56110f14a8db6d24ad612f189d2a326e4f4e63471"
+  },
+  "C11": {
+   "claim": "Lower on six cases, tied on rtk_errors, higher on pony_dedupe, rtk_redact, rtk_routes",
+   "location": "COMPACT_POLICY_REPORT.md",
+   "audit_verdict": "verified",
+   "status": "reproduced",
+   "recomputed": "6 lower; rtk_errors +0.01%; pony_dedupe +0.25%; rtk_redact +12.05%; rtk_routes +22.51%. The tool-heavy stratum got worse (+11.7%).",
+   "ci_or_test": "per-case recount",
+   "source_run": "benchmark/audit_10_case/runs_v4_luna_2",
+   "owner_machine_only": true,
+   "policy_sha256": "de80290714912296fa21a4d56110f14a8db6d24ad612f189d2a326e4f4e63471"
+  },
+  "C12": {
+   "claim": "Method: arms baseline/tokenme_v3_before/tokenme_v3_compact; reproduce with run_compact.py --result-root runs_compact_public",
+   "location": "COMPACT_POLICY_REPORT.md; README.md Reproduce",
+   "audit_verdict": "verified-but-misleading",
+   "status": "restated",
+   "recomputed": "Produced by run_v4.py (commit 913a39c, later renamed run_v3_compact.py then run_compact.py), arm tokenme_v4, result root runs_v4_luna_2.",
+   "ci_or_test": "git history",
+   "source_run": "benchmark/audit_10_case/runs_v4_luna_2",
+   "owner_machine_only": true,
+   "policy_sha256": "de80290714912296fa21a4d56110f14a8db6d24ad612f189d2a326e4f4e63471"
+  },
+  "C13": {
+   "claim": "Decision: keep the Compact Policy; it achieved lower input/output/trajectory/cost while preserving quality",
+   "location": "COMPACT_POLICY_REPORT.md",
+   "audit_verdict": "overstated",
+   "status": "withdrawn",
+   "recomputed": "Not significant (sign p=0.754, Wilcoxon p=0.131, permutation p=0.094). The quality gate cannot discriminate, and the prose saving came partly from forbidding the agent's word-count self-check.",
+   "ci_or_test": "sign, Wilcoxon, permutation tests",
+   "source_run": "benchmark/audit_10_case/runs_v4_luna_2",
+   "owner_machine_only": true,
+   "policy_sha256": "de80290714912296fa21a4d56110f14a8db6d24ad612f189d2a326e4f4e63471"
+  },
+  "C14": {
+   "claim": "RTK command activation uses the real local rtk.exe in all ten RTK cells",
+   "location": "LATEST_6_ARM_REPORT.md; LATEST_5_ARM_REPORT.md",
+   "audit_verdict": "overstated",
+   "status": "withdrawn",
+   "recomputed": "rtk gain total_saved=0 in 10/10 cells; 24 of 51 RTK-arm commands exited non-zero; no hook installed (--ignore-user-config). RTK filtering never engaged.",
+   "ci_or_test": "rtk_gain.json per cell",
+   "source_run": "benchmark/audit_10_case/runs_latest_six_v3",
+   "owner_machine_only": true,
+   "policy_sha256": "n/a (competitor)"
+  },
+  "C15": {
+   "claim": "TokenMe v3 vs v2: -5.06% total ... +2.53% cost; mean -4,610, CI [-22,036, 14,479]",
+   "location": "LATEST_6_ARM_REPORT.md",
+   "audit_verdict": "verified",
+   "status": "reproduced",
+   "recomputed": "All values reproduced; the CI includes 0.",
+   "ci_or_test": "repo bootstrap seed 17",
+   "source_run": "benchmark/audit_10_case/runs_latest_six_v3",
+   "owner_machine_only": true,
+   "policy_sha256": "v2 4869d00afee4fb9f40117b3e684b656cbf89533843b4fc9fd4a50913a7fe7036; v3 f3558bb3d8a865ffb0013b352a74b94c44dc975d907d36aeeadca287328b175c"
+  },
+  "C16": {
+   "claim": "Aggregate cost delta +$0.001416 (2.53%); paired bootstrap 95% about [-$0.000546, +$0.001100]",
+   "location": "LATEST_6_ARM_REPORT.md",
+   "audit_verdict": "wrong",
+   "status": "restated",
+   "recomputed": "That interval is for the per-case mean delta (point $0.000142). On the aggregate scale the 95% interval is [-$0.00546, +$0.01100].",
+   "ci_or_test": "repo bootstrap seed 17",
+   "source_run": "benchmark/audit_10_case/runs_latest_six_v3",
+   "owner_machine_only": true,
+   "policy_sha256": "v3 f3558bb3d8a865ffb0013b352a74b94c44dc975d907d36aeeadca287328b175c"
+  },
+  "C17": {
+   "claim": "Older five-case pilot: TokenMe 4,758 vs Caveman 5,162 output (-7.83%); total 367,739 vs 422,425 (-12.95%)",
+   "location": "BENCHMARK_RESULTS.md; LATEST_5_ARM_REPORT.md",
+   "audit_verdict": "verified-but-misleading",
+   "status": "restated",
+   "recomputed": "Exact, but it is the 6th iteration on the same 5 tickets: +1.2%, +1.7%, -25.0%, +10.8%, +6.3%, -12.95%. Only v6 was published.",
+   "ci_or_test": "exact recount; selection disclosed",
+   "source_run": "benchmark/provider_total/runs_compact_v6",
+   "owner_machine_only": false,
+   "policy_sha256": "fa0313f06c0a1d0612e9032df330cf215993ededc212ebba563e4abb2e669229"
+  },
+  "C18": {
+   "claim": "Older Luna audit: Normal 814,127, TokenMe 756,177 (-7.12%)",
+   "location": "benchmark/audit_10_case/AUDIT_REPORT.md",
+   "audit_verdict": "wrong",
+   "status": "restated",
+   "recomputed": "On-disk JSONL: Normal 836,810, Caveman 941,258, TokenMe 751,435 (-10.20%). Two runner invocations wrote to one artifact dir, so the published table cannot be reproduced.",
+   "ci_or_test": "exact recount",
+   "source_run": "benchmark/audit_10_case/runs_luna",
+   "owner_machine_only": true,
+   "policy_sha256": "4869d00afee4fb9f40117b3e684b656cbf89533843b4fc9fd4a50913a7fe7036"
+  },
+  "C19": {
+   "claim": "Badge: 76 tests passing",
+   "location": "README.md badge",
+   "audit_verdict": "verified",
+   "status": "restated",
+   "recomputed": "76 passed at 8de6180. The suite has grown since, so the badge no longer carries a hard-coded count.",
+   "ci_or_test": "python -m unittest discover -s tests",
+   "source_run": "tests",
+   "owner_machine_only": false,
+   "policy_sha256": "n/a"
+  },
+  "C20": {
+   "claim": "Badge: no runtime dependencies",
+   "location": "README.md badge; pyproject.toml",
+   "audit_verdict": "verified",
+   "status": "reproduced",
+   "recomputed": "Only non-stdlib import is optional tiktoken inside try/except.",
+   "ci_or_test": "tests/test_invariants.py import allowlist",
+   "source_run": "tokenme",
+   "owner_machine_only": false,
+   "policy_sha256": "n/a"
+  },
+  "C21": {
+   "claim": "Badge: Python 3.8+",
+   "location": "README.md badge; pyproject.toml",
+   "audit_verdict": "unverifiable",
+   "status": "restated",
+   "recomputed": "Statically 3.8-compatible (scripts/lint_source.py L001) but never executed on 3.8; the CI 3.8 cells are written and have not run. The badge says 'declared'.",
+   "ci_or_test": "scripts/lint_source.py; .github/workflows/ci.yml (not run)",
+   "source_run": "tokenme",
+   "owner_machine_only": false,
+   "policy_sha256": "n/a"
+  },
+  "C22": {
+   "claim": "adaptive_route() keeps the safety core; the four optimizer primitives",
+   "location": "README.md 'Four optimizer primitives'",
+   "audit_verdict": "overstated",
+   "status": "restated",
+   "recomputed": "None of the four primitives is in the request path of the benchmarked run: the saving came from a 272-339 char hint chosen by three regexes. README now separates 'implemented today' from 'not implemented'.",
+   "ci_or_test": "route.json suppressed_layers; prompt.py compact path",
+   "source_run": "tokenme",
+   "owner_machine_only": false,
+   "policy_sha256": "n/a"
+  },
+  "C23": {
+   "claim": "Old audit P0 remediation (signed ledger, hook schema, withdraw 92.7%, small skill) implemented",
+   "location": "AUDIT_TOKENME_VS_RTK_CAVEMAN_PONYTAIL.md (gitignored)",
+   "audit_verdict": "verified-but-misleading",
+   "status": "restated",
+   "recomputed": "P0 mostly done, but benchmark_results.csv with the old 'Winner' rows stayed at the repo root (now moved to benchmark/legacy/ with a WITHDRAWN header). P1.8 (calibrated quality guard) and P2.9-P2.12 (pre-registration, 30 pairs, k>=3, hidden tests) are not done.",
+   "ci_or_test": "tests/test_claims.py grep tests",
+   "source_run": "benchmark/legacy",
+   "owner_machine_only": false,
+   "policy_sha256": "n/a"
+  }
+ },
+ "external": {
+  "jetbrains_2026_07": {
+   "note": "Third-party figures quoted from JetBrains blog posts (July 2026); not re-run by TokenMe.",
+   "caveman": {
+    "advertised_saving_pct": 65,
+    "output_saving_pct": 8.5,
+    "tasks": 82,
+    "url": "https://blog.jetbrains.com/ai/2026/07/speak-to-ai-agents-like-cavemen-tosave-tokens/"
+   },
+   "rtk": {
+    "advertised_saving_pct": [
+     60,
+     90
+    ],
+    "median_cost_low_effort_pct": 7.6,
+    "high_effort_pct": 0,
+    "url": "https://blog.jetbrains.com/ai/2026/07/rtk-claude-code-token-savings/"
+   },
+   "ponytail": {
+    "advertised_code_cut_pct": 54,
+    "code_pct": -15,
+    "cost_pct": -10.3,
+    "tasks": 80,
+    "url": "https://blog.jetbrains.com/ai/2026/07/ponytail-skill-claude-tested/"
+   }
+  }
+ }
+}

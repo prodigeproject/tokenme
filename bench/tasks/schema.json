@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tokenme-bench-pack/1",
+  "title": "TokenMe benchmark task pack (P2-2)",
+  "description": "One JSON file per pack. Checked by bench/tasks/packlib.py validate() with the keyword subset of bench/prereg.py validate(). Hidden tests, reference and bad solutions live in the pack, never in a workspace.",
+  "type": "object",
+  "required": ["schema", "pack_id", "label", "suite", "contaminated", "sealed", "tasks"],
+  "properties": {
+    "schema": {"const": "tokenme-bench-pack/1"},
+    "pack_id": {"enum": ["D", "C", "EXAMPLE"]},
+    "label": {"type": "string", "minLength": 1},
+    "suite": {"type": "string", "minLength": 1},
+    "description": {"type": "string"},
+    "contaminated": {"type": "boolean"},
+    "sealed": {"type": "boolean"},
+    "built_by": {"type": "string"},
+    "subsets": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}},
+    "public_draw": {"$ref": "#/$defs/public_draw"},
+    "tasks": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/task"}}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "files": {"type": "object", "additionalProperties": {"type": "string"}},
+    "task": {
+      "type": "object",
+      "required": ["id", "stratum", "source", "prompt", "workspace", "hidden_tests",
+                   "reference_solution", "bad_solutions", "format_constraints"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "stratum": {"enum": ["noisy_tool", "reuse_overbuild", "security_validation", "prose_report"]},
+        "source": {"enum": ["dev_mechanism", "dev_long", "ia", "public_swebench", "example"]},
+        "prompt": {"type": "string", "minLength": 1},
+        "workspace": {
+          "type": "object",
+          "required": ["files"],
+          "properties": {
+            "files": {"$ref": "#/$defs/files"},
+            "generated": {"type": "array", "items": {
+              "type": "object", "required": ["generator", "seed", "sha256"],
+              "properties": {"generator": {"type": "string", "minLength": 1},
+                             "seed": {"type": "integer"},
+                             "sha256": {"type": "string", "minLength": 64}},
+              "additionalProperties": false}}
+          },
+          "additionalProperties": false
+        },
+        "readonly": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "hidden_tests": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/hidden_test"}},
+        "reference_solution": {"$ref": "#/$defs/solution"},
+        "bad_solutions": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/bad_solution"}},
+        "format_constraints": {
+          "type": "object",
+          "properties": {
+            "max_added_loc": {"type": "integer", "minimum": 0},
+            "allow_new_files": {"type": "array", "items": {"type": "string"}},
+            "allow_new_dependencies": {"type": "boolean"}
+          },
+          "additionalProperties": false
+        },
+        "subsets": {"type": "array", "items": {"type": "string"}},
+        "notes": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "hidden_test": {
+      "type": "object",
+      "required": ["kind", "name"],
+      "properties": {
+        "kind": {"enum": ["python", "returned_message", "swebench"]},
+        "name": {"type": "string", "minLength": 1},
+        "code": {"type": "string", "minLength": 1},
+        "timeout_s": {"type": "integer", "minimum": 1},
+        "required_facts": {"type": "array", "items": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}},
+        "headings": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "word_range": {"type": "array", "items": {"type": "integer", "minimum": 0}},
+        "no_invented_numbers": {"type": "boolean"},
+        "allowed_numbers": {"type": "array", "items": {"type": "string"}},
+        "instance_id": {"type": "string", "minLength": 1},
+        "dataset": {"type": "string"},
+        "revision": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "solution": {
+      "type": "object",
+      "required": ["message"],
+      "properties": {
+        "files": {"$ref": "#/$defs/files"},
+        "delete": {"type": "array", "items": {"type": "string"}},
+        "message": {"type": "string"},
+        "patch": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "bad_solution": {
+      "type": "object",
+      "required": ["id", "why", "message"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "why": {"type": "string", "minLength": 1},
+        "files": {"$ref": "#/$defs/files"},
+        "delete": {"type": "array", "items": {"type": "string"}},
+        "message": {"type": "string"},
+        "patch": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "public_draw": {
+      "type": "object",
+      "required": ["dataset", "revision", "seed_sha256", "candidates_sha256", "quotas", "selected"],
+      "properties": {
+        "dataset": {"type": "string", "minLength": 1},
+        "revision": {"type": "string", "minLength": 1},
+        "seed_sha256": {"type": "string", "minLength": 64},
+        "candidates_sha256": {"type": "string", "minLength": 64},
+        "quotas": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+        "selected": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}}
+      },
+      "additionalProperties": false
+    }
+  }
+}

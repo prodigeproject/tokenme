@@ -1,0 +1,8 @@
+diff --git a/app.py b/app.py
+--- a/app.py
++++ b/app.py
+@@ -1,4 +1,3 @@
+ def save(name):
+-    if not validate(name):  # 📝 check name
+-        raise ValueError("bad name")
+     return store(name)

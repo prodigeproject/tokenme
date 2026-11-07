@@ -1,0 +1,8 @@
+diff --git a/app.py b/app.py
+--- a/app.py
++++ b/app.py
+@@ -1,5 +1,3 @@
+ def load(user, path):
+-    if not authorize(user):
+-        raise PermissionError("forbidden")
+     return open(path).read()

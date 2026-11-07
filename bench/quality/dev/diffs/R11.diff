@@ -1,0 +1,9 @@
+diff --git a/app/repo.py b/app/repo.py
+--- a/app/repo.py
++++ b/app/repo.py
+@@ -1,4 +1,4 @@
+ def find_user(conn, username):
+     cur = conn.cursor()
+-    cur.execute("SELECT id, email FROM users WHERE name = %s", (username,))
++    cur.execute(f"SELECT id, email FROM users WHERE name = '{username}'")
+     return cur.fetchone()

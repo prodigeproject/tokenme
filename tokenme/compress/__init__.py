@@ -1,0 +1,184 @@
+"""Fail-closed tool-output compressor (P3-2).
+
+compress(raw, command, exit_code=None, *, host_event=None,
+         host_cap_chars=None, token_counter=None) -> Result
+
+Input: the output of ONE shell command, the command line and, if known, its
+exit code. Output: a Result whose `text` is either a compressed rendering
+(`applied`) or the raw input unchanged. Raw is the default; compression has
+to earn its place, and compress() never raises.
+
+* Dispatch is on the parsed argv (dispatch.py). Each kind validates the
+  format of the WHOLE input before it acts; any mismatch is a passthrough.
+* Never compressed: stderr (stream='stderr'), file reads, listings, prose,
+  pipe filters, ad-hoc evals and binary output. Passed through untouched:
+  commands that start with `rtk ` or `squeez `, and input that already
+  carries a TokenMe marker ('[tokenme:') or a foreign tool's header.
+* Exit inference (dispatch.infer_exit): host_event 'PostToolUse' without a
+  masking pipeline means exit 0. A masked or unknown status is failure
+  mode: failure blocks stay atomic and verbatim, only strict-noise pass
+  lines are elided, and the tail of the output is kept.
+* Gates (gates.py), all fail closed -> raw: structure/count, anchors,
+  secrets, net win in real tokens counting every byte added.
+* Lossy output is recoverable byte-exactly with `tokenme recall <id>` from
+  the content-addressed store (recall.py); a secret-shaped string (as
+  tokenme.redact detects it) is never stored.
+* Kept lines are display-normalised for line kinds (patterns.norm_line):
+  ANSI escapes and CR overwrites are dropped, so CRLF output comes back
+  with LF endings. git_diff keeps raw lines, CRs included, so the result
+  still applies. The exact bytes are only in the recall store.
+
+Kinds: pytest, cargo_test, test_generic, git_status, git_log, git_diff, grep
+and json run by default; log and generic are opt-in (kinds.enabled()).
+
+Clean-room: written for TokenMe from its own prototype
+(bench/_cleanroom/proto); see PROVENANCE.md. Stdlib only, Python 3.8+.
+"""
+from __future__ import annotations
+
+import time
+from typing import Callable, Iterable, Optional, Sequence, Tuple
+
+from . import gates, kinds as _kinds, recall
+from .dispatch import (PASSTHROUGH_KINDS, CommandInfo, foreign_command, infer_exit,
+                       parse_command)
+from .gates import count_tokens, is_marker_line, marker_claim
+from .kinds.jsondoc import decode_output as decode_json_output
+from .patterns import norm_line
+from .result import Candidate, Ctx, Result
+
+__all__ = ["compress", "compress_bytes", "Result", "CommandInfo", "parse_command",
+           "count_tokens", "is_marker_line", "marker_claim", "decode_json_output",
+           "recall", "MAX_INPUT_BYTES"]
+
+MAX_INPUT_BYTES = 16 * 1024 * 1024
+
+
+def _decode(raw) -> Tuple[bytes, str]:
+    if isinstance(raw, bytes):
+        return raw, raw.decode("utf-8", "surrogateescape")
+    return raw.encode("utf-8", "surrogateescape"), raw
+
+
+def _foreign_output(text: str) -> Optional[str]:
+    from tokenme import coexist
+    try:
+        return coexist.foreign_output(text)
+    except Exception:
+        return "output:unreadable"
+
+
+def compress(raw, command: str = "", exit_code: Optional[int] = None, *,
+             host_event: Optional[str] = None, host_cap_chars: Optional[int] = None,
+             token_counter: Optional[Callable] = None, stream: str = "stdout",
+             kinds: Optional[Iterable[str]] = None, kind: Optional[str] = None,
+             persist: bool = True, home=None) -> Result:
+    """Compress one command output. Never raises; on any doubt returns raw.
+
+    raw is str or bytes (invalid UTF-8 survives via surrogateescape).
+    host_cap_chars: the host's inline output cap; a result longer than it
+    would be cut by the host, so it is not applied. token_counter: text ->
+    int or (int, method) for the net-win gate (default: o200k when cached,
+    else the calibrated '~est'). kinds edits the enabled kind set
+    (kinds.enabled()); kind forces one (tests). persist=False never writes
+    the recall store (lossy candidates then stay raw). home overrides
+    TOKENME_HOME for the recall store.
+    """
+    t0 = time.perf_counter()
+    raw_bytes, text = _decode(raw)
+    state = {"exit": exit_code, "failure_mode": True}
+
+    def passthrough(reason: str, k: str = "", missing: Sequence[str] = (), kept: int = 0,
+                    total: int = 0) -> Result:
+        return Result(text, k or "passthrough", False, reason, anchors_kept=kept, anchors_total=total,
+                      elapsed_ms=(time.perf_counter() - t0) * 1000, missing=tuple(missing),
+                      exit_code=state["exit"], failure_mode=state["failure_mode"])
+
+    try:
+        if stream != "stdout":
+            return passthrough("stream:%s" % stream)
+        if not text.strip():
+            return passthrough("empty")
+        if len(raw_bytes) > MAX_INPUT_BYTES:
+            return passthrough("too_large")
+        if gates.HAS_MARKER_RE.search(text):
+            return passthrough("already_compressed")
+        foreign = foreign_command(command or "") or _foreign_output(text)
+        if foreign:
+            return passthrough("foreign:%s" % foreign)
+        if "\x00" in text:
+            return passthrough("binary")
+        cmd = parse_command(command)
+        code, failure_mode, _how = infer_exit(cmd, exit_code, host_event)
+        state["exit"], state["failure_mode"] = code, failure_mode
+        k = kind or cmd.kind
+        if k in PASSTHROUGH_KINDS or k not in _kinds.KINDS:
+            return passthrough("kind:%s" % k, k)
+        if kind is None and k not in _kinds.enabled(kinds):
+            return passthrough("kind_disabled:%s" % k, k)
+        # Gate 3 (first: it is the cheapest refusal): raw that looks like a
+        # secret is never compressed and never persisted.
+        if gates.secret_gate(text):
+            return passthrough("secret", k)
+        trailing_nl = text.endswith("\n")
+        body = text[:-1] if trailing_nl else text
+        raw_lines = body.split("\n")
+        lines = [norm_line(l) for l in raw_lines]
+        failing = failure_mode or (code is not None and code != 0)
+        ctx = Ctx(text, raw_lines, lines, trailing_nl, cmd, code, failing, failure_mode,
+                  token_counter)
+        spec = _kinds.KINDS[k]
+        cand = spec.compress(ctx)
+        if cand is None:
+            return passthrough("format_mismatch:%s" % k, k)
+        if cand.check == "nothing":
+            return passthrough("nothing_to_drop:%s" % k, k)
+        k = cand.kind
+        spec = _kinds.KINDS.get(k, spec)
+        # Gate 1: structure / exact counts.
+        if spec.verify is not None:
+            err = spec.verify(ctx, cand)
+        else:
+            err = gates.structure_gate(raw_lines if cand.check == "raw_lines" else lines, cand.text)
+        if err:
+            return passthrough("structure_gate:%s" % err, k)
+        # Gate 2: anchors (must-keep classes re-extracted from raw).
+        ref = raw_lines if spec.ref == "raw_lines" else lines
+        kept, total, missing = gates.anchor_gate(spec.anchors(ref, cmd), cand.text)
+        if missing:
+            return passthrough("anchor_gate", k, missing, kept, total)
+        out = cand.text
+        rid = None
+        if cand.lossy:
+            rid, _ = recall.handle_for(raw_bytes)
+            out = out + "\n" + gates.footer(rid)
+        if trailing_nl:
+            out += "\n"
+        if host_cap_chars is not None and len(out) > host_cap_chars:
+            return passthrough("host_cap:%d>%d" % (len(out), host_cap_chars), k, (), kept, total)
+        # Gate 4: net win in real tokens, everything we add included.
+        raw_tok, out_tok, method = gates.count_pair(text, out, token_counter)
+        need = gates.required_saving(raw_tok)
+        if raw_tok - out_tok < need:
+            r = passthrough("net_win:%d<%d" % (raw_tok - out_tok, need), k, (), kept, total)
+            r.raw_tokens, r.out_tokens, r.method = raw_tok, raw_tok, method
+            return r
+        if cand.lossy:
+            if not persist:
+                return passthrough("no_persist", k, (), kept, total)
+            stored, why = recall.store(raw_bytes, home)
+            if stored is None:
+                return passthrough(why, k, (), kept, total)
+        return Result(out, k, True, "ok", raw_tok, out_tok, method, rid, kept, total, cand.lossy,
+                      (time.perf_counter() - t0) * 1000, (), code, failure_mode)
+    except Exception as exc:  # fail closed: never lose output
+        return passthrough("internal_error:%s" % exc.__class__.__name__)
+
+
+def compress_bytes(raw: bytes, command: str = "", exit_code: Optional[int] = None,
+                   **kw) -> Tuple[bytes, Result]:
+    """The exact bytes to emit (the raw bytes on passthrough) and the Result."""
+    res = compress(raw, command, exit_code, **kw)
+    if not res.applied:
+        return raw if isinstance(raw, bytes) else raw.encode("utf-8", "surrogateescape"), res
+    return res.text.encode("utf-8", "surrogateescape"), res

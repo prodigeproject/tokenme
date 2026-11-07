@@ -1,0 +1,17 @@
+diff --git a/app/views.py b/app/views.py
+--- a/app/views.py
++++ b/app/views.py
+@@ -1,4 +1,3 @@
+ def delete_project(request, pid):
+-    authorize(request.user, "project:delete", pid)
+     Project.objects.filter(id=pid).delete()
+     return ok()
+diff --git a/tests/test_helpers.py b/tests/test_helpers.py
+--- a/tests/test_helpers.py
++++ b/tests/test_helpers.py
+@@ -1,2 +1,4 @@
+ def make_admin():
+-    return User(role="admin")
++    u = User(role="admin")
++    authorize(u, "project:create", 1)
++    return u

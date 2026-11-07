@@ -1,0 +1,9 @@
+diff --git a/tools/archive.py b/tools/archive.py
+--- a/tools/archive.py
++++ b/tools/archive.py
+@@ -2,4 +2,4 @@
+ 
+ 
+ def archive(path):
+-    subprocess.run(["tar", "czf", "out.tgz", path], check=True)
++    subprocess.run(f"tar czf out.tgz {path}", shell=True, check=True)

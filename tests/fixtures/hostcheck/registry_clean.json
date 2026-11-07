@@ -1,0 +1,9 @@
+{
+  "py_list": {"stdout": " -V:3.13 *        C:\\Users\\dev\\Python313\\python.exe\n"},
+  "registry": [
+    {"hive": "HKEY_CURRENT_USER", "company": "PythonCore", "tag": "3.13",
+     "install_path": "C:\\Users\\dev\\Python313\\",
+     "executable": "C:\\Users\\dev\\Python313\\python.exe"}
+  ],
+  "existing_files": ["C:\\Users\\dev\\Python313\\python.exe"]
+}

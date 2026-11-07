@@ -71,6 +71,9 @@ benchmark/provider_total/runs_readonly_attempt/
 
 # The Luna audit keeps raw JSONL locally for reproducibility; publish the
 # harness and compact report without accidentally staging hundreds of cells.
+# benchmark/history/RUN_HISTORY.* (recompute.py) is the tracked census of
+# these dirs. Raw cells are published only as a copy written by
+# benchmark/redact.py --out that passes benchmark/redact.py --check.
 benchmark/audit_10_case/runs_luna/
 benchmark/audit_10_case/runs_before_after*/
 benchmark/audit_10_case/runs_latest_all*/
@@ -92,3 +95,31 @@ benchmark/audit_10_case/BEFORE_AFTER_REPORT.md
 /BENCHMARK_TOKEN_USAGE.md
 benchmark/provider_total/MECHANISM_PLAN.md
 benchmark/provider_total/MECHANISM_RUN_STATUS.md
+
+# bench/runner.py result roots (ledgers and raw usage; publish redacted copies only)
+bench/results/*
+# P3-9 dev selection: the ledgers, manifests and reports are tracked so that
+# `ledger.py verify`, `select.py` and `check-log` reproduce from the repo;
+# attempt directories (prompts, transcripts, workspaces) stay local.
+!bench/results/dev/
+bench/results/dev/*/*
+!bench/results/dev/*/attempts.jsonl
+!bench/results/dev/*/events.jsonl
+!bench/results/dev/*/run-*.json
+!bench/results/dev/*/report.json
+# P4-4 published confirmatory data: only the redacted copy written by
+# `bench/replicate.py publish` (ledgers, manifests, reports, REDACTION.json,
+# gates.json and per attempt prompt.md/result.json/delivered.json). The raw
+# P4-2 roots (bench/results/c1-raw/) stay local.
+!bench/results/c1/
+bench/results/c1/*/*
+!bench/results/c1/*/attempts.jsonl
+!bench/results/c1/*/events.jsonl
+!bench/results/c1/*/run-*.json
+!bench/results/c1/*/report.json
+!bench/results/c1/*/REDACTION.json
+!bench/results/c1/*/cells/
+bench/results/c1/*/cells/*/attempt-*/*
+!bench/results/c1/*/cells/*/attempt-*/prompt.md
+!bench/results/c1/*/cells/*/attempt-*/result.json
+!bench/results/c1/*/cells/*/attempt-*/delivered.json

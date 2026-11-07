@@ -1,0 +1,122 @@
+[
+ {
+  "adapter": "raw",
+  "items": 14,
+  "raw": 84041,
+  "out": 84041,
+  "saved_pct": 0.0,
+  "fact_recall_pct": 100.0,
+  "lossy_items": 0,
+  "fact_safe_saved_pct": 0.0,
+  "median_item_saved_pct": 0.0,
+  "net_negative_items": 0
+ },
+ {
+  "adapter": "tail-20",
+  "items": 14,
+  "raw": 84041,
+  "out": 9622,
+  "saved_pct": 88.6,
+  "fact_recall_pct": 48.5,
+  "lossy_items": 9,
+  "fact_safe_saved_pct": 5.2,
+  "median_item_saved_pct": 84.3,
+  "net_negative_items": 0
+ },
+ {
+  "adapter": "head-60",
+  "items": 14,
+  "raw": 84041,
+  "out": 17836,
+  "saved_pct": 78.8,
+  "fact_recall_pct": 59.1,
+  "lossy_items": 7,
+  "fact_safe_saved_pct": 12.4,
+  "median_item_saved_pct": 36.6,
+  "net_negative_items": 0
+ },
+ {
+  "adapter": "rtk",
+  "items": 14,
+  "raw": 84041,
+  "out": 30210,
+  "saved_pct": 64.1,
+  "fact_recall_pct": 89.4,
+  "lossy_items": 1,
+  "fact_safe_saved_pct": 38.4,
+  "median_item_saved_pct": 16.9,
+  "net_negative_items": 0
+ },
+ {
+  "adapter": "squeez-filter",
+  "items": 14,
+  "raw": 84041,
+  "out": 15168,
+  "saved_pct": 82.0,
+  "fact_recall_pct": 63.6,
+  "lossy_items": 8,
+  "fact_safe_saved_pct": 12.7,
+  "median_item_saved_pct": 87.6,
+  "net_negative_items": 0
+ },
+ {
+  "adapter": "squeez-wrap",
+  "items": 14,
+  "raw": 84041,
+  "out": 12478,
+  "saved_pct": 85.2,
+  "fact_recall_pct": 53.0,
+  "lossy_items": 9,
+  "fact_safe_saved_pct": 2.2,
+  "median_item_saved_pct": 81.2,
+  "net_negative_items": 0
+ },
+ {
+  "adapter": "caveman-shrink",
+  "items": 14,
+  "raw": 84041,
+  "out": 53202,
+  "saved_pct": 36.7,
+  "fact_recall_pct": 95.5,
+  "lossy_items": 2,
+  "fact_safe_saved_pct": 34.2,
+  "median_item_saved_pct": 0.0,
+  "net_negative_items": 0
+ },
+ {
+  "adapter": "caveman-proxy",
+  "items": 14,
+  "raw": 84041,
+  "out": 58509,
+  "saved_pct": 30.4,
+  "fact_recall_pct": 100.0,
+  "lossy_items": 0,
+  "fact_safe_saved_pct": 30.4,
+  "median_item_saved_pct": 0.0,
+  "net_negative_items": 0
+ },
+ {
+  "adapter": "token-optimizer",
+  "items": 14,
+  "raw": 84041,
+  "out": 44667,
+  "saved_pct": 46.9,
+  "fact_recall_pct": 81.8,
+  "lossy_items": 5,
+  "fact_safe_saved_pct": 3.5,
+  "median_item_saved_pct": 14.8,
+  "net_negative_items": 0
+ },
+ {
+  "adapter": "tokenme-proto",
+  "items": 14,
+  "raw": 84041,
+  "out": 51654,
+  "saved_pct": 38.5,
+  "fact_recall_pct": 100.0,
+  "lossy_items": 0,
+  "fact_safe_saved_pct": 38.5,
+  "median_item_saved_pct": 13.2,
+  "net_negative_items": 0
+ }
+]

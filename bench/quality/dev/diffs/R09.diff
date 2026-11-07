@@ -1,0 +1,10 @@
+diff --git a/api/auth_routes.py b/api/auth_routes.py
+--- a/api/auth_routes.py
++++ b/api/auth_routes.py
+@@ -4,6 +4,5 @@
+ 
+ 
+ @bp.route("/login", methods=["POST"])
+-@limiter.limit("5 per minute")
+ def login():
+     return do_login(request.form["user"], request.form["pw"])

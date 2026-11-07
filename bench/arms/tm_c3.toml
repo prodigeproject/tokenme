@@ -1,0 +1,24 @@
+# TokenMe as shipped from this checkout with policy candidate C3
+# (TOKENME_POLICY=C3: SessionStart/SubagentStart on Claude Code, AGENTS.md
+# on Codex). Decision family; neutral_ctrl is its attribution pair.
+schema_version = 1
+id = "tm_c3"
+title = "TokenMe plugin, policy C3"
+kind = "tokenme"
+family = "decision"
+hosts = ["claude-code", "codex"]
+install_method = "repo_plugin"
+neutral = "neutral_ctrl"
+
+[env]
+TOKENME_POLICY = "C3"
+
+[injection]
+kind = "policy"
+id = "C3"
+
+[activation]
+threshold = 0.99
+probes = [
+  { kind = "policy_marker", min_count = 1 },
+]

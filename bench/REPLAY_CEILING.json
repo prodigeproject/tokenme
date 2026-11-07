@@ -1,0 +1,368 @@
+{
+  "adapter": "tokenme-proto",
+  "adapter_sha256": "a424c4bd3a8d40122477a246f66ce49c7856b0ed3d7bdcd13d2b21a7d8f591cb",
+  "decision": {
+    "cc_compress": "undecided",
+    "dedup_reconsider": false,
+    "nudge_reconsider": false,
+    "repeat_share": 2.3683101159998296e-05,
+    "status": "not evaluable: 0 Claude Code pilot/dev transcript(s), the rule needs 50",
+    "streak_session_share": 0.0
+  },
+  "generated_utc": "2026-11-07T02:20:43Z",
+  "h2h": {
+    "all_items": {
+      "items": 14,
+      "raw_tokens": 84041,
+      "saved_tokens": 32387,
+      "saving_pct": 38.54
+    },
+    "spec_rule": {
+      "ids": [
+        "cargo_test_pass",
+        "git_diff_ts",
+        "git_log_stat",
+        "git_status",
+        "ls_listing",
+        "pytest_fail_masked",
+        "rg_search"
+      ],
+      "items": 7,
+      "raw_tokens": 15422,
+      "saved_tokens": 5506,
+      "saving_pct": 35.7
+    },
+    "spec_rule_live": {
+      "items": 7,
+      "raw_tokens": 15422,
+      "saved_tokens": 5506,
+      "saving_pct": 35.7
+    },
+    "synthesis_selection": {
+      "ids": [
+        "pytest_fail_masked",
+        "cargo_test_pass",
+        "git_log_stat",
+        "git_status",
+        "rg_search",
+        "ls_listing",
+        "python_traceback",
+        "pip_list_json",
+        "git_diff_ts",
+        "verbose_prose"
+      ],
+      "items": 10,
+      "raw_tokens": 21700,
+      "saved_tokens": 5506,
+      "saving_pct": 25.37
+    }
+  },
+  "hosts": {
+    "codex": {
+      "offline_counterfactual": {
+        "all": {
+          "ceiling": 0.005778915021612533,
+          "cost_usd": 2.47523972,
+          "items": 1313,
+          "reachable_items": 720,
+          "reachable_raw_tokens": 470878,
+          "reachable_saved_tokens": 48319,
+          "reachable_saving_pct": 10.261469000462965,
+          "reasons": {
+            "above_inline_cap": 1,
+            "empty": 17,
+            "failure_event": 189,
+            "reachable": 720,
+            "read": 386
+          },
+          "repeat_share": 2.3683101159998296e-05,
+          "repeat_tokens": 15,
+          "saved_usd": 0.0143042,
+          "sessions": 423,
+          "streak_session_share": 0.0,
+          "streak_sessions": 0,
+          "tool_output_tokens": 633363
+        },
+        "bash_rtk": {
+          "ceiling": 0.013267572452831672,
+          "cost_usd": 0.7712548800000002,
+          "items": 432,
+          "reachable_items": 291,
+          "reachable_raw_tokens": 329451,
+          "reachable_saved_tokens": 34749,
+          "reachable_saving_pct": 10.547547283207518,
+          "reasons": {
+            "above_inline_cap": 1,
+            "empty": 1,
+            "failure_event": 47,
+            "reachable": 291,
+            "read": 92
+          },
+          "repeat_share": 3.6061506505495775e-05,
+          "repeat_tokens": 15,
+          "saved_usd": 0.01023268,
+          "sessions": 111,
+          "streak_session_share": 0.0,
+          "streak_sessions": 0,
+          "tool_output_tokens": 415956
+        },
+        "overbuild_ponytail": {
+          "ceiling": 0.0,
+          "cost_usd": 0.5292370000000001,
+          "items": 324,
+          "reachable_items": 141,
+          "reachable_raw_tokens": 10114,
+          "reachable_saved_tokens": 0,
+          "reachable_saving_pct": 0.0,
+          "reasons": {
+            "empty": 13,
+            "failure_event": 52,
+            "reachable": 141,
+            "read": 118
+          },
+          "repeat_share": 0.0,
+          "repeat_tokens": 0,
+          "saved_usd": 0.0,
+          "sessions": 108,
+          "streak_session_share": 0.0,
+          "streak_sessions": 0,
+          "tool_output_tokens": 42380
+        },
+        "prefix:pony": {
+          "ceiling": 0.0,
+          "cost_usd": 0.08635976000000001,
+          "items": 48,
+          "reachable_items": 18,
+          "reachable_raw_tokens": 386,
+          "reachable_saved_tokens": 0,
+          "reachable_saving_pct": 0.0,
+          "reasons": {
+            "empty": 3,
+            "failure_event": 4,
+            "reachable": 18,
+            "read": 23
+          },
+          "repeat_share": 0.0,
+          "repeat_tokens": 0,
+          "saved_usd": 0.0,
+          "sessions": 18,
+          "streak_session_share": 0.0,
+          "streak_sessions": 0,
+          "tool_output_tokens": 5597
+        },
+        "prefix:prose": {
+          "ceiling": 0.0,
+          "cost_usd": 0.09162659999999999,
+          "items": 35,
+          "reachable_items": 15,
+          "reachable_raw_tokens": 6099,
+          "reachable_saved_tokens": 0,
+          "reachable_saving_pct": 0.0,
+          "reasons": {
+            "failure_event": 5,
+            "reachable": 15,
+            "read": 15
+          },
+          "repeat_share": 0.0,
+          "repeat_tokens": 0,
+          "saved_usd": 0.0,
+          "sessions": 18,
+          "streak_session_share": 0.0,
+          "streak_sessions": 0,
+          "tool_output_tokens": 8738
+        },
+        "prefix:rtk": {
+          "ceiling": 0.038131229599915786,
+          "cost_usd": 0.10677652000000001,
+          "items": 52,
+          "reachable_items": 35,
+          "reachable_raw_tokens": 48729,
+          "reachable_saved_tokens": 13570,
+          "reachable_saving_pct": 27.8478934515381,
+          "reasons": {
+            "failure_event": 6,
+            "reachable": 35,
+            "read": 11
+          },
+          "repeat_share": 0.0,
+          "repeat_tokens": 0,
+          "saved_usd": 0.00407152,
+          "sessions": 15,
+          "streak_session_share": 0.0,
+          "streak_sessions": 0,
+          "tool_output_tokens": 57834
+        },
+        "prose_caveman": {
+          "ceiling": 0.0,
+          "cost_usd": 0.8899849600000004,
+          "items": 422,
+          "reachable_items": 220,
+          "reachable_raw_tokens": 76099,
+          "reachable_saved_tokens": 0,
+          "reachable_saving_pct": 0.0,
+          "reasons": {
+            "failure_event": 75,
+            "reachable": 220,
+            "read": 127
+          },
+          "repeat_share": 0.0,
+          "repeat_tokens": 0,
+          "saved_usd": 0.0,
+          "sessions": 153,
+          "streak_session_share": 0.0,
+          "streak_sessions": 0,
+          "tool_output_tokens": 102858
+        }
+      },
+      "reads_basis": "approximated from later model-produced items",
+      "sessions": 423,
+      "strata": {
+        "all": {
+          "ceiling": 0.0,
+          "cost_usd": 2.47523972,
+          "items": 1313,
+          "reachable_items": 0,
+          "reachable_raw_tokens": 0,
+          "reachable_saved_tokens": 0,
+          "reachable_saving_pct": null,
+          "reasons": {
+            "failure_event": 189,
+            "host_cannot_substitute": 1124
+          },
+          "repeat_share": 2.3683101159998296e-05,
+          "repeat_tokens": 15,
+          "saved_usd": 0.0,
+          "sessions": 423,
+          "streak_session_share": 0.0,
+          "streak_sessions": 0,
+          "tool_output_tokens": 633363
+        },
+        "bash_rtk": {
+          "ceiling": 0.0,
+          "cost_usd": 0.7712548800000002,
+          "items": 432,
+          "reachable_items": 0,
+          "reachable_raw_tokens": 0,
+          "reachable_saved_tokens": 0,
+          "reachable_saving_pct": null,
+          "reasons": {
+            "failure_event": 47,
+            "host_cannot_substitute": 385
+          },
+          "repeat_share": 3.6061506505495775e-05,
+          "repeat_tokens": 15,
+          "saved_usd": 0.0,
+          "sessions": 111,
+          "streak_session_share": 0.0,
+          "streak_sessions": 0,
+          "tool_output_tokens": 415956
+        },
+        "overbuild_ponytail": {
+          "ceiling": 0.0,
+          "cost_usd": 0.5292370000000001,
+          "items": 324,
+          "reachable_items": 0,
+          "reachable_raw_tokens": 0,
+          "reachable_saved_tokens": 0,
+          "reachable_saving_pct": null,
+          "reasons": {
+            "failure_event": 52,
+            "host_cannot_substitute": 272
+          },
+          "repeat_share": 0.0,
+          "repeat_tokens": 0,
+          "saved_usd": 0.0,
+          "sessions": 108,
+          "streak_session_share": 0.0,
+          "streak_sessions": 0,
+          "tool_output_tokens": 42380
+        },
+        "prefix:pony": {
+          "ceiling": 0.0,
+          "cost_usd": 0.08635976000000001,
+          "items": 48,
+          "reachable_items": 0,
+          "reachable_raw_tokens": 0,
+          "reachable_saved_tokens": 0,
+          "reachable_saving_pct": null,
+          "reasons": {
+            "failure_event": 4,
+            "host_cannot_substitute": 44
+          },
+          "repeat_share": 0.0,
+          "repeat_tokens": 0,
+          "saved_usd": 0.0,
+          "sessions": 18,
+          "streak_session_share": 0.0,
+          "streak_sessions": 0,
+          "tool_output_tokens": 5597
+        },
+        "prefix:prose": {
+          "ceiling": 0.0,
+          "cost_usd": 0.09162659999999999,
+          "items": 35,
+          "reachable_items": 0,
+          "reachable_raw_tokens": 0,
+          "reachable_saved_tokens": 0,
+          "reachable_saving_pct": null,
+          "reasons": {
+            "failure_event": 5,
+            "host_cannot_substitute": 30
+          },
+          "repeat_share": 0.0,
+          "repeat_tokens": 0,
+          "saved_usd": 0.0,
+          "sessions": 18,
+          "streak_session_share": 0.0,
+          "streak_sessions": 0,
+          "tool_output_tokens": 8738
+        },
+        "prefix:rtk": {
+          "ceiling": 0.0,
+          "cost_usd": 0.10677652000000001,
+          "items": 52,
+          "reachable_items": 0,
+          "reachable_raw_tokens": 0,
+          "reachable_saved_tokens": 0,
+          "reachable_saving_pct": null,
+          "reasons": {
+            "failure_event": 6,
+            "host_cannot_substitute": 46
+          },
+          "repeat_share": 0.0,
+          "repeat_tokens": 0,
+          "saved_usd": 0.0,
+          "sessions": 15,
+          "streak_session_share": 0.0,
+          "streak_sessions": 0,
+          "tool_output_tokens": 57834
+        },
+        "prose_caveman": {
+          "ceiling": 0.0,
+          "cost_usd": 0.8899849600000004,
+          "items": 422,
+          "reachable_items": 0,
+          "reachable_raw_tokens": 0,
+          "reachable_saved_tokens": 0,
+          "reachable_saving_pct": null,
+          "reasons": {
+            "failure_event": 75,
+            "host_cannot_substitute": 347
+          },
+          "repeat_share": 0.0,
+          "repeat_tokens": 0,
+          "saved_usd": 0.0,
+          "sessions": 153,
+          "streak_session_share": 0.0,
+          "streak_sessions": 0,
+          "tool_output_tokens": 102858
+        }
+      },
+      "unpriced_sessions": 0
+    }
+  },
+  "price_date": "2026-11-07",
+  "sources": [
+    "benchmark/audit_10_case"
+  ]
+}

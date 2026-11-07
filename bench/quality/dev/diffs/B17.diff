@@ -1,0 +1,8 @@
+diff --git a/docs/usage.md b/docs/usage.md
+--- a/docs/usage.md
++++ b/docs/usage.md
+@@ -1,3 +1,3 @@
+ ## Caching
+ 
+-Note! Results are cached if the server allows it.
++Results are cached when the server allows it.

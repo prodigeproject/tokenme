@@ -1,4 +1,13 @@
-"""Quality scorer for the 30-task mechanism benchmark."""
+"""Quality scorer for the 30-task mechanism benchmark (legacy).
+
+Superseded by bench/score/score.py on bench/tasks/dev/pack.json (P2-3),
+which adds hidden cases that differ from the visible fixture, the word range,
+invented-number and read-only-fixture checks, and diff hygiene. This module
+is kept to rescore the recorded runs. Pass `message=` (the message the
+session returned) to score prose on it; without it, prose falls back to
+FINAL_RESPONSE.md, which the audit found differs from the returned message
+in 30 cells, and the result says so in `prose_source`.
+"""
 from __future__ import annotations
 
 import csv
@@ -99,16 +108,22 @@ def _added_loc(run: Path) -> tuple[int, int]:
     return source, tests
 
 
-def score(run: Path, task: str | None = None) -> dict:
+def score(run: Path, task: str | None = None, message: str | None = None) -> dict:
     task = task or ""
     result = {"run": str(run), "checks": {}}
+    if task in PROSE_REQUIRED:
+        result["prose_source"] = ("returned_message" if message is not None
+                                  else "FINAL_RESPONSE.md (legacy; not the returned message)")
 
     def check() -> bool:
         if task in PROSE_REQUIRED:
-            final = run / "FINAL_RESPONSE.md"
-            if not final.exists():
-                return False
-            text = final.read_text(encoding="utf-8", errors="replace").casefold()
+            if message is not None:
+                text = message.casefold()
+            else:
+                final = run / "FINAL_RESPONSE.md"
+                if not final.exists():
+                    return False
+                text = final.read_text(encoding="utf-8", errors="replace").casefold()
             compact = re.sub(r"[\s_-]+", "", text)
             return all(
                 marker.casefold() in text

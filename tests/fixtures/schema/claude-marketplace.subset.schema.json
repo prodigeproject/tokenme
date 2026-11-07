@@ -1,0 +1,38 @@
+{
+  "$comment": "Hand-written SUBSET of .claude-plugin/marketplace.json, transcribed from code.claude.com/docs/en/plugins/marketplace-reference on 2026-11-06. Not an official schema. Plugin entries carry no component fields (hooks, mcpServers): those live in the plugin's own files.",
+  "type": "object",
+  "required": ["name", "owner", "plugins"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "name": {"type": "string"},
+    "owner": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": {"type": "string"},
+        "email": {"type": "string"},
+        "url": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "description": {"type": "string"},
+    "version": {"type": "string"},
+    "plugins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "source"],
+        "properties": {
+          "name": {"type": "string"},
+          "source": {"type": "string"},
+          "description": {"type": "string"},
+          "version": {"type": "string"},
+          "category": {"type": "string"},
+          "tags": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
