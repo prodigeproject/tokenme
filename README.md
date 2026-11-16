@@ -116,6 +116,13 @@ call them; none of them runs inside an agent session on its own.
    pattern-based and can miss an unusual shape (see
    [docs/LOCAL_DATA.md](docs/LOCAL_DATA.md)). It is
    not wired into any hook yet, so no session output is changed.
+   An opt-in `--level digest` (or `TOKENME_COMPRESS_LEVEL=digest`) rewrites
+   git log, grep/rg, `ls -l`, pytest, cargo test and git diff output into a
+   compact summary instead. The summary is recall-backed, each kind's facts
+   are re-checked against raw, and the safe rendering wins when it is shorter.
+   It has only exploratory measurements
+   ([benchmark/compress_dev/DIGEST.md](benchmark/compress_dev/DIGEST.md)),
+   and no saving is claimed for it.
 
 ## Not implemented
 

@@ -21,7 +21,8 @@ Subcommands:
   unhook   SETTINGS [--check]      print SETTINGS without TokenMe hooks (rollback;
                                    never writes one)
   doctor   [--json] [--bundle]     read-only install / hook-wiring check
-  compress --command C [--exit-code N] [--stats]   fail-closed output compressor (stdin -> stdout)
+  compress --command C [--exit-code N] [--level digest] [--stats]
+                                   fail-closed output compressor (stdin -> stdout)
   recall   ID [--lines A:B] | --gc | --purge       print an elided output, byte-exact
   selfcheck                        run built-in assertions
 
@@ -1005,7 +1006,8 @@ def cmd_compress(args):
     kinds = [k for k in (args.kinds or "").split(",") if k] or None
     data, res = tc.compress_bytes(raw, args.command or "", args.exit_code,
                                   host_event=args.host_event, host_cap_chars=args.host_cap_chars,
-                                  kinds=kinds, persist=not args.no_persist)
+                                  kinds=kinds, persist=not args.no_persist,
+                                  level=args.level)
     _stdout_bytes(data)
     if args.stats:
         print(json.dumps(res.as_dict(), sort_keys=True), file=sys.stderr)
@@ -1297,6 +1299,10 @@ def build_parser():
                    help="host inline output cap; a longer result is not applied")
     c.add_argument("--kinds", default=None,
                    help="edit the enabled kinds, e.g. 'log,generic' or '-json' or 'all'")
+    c.add_argument("--level", choices=("safe", "digest"), default=None,
+                   help="safe (default; or TOKENME_COMPRESS_LEVEL) elides proven noise only; "
+                        "digest rewrites git log, grep, ls -l, pytest, cargo test and git diff "
+                        "into a compact summary, recoverable with 'tokenme recall'")
     c.add_argument("--input", default=None, help="read the raw output from a file, not stdin")
     c.add_argument("--no-persist", action="store_true",
                    help="never write the recall store (lossy results stay raw)")

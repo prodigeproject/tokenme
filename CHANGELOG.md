@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+### Added
+
+- **Compressor digest level (opt-in).** `tokenme compress --level digest`
+  (or `TOKENME_COMPRESS_LEVEL=digest`; library `compress(..., level=)`)
+  rewrites git log, grep/rg, `ls -l`, pytest, cargo test and git diff output
+  into a compact summary, new module `tokenme/compress/digest.py`.
+  - The summary is always lossy and recall-backed, and it is only emitted
+    once the raw bytes are stored.
+  - Each kind's facts are re-extracted from raw by an extractor written
+    separately from the renderer. A missing fact falls back to the safe
+    level.
+  - Of the two applied results, the shorter one is returned.
+  - The secret, host-cap and net-win gates are unchanged.
+  - It is off by default and not wired into any hook.
+  - The new opt-in arm `tokenme-digest` in `bench/offline/score.py` is not
+    part of `ARMS`, so it never enters the P3-4 gate.
+  - Exploratory numbers are in `benchmark/compress_dev/DIGEST.md`.
+  - Tests: `tests/compress/test_digest.py`.
+
 ### Retractions
 
 This is a methodology upgrade: the published benchmark numbers are restated

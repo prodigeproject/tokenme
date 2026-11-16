@@ -39,7 +39,7 @@ from __future__ import annotations
 import time
 from typing import Callable, Iterable, Optional, Sequence, Tuple
 
-from . import gates, kinds as _kinds, recall
+from . import digest as _digest, gates, kinds as _kinds, recall
 from .dispatch import (PASSTHROUGH_KINDS, CommandInfo, foreign_command, infer_exit,
                        parse_command)
 from .gates import count_tokens, is_marker_line, marker_claim
@@ -72,7 +72,32 @@ def compress(raw, command: str = "", exit_code: Optional[int] = None, *,
              host_event: Optional[str] = None, host_cap_chars: Optional[int] = None,
              token_counter: Optional[Callable] = None, stream: str = "stdout",
              kinds: Optional[Iterable[str]] = None, kind: Optional[str] = None,
-             persist: bool = True, home=None) -> Result:
+             persist: bool = True, home=None, level: Optional[str] = None) -> Result:
+    """Compress one command output. Never raises; on any doubt returns raw.
+
+    At the digest level the safe rendering is computed too, and the shorter
+    of the two applied results is returned (a digest never costs more than
+    the safe level). See _compress_level for the parameters.
+    """
+    kw = dict(host_event=host_event, host_cap_chars=host_cap_chars,
+              token_counter=token_counter, stream=stream, kinds=kinds, kind=kind,
+              persist=persist, home=home)
+    if _digest.level(level) != "digest":
+        return _compress_level(raw, command, exit_code, level="safe", **kw)
+    d = _compress_level(raw, command, exit_code, level="digest", **kw)
+    if not d.applied or not d.kind.startswith("digest:"):
+        return d
+    s = _compress_level(raw, command, exit_code, level="safe", **kw)
+    if s.applied and s.method == d.method and s.out_tokens <= d.out_tokens:
+        return s
+    return d
+
+
+def _compress_level(raw, command: str = "", exit_code: Optional[int] = None, *,
+                    host_event: Optional[str] = None, host_cap_chars: Optional[int] = None,
+                    token_counter: Optional[Callable] = None, stream: str = "stdout",
+                    kinds: Optional[Iterable[str]] = None, kind: Optional[str] = None,
+                    persist: bool = True, home=None, level: str = "safe") -> Result:
     """Compress one command output. Never raises; on any doubt returns raw.
 
     raw is str or bytes (invalid UTF-8 survives via surrogateescape).
@@ -82,7 +107,8 @@ def compress(raw, command: str = "", exit_code: Optional[int] = None, *,
     else the calibrated '~est'). kinds edits the enabled kind set
     (kinds.enabled()); kind forces one (tests). persist=False never writes
     the recall store (lossy candidates then stay raw). home overrides
-    TOKENME_HOME for the recall store.
+    TOKENME_HOME for the recall store. level is 'safe' (default) or
+    'digest' (digest.py; default from TOKENME_COMPRESS_LEVEL).
     """
     t0 = time.perf_counter()
     raw_bytes, text = _decode(raw)
@@ -112,10 +138,12 @@ def compress(raw, command: str = "", exit_code: Optional[int] = None, *,
         code, failure_mode, _how = infer_exit(cmd, exit_code, host_event)
         state["exit"], state["failure_mode"] = code, failure_mode
         k = kind or cmd.kind
-        if k in PASSTHROUGH_KINDS or k not in _kinds.KINDS:
-            return passthrough("kind:%s" % k, k)
-        if kind is None and k not in _kinds.enabled(kinds):
-            return passthrough("kind_disabled:%s" % k, k)
+        use_digest = _digest.level(level) == "digest" and _digest.applies(k, cmd)
+        if not use_digest:
+            if k in PASSTHROUGH_KINDS or k not in _kinds.KINDS:
+                return passthrough("kind:%s" % k, k)
+            if kind is None and k not in _kinds.enabled(kinds):
+                return passthrough("kind_disabled:%s" % k, k)
         # Gate 3 (first: it is the cheapest refusal): raw that looks like a
         # secret is never compressed and never persisted.
         if gates.secret_gate(text):
@@ -127,6 +155,23 @@ def compress(raw, command: str = "", exit_code: Optional[int] = None, *,
         failing = failure_mode or (code is not None and code != 0)
         ctx = Ctx(text, raw_lines, lines, trailing_nl, cmd, code, failing, failure_mode,
                   token_counter)
+        _finish = _finisher(text, raw_bytes, trailing_nl, host_cap_chars, token_counter, persist,
+                            home, passthrough, state, t0)
+        if use_digest:
+            dtext, dmissing = _digest.digest(k, ctx)
+            if dtext is not None and not dmissing:
+                res = _finish(dtext, True, k, 0, 0)
+                if res.applied:
+                    res.kind = "digest:" + k
+                    return res
+                if k not in _kinds.KINDS or k in PASSTHROUGH_KINDS:
+                    return res
+            elif k not in _kinds.KINDS or k in PASSTHROUGH_KINDS:
+                return passthrough("digest_gate" if dmissing else "format_mismatch:%s" % k, k,
+                                   dmissing)
+            # The digest failed its own gates: fall back to the safe level.
+            if kind is None and k not in _kinds.enabled(kinds):
+                return passthrough("kind_disabled:%s" % k, k)
         spec = _kinds.KINDS[k]
         cand = spec.compress(ctx)
         if cand is None:
@@ -147,9 +192,19 @@ def compress(raw, command: str = "", exit_code: Optional[int] = None, *,
         kept, total, missing = gates.anchor_gate(spec.anchors(ref, cmd), cand.text)
         if missing:
             return passthrough("anchor_gate", k, missing, kept, total)
-        out = cand.text
+        return _finish(cand.text, cand.lossy, k, kept, total)
+    except Exception as exc:  # fail closed: never lose output
+        return passthrough("internal_error:%s" % exc.__class__.__name__)
+
+
+def _finisher(text, raw_bytes, trailing_nl, host_cap_chars, token_counter, persist, home,
+              passthrough, state, t0):
+    """The shared tail of compress(): recall footer, host cap, net win (gate
+    4) and the recall store, for a safe candidate or a digest."""
+    def finish(body: str, lossy: bool, k: str, kept: int, total: int) -> Result:
+        out = body
         rid = None
-        if cand.lossy:
+        if lossy:
             rid, _ = recall.handle_for(raw_bytes)
             out = out + "\n" + gates.footer(rid)
         if trailing_nl:
@@ -163,16 +218,15 @@ def compress(raw, command: str = "", exit_code: Optional[int] = None, *,
             r = passthrough("net_win:%d<%d" % (raw_tok - out_tok, need), k, (), kept, total)
             r.raw_tokens, r.out_tokens, r.method = raw_tok, raw_tok, method
             return r
-        if cand.lossy:
+        if lossy:
             if not persist:
                 return passthrough("no_persist", k, (), kept, total)
             stored, why = recall.store(raw_bytes, home)
             if stored is None:
                 return passthrough(why, k, (), kept, total)
-        return Result(out, k, True, "ok", raw_tok, out_tok, method, rid, kept, total, cand.lossy,
-                      (time.perf_counter() - t0) * 1000, (), code, failure_mode)
-    except Exception as exc:  # fail closed: never lose output
-        return passthrough("internal_error:%s" % exc.__class__.__name__)
+        return Result(out, k, True, "ok", raw_tok, out_tok, method, rid, kept, total, lossy,
+                      (time.perf_counter() - t0) * 1000, (), state["exit"], state["failure_mode"])
+    return finish
 
 
 def compress_bytes(raw: bytes, command: str = "", exit_code: Optional[int] = None,

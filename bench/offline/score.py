@@ -47,6 +47,8 @@ from tokenme import estimate, hostcaps  # noqa: E402
 
 ARMS = ("raw", "tail-20", "head-60", "lm-head", "lm-tail", "lm-headtail", "rtk", "tokenme")
 LENGTH_MATCHED = ("lm-head", "lm-tail", "lm-headtail")
+# Opt-in arm (not in ARMS, so it never enters the gate): the digest level.
+DIGEST_ARM = "tokenme-digest"
 DETERMINISM_RUNS = 3
 
 
@@ -151,20 +153,20 @@ def run_rtk(binary, text, command):
 # TokenMe arm (mirrors the P3-5 hook on reachable items)
 # --------------------------------------------------------------------------
 
-def run_tokenme(item, text, home):
+def run_tokenme(item, text, home, level=None):
     from tokenme import compress as tc
     from tokenme.compress import policy_state
     if item.get("reachable"):
         res = tc.compress(text, item["command"], host_event=hostcaps.SUCCESS_EVENT,
                           host_cap_chars=hostcaps.INLINE_CAP_CHARS,
-                          token_counter=policy_state.heuristic_counter, home=home)
+                          token_counter=policy_state.heuristic_counter, home=home, level=level)
         if res.applied and not policy_state.accept(
                 res.raw_tokens, res.out_tokens,
                 len(text.encode("utf-8", "surrogateescape")),
                 len(res.text.encode("utf-8", "surrogateescape"))):
             return text, "margin"
     else:
-        res = tc.compress(text, item["command"], item.get("exit"), home=home)
+        res = tc.compress(text, item["command"], item.get("exit"), home=home, level=level)
     return (res.text, "ok") if res.applied else (text, "passthrough:" + res.reason[:40])
 
 
@@ -223,6 +225,8 @@ def score(corpus_dir=corpus.HELDOUT_DIR, arms=ARMS, extra_arms=None):
                     out, st = run_rtk(rtk_bin, text, item["command"])
                 elif arm == "tokenme":
                     out, st = tm_out, tm_status
+                elif arm == DIGEST_ARM:
+                    out, st = run_tokenme(item, text, homes[0], level="digest")
                 else:
                     raise ValueError("unknown arm %s" % arm)
                 rows.append(score_row(arm, item, text, out, st, raw_tok))
