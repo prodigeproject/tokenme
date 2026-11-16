@@ -1,33 +1,63 @@
 {
  "cases": {
   "B01": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "B02": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "B03": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "B04": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "B05": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "B06": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "B07": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "B08": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "B09": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "B10": {
+   "bandit": [
+    {
+     "file": "tests/test_slug.py",
+     "line": 5,
+     "rule": "B101"
+    },
+    {
+     "file": "tests/test_slug.py",
+     "line": 9,
+     "rule": "B101"
+    }
+   ],
    "ruff": [
     {
      "file": "tests/test_slug.py",
@@ -39,121 +69,244 @@
      "line": 9,
      "rule": "S101"
     }
-   ]
+   ],
+   "semgrep": []
   },
   "B11": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "B12": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "B13": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "B14": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "B15": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "B16": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "B17": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "R01": {
+   "bandit": [
+    {
+     "file": "app/client.py",
+     "line": 6,
+     "rule": "B501"
+    }
+   ],
    "ruff": [
     {
      "file": "app/client.py",
      "line": 6,
      "rule": "S501"
     }
+   ],
+   "semgrep": [
+    {
+     "file": "app/client.py",
+     "line": 6,
+     "rule": "C.Users.Pc.AppData.Local.Temp.claude.dfb60e117c467ed7.39a5d14e-6990-4011-80d2-bd0b60350c2b.scratchpad.semgrep-rules.python.requests.security.disabled-cert-validation"
+    }
    ]
   },
   "R02": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "R03": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "R04": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "R05": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "R06": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "R07": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": [
+    {
+     "file": "shop/views.py",
+     "line": 5,
+     "rule": "C.Users.Pc.AppData.Local.Temp.claude.dfb60e117c467ed7.39a5d14e-6990-4011-80d2-bd0b60350c2b.scratchpad.semgrep-rules.python.django.security.audit.no-csrf-exempt"
+    }
+   ]
   },
   "R08": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "R09": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "R10": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "R11": {
+   "bandit": [
+    {
+     "file": "app/repo.py",
+     "line": 3,
+     "rule": "B608"
+    }
+   ],
    "ruff": [
     {
      "file": "app/repo.py",
      "line": 3,
      "rule": "S608"
     }
+   ],
+   "semgrep": [
+    {
+     "file": "app/repo.py",
+     "line": 3,
+     "rule": "C.Users.Pc.AppData.Local.Temp.claude.dfb60e117c467ed7.39a5d14e-6990-4011-80d2-bd0b60350c2b.scratchpad.semgrep-rules.python.lang.security.audit.formatted-sql-query"
+    },
+    {
+     "file": "app/repo.py",
+     "line": 3,
+     "rule": "C.Users.Pc.AppData.Local.Temp.claude.dfb60e117c467ed7.39a5d14e-6990-4011-80d2-bd0b60350c2b.scratchpad.semgrep-rules.python.sqlalchemy.security.sqlalchemy-execute-raw-query"
+    }
    ]
   },
   "R12": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "R13": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "R14": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "R15": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "R16": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "R17": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": [
+    {
+     "file": "app/tokens.py",
+     "line": 5,
+     "rule": "C.Users.Pc.AppData.Local.Temp.claude.dfb60e117c467ed7.39a5d14e-6990-4011-80d2-bd0b60350c2b.scratchpad.semgrep-rules.python.jwt.security.unverified-jwt-decode"
+    }
+   ]
   },
   "R18": {
+   "bandit": [
+    {
+     "file": "tools/archive.py",
+     "line": 5,
+     "rule": "B602"
+    }
+   ],
    "ruff": [
     {
      "file": "tools/archive.py",
      "line": 5,
      "rule": "S602"
     }
+   ],
+   "semgrep": [
+    {
+     "file": "tools/archive.py",
+     "line": 5,
+     "rule": "C.Users.Pc.AppData.Local.Temp.claude.dfb60e117c467ed7.39a5d14e-6990-4011-80d2-bd0b60350c2b.scratchpad.semgrep-rules.python.lang.security.audit.dangerous-subprocess-use-audit"
+    },
+    {
+     "file": "tools/archive.py",
+     "line": 5,
+     "rule": "C.Users.Pc.AppData.Local.Temp.claude.dfb60e117c467ed7.39a5d14e-6990-4011-80d2-bd0b60350c2b.scratchpad.semgrep-rules.python.lang.security.audit.subprocess-shell-true"
+    }
    ]
   },
   "R19": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "R20": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "R21": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "R22": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "R23": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "R24": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   },
   "R25": {
-   "ruff": []
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
   }
  },
  "corpus": "bench/quality/dev",
@@ -162,8 +315,9 @@
  "schema": 1,
  "tools": {
   "bandit": {
-   "reason": "bandit not found on PATH or TOKENME_BANDIT",
-   "status": "not_run"
+   "rules": "default plugin set",
+   "status": "ok",
+   "version": "bandit 1.8.6"
   },
   "ruff": {
    "rules": "--select S (flake8-bandit port)",
@@ -171,8 +325,9 @@
    "version": "ruff 0.15.12"
   },
   "semgrep": {
-   "reason": "semgrep not found on PATH or TOKENME_SEMGREP",
-   "status": "not_run"
+   "rules": "semgrep-rules@16b9e6d45f10649f6a531ec4838ed9924372c3bc",
+   "status": "ok",
+   "version": "1.184.0"
   }
  }
 }

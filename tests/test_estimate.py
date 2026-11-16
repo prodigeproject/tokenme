@@ -205,8 +205,10 @@ class TestOffline(unittest.TestCase):
     def test_unknown_encoding_notice_TM18(self):
         # a typo in TOKENME_ENCODING is reported as unknown, not as uncached
         err = io.StringIO()
-        with fresh_estimate(), NetProbe() as net, \
-                mock.patch.dict(estimate._NOTICE, {"shown": False, "quiet": False}), \
+        # v0.1.0 had no notice state: the test must still reach its assertions
+        notice = (mock.patch.dict(estimate._NOTICE, {"shown": False, "quiet": False})
+                  if hasattr(estimate, "_NOTICE") else contextlib.nullcontext())
+        with fresh_estimate(), NetProbe() as net, notice, \
                 mock.patch.object(sys, "stderr", err), \
                 _env(TIKTOKEN_CACHE_DIR=str(self.cache), TOKENME_ENCODING="bogus"):
             n, method = estimate.count("hello world")

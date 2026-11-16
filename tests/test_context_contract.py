@@ -165,7 +165,7 @@ class TestContract(unittest.TestCase):
 
 class TestBudget(unittest.TestCase):
 
-    @regression("TM-16")
+    # not tagged: v0.1.0 already behaved this way (regression_proof: vacuous)
     def test_tm16_budget_zero_admits_only_pinned(self):
         packed = context.pack_segments(
             [context.ContextSegment("a", "plain text"),

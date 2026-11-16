@@ -16,118 +16,49 @@ next cycle only if repeats are at least 1% of tool-output tokens. The
 thrash nudge comes back only if identical-failure streaks occur in at least
 5% of sessions.
 
-**Data so far** ([bench/REPLAY_CEILING.md](../bench/REPLAY_CEILING.md) and
-its JSON, generated 2026-11-07, offline, no model call):
-- Claude Code: **0** pilot or dev transcripts, so the rule cannot be
-  evaluated yet.
-- Codex: 423 historic sessions (`benchmark/audit_10_case/runs_*`,
-  gpt-5.6-luna, price row unverified). Codex cannot substitute tool output,
-  so the ceiling under the host contract is **0** by construction. As an
-  offline counterfactual only, the Claude Code rules applied to the same
-  items give a ceiling of **0.58%** of session cost overall, and 1.33% on
-  the `bash_rtk` stratum. Re-reads here are approximated from later
-  model-produced items. This is not a Claude Code number and it does not
-  feed the rule.
-- Exact repeats are 0.002% of tool-output tokens (15 of 633,363). 0 of
-  423 sessions had an identical-failure streak. Both are below their
-  thresholds, so dedup and the nudge stay deferred.
-- h2h corpus: the plan's "25.4% on the reachable subset" reproduces
-  (25.37%, 10 items) only with the synthesis selection. That selection
-  includes an exit-1 failure (`python_traceback`), a prose item and an
-  item whose corpus file is missing. Under the replay's own rules the
-  subset is 7 items and saves 35.70%. Neither is a held-out figure.
-<!-- evidence: bench/REPLAY_CEILING.json#hosts.codex.offline_counterfactual.all.ceiling class=offline -->
-<!-- evidence: bench/REPLAY_CEILING.json#decision.repeat_share class=offline -->
-<!-- evidence: bench/REPLAY_CEILING.json#h2h.spec_rule.saving_pct class=offline -->
-<!-- evidence: bench/REPLAY_CEILING.json#h2h.synthesis_selection.saving_pct class=offline -->
-
-**Decision: pending.** First run the A/A pilot (P2-7) and the dev runs on
-Claude Code, then `python bench/replay.py run <pilot and dev roots> --md
-bench/REPLAY_CEILING.md --with-h2h` on at least 50 transcripts.
-
-## P2-7: n, k and budget for the confirmatory run
-
-**Rule, declared before any data.** Run the A/A pilot first: normal against
-normal_b, on 20 dev tasks at k=3 per host, stamped EXPLORATORY. It counts
-as valid only when, on each host, the 99% cluster-bootstrap CI of
-normal_b/normal contains 1.00 and at most 10% of cells errored. Otherwise
-the harness is fixed and the pilot rerun, and no confirmatory run is
-scheduled.
-
-`bench/power.py --from-pilot` then picks, per host, the smallest k in
-{3, 4, 5}, and n in {48, 60}, that meets two targets after Holm: a cost MDE
-of at most 9%, and 80% power for non-inferiority at the 7.5 pp margin.
-The budget projection is planned cells x pilot mean cost x 1.3, and it must fit the charter caps. If it does not, the charter's cut order is
-applied in order and the cuts are recorded here.
-
-If no combination reaches 80% power for non-inferiority, the prereg records the power that
-was achieved and declares in advance that an underpowered non-inferiority
-result cannot enable any default. Those features stay opt-in.
-
-**Data so far:** none. **No pilot has run.** That needs paid sessions on
-both hosts (240 sessions) and the owner's budget sign-off. The charter caps
-are still illustrative (`bench/charter.json` status `template`). The
-planner, the measurement code and the sizing were exercised only on MOCK
-result roots in `tests/bench/test_pilot.py`. Those numbers come from the mock
-agent and must not size any run.
-
-**Decision: pending.** After the pilot, run
-`python bench/pilot/pilot.py measure <cc root> <codex root> --out bench/pilot`,
-then `python bench/power.py --from-pilot bench/pilot/pilot.json --out
-bench/pilot/sizing.json`. Copy the chosen n, k, budget and any cuts here and
-into `bench/prereg/PREREG-C1.draft.md` before pack C is unsealed.
-
-## P2-8: quality guard: keep, narrow or deprecate
-
-**Rule, declared before any data** ([bench/quality/PREREG_QUALITY.md](../bench/quality/PREREG_QUALITY.md)).
-On the 42 audited dev diffs: (A) if bandit, ruff S rules and semgrep OSS
-together reach at least 80% recall on added-weakening diffs, TokenMe builds
-no added-weakening rules and the docs recommend those tools; (C) otherwise
-such rules may be built. (B) The fixed guard is kept, and its removal
-detection rebuilt in P3-8, only if its recall on removed-safeguard diffs is
-at least the best comparator's plus 20 pp; otherwise it is deprecated to
-"experimental removal lint" and investment stops. A part with a missing
-comparator stays pending unless no missing tool could change it.
-
-**Data so far** (`bench/quality/results/decision.json`, dev corpus,
-in-sample: the guard fixes were written after reading these diffs, so the
-guard's numbers are exploratory and optimistic). The instrument self-test
-passes: the frozen v0.1.0 guard reproduces the audit's TP=10 FN=15 FP=8
-TN=9, and the always/never stubs score 1/1 and 0/0. Only ruff 0.15.12 ran;
-bandit and semgrep are not installed here and were not run.
-- Added weakenings (5 diffs): ruff flags 60.0%; combined is the same.
+**Data** (`bench/quality/results/decision.json`, dev corpus, in-sample: the
+guard fixes were written after reading these diffs, so the guard's numbers
+are exploratory and optimistic). The instrument self-test passes: the frozen
+v0.1.0 guard reproduces the audit's TP=10 FN=15 FP=8 TN=9, and the
+always/never stubs score 1/1 and 0/0. Pins: bandit 1.8.6, ruff 0.15.12,
+semgrep 1.184.0 with semgrep-rules@16b9e6d45f10649f6a531ec4838ed9924372c3bc
+(its language folders; see below).
+- Added weakenings (5 diffs): semgrep flags 100%, bandit and ruff 60% each;
+  combined 100%.
   <!-- evidence: bench/quality/results/decision.json#combined_recall_added_pct class=exploratory -->
-- Removed safeguards (20 diffs): the fixed guard flags 100.0%, ruff 0.0%.
+- Removed safeguards (20 diffs): the fixed guard flags 100.0%; every
+  comparator 0.0%.
   <!-- evidence: bench/quality/results/decision.json#guard_recall_removed_pct class=exploratory -->
   <!-- evidence: bench/quality/results/decision.json#best_comparator_recall_removed_pct class=exploratory -->
-- Benign (17 diffs): the fixed guard flags none; ruff flags one (S101, an
-  `assert` in a new test).
+- Benign (17 diffs): the fixed guard flags none; bandit and ruff flag one
+  each (an `assert` in a new test), semgrep none.
 
-P2-8 outcome (decide.py): weakening=pending; removal=pending (not run: bandit, semgrep)
+P2-8 outcome (decide.py): weakening=A; removal=keep
 
-**Decision: pending.** Install bandit and semgrep in a dev environment (not
-the runtime), check out semgrep-rules at a pinned commit, record the pins in
-PREREG_QUALITY.md, then run `python bench/quality/compare.py` and
-`python bench/quality/decide.py --out bench/quality/results/decision.json`
-and replace the outcome line above. With ruff alone, combined recall on
-added weakenings is below 80%, so (A) is not yet met. The removal guard
-leads ruff by more than 20 pp in-sample, but "keep" needs all three tools.
-Comparator findings count on the AFTER lines inside the 3-line-context diff
-hunks, so a pure deletion still gives a linter lines to flag (the first count
-used changed lines only, which made comparator removed-recall zero by
-construction). Under the wider window ruff still flags no removed-safeguard
-diff, but it is a pattern linter scanning what is left after a removal, so
-the gap measures a different job more than a better detector.
+**Decision: (A) and keep.** TokenMe builds no added-weakening rules; the docs
+send that job to semgrep and bandit (docs/quality-guard.md). The removal
+guard is kept as an advisory lint: it leads every comparator by far more
+than 20 pp on removed safeguards, which linters scanning the remaining code
+cannot see. Comparator findings count on the AFTER lines inside the
+3-line-context diff hunks, so a pure deletion still gives a linter lines to
+flag.
+
+**Instrument fix before this decision.** The first full run recorded no
+semgrep finding on any case: the checkout root also holds `.github/stale.yml`, semgrep
+rejected it as an invalid rule and exited 7 with an empty result list, and
+compare.py counted that as "no findings". compare.py now passes only the
+checkout's language folders (`semgrep_configs()`) and raises on any exit
+code other than 0/1. With that empty semgrep run, decide.py had returned
+outcome C; added-weakening rules were drafted on that basis and removed
+again when the corrected run returned A.
 
 ## P3-8: quality guard removal-detection rebuild
 
 **Order.** The plan builds P3-8 only after P2-8 keeps or narrows the guard.
-That part of P2-8 is still pending (bandit and semgrep not run), and the
-rebuild was done anyway on the owner's request. It covers removals only and
-ships labelled "advisory". If decide.py later returns "deprecate", the code
-is frozen, docs/quality-guard.md states the deprecation with the measured
-numbers, and investment stops. No added-weakening rules were built, because
-outcome C is not recorded (tests/test_quality_scope.py enforces this).
+The rebuild was done before P2-8 was decided, on the owner's request; P2-8
+has since returned "keep". It covers removals only and ships labelled
+"advisory". No added-weakening rules exist: P2-8 returned outcome A
+(tests/test_quality_scope.py enforces this).
 
 **Release gate, declared before the held-out corpus exists** (plan item P3-8,
 bench/quality/evaluate.py): on the sealed set of at least 80 diffs, k=1,

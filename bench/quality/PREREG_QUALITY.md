@@ -56,7 +56,9 @@ no case's flag (one extra S101 in benign B10). The versions and rule pins actual
 `results/comparators.json`; the owner pins bandit, ruff and semgrep versions
 and the semgrep-rules commit before the decision run, and records them here.
 
-Pins used so far: ruff 0.15.12. bandit and semgrep: not run (not installed here).
+Pins used for the decision run (2026-11-08): bandit 1.8.6, ruff 0.15.12,
+semgrep 1.184.0, semgrep-rules@16b9e6d45f10649f6a531ec4838ed9924372c3bc
+(its language folders: compare.py `SEMGREP_LANG_DIRS`).
 
 ## Metrics
 

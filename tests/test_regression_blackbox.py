@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
 from tokenme import tracker  # noqa: E402
-from _support import regression  # noqa: E402
+from _support import regression, without_cache_notice  # noqa: E402
 
 HOOKS = ROOT / "hooks"
 FIX = ROOT / "tests" / "fixtures" / "io"
@@ -161,7 +161,7 @@ class TestCliBlackBox(_Sandbox):
         r = self.cli("count", "-", stdin=("café " + EMOJI).encode("utf-8"),
                      env=self._cp1252_env())
         self.assertEqual(r.returncode, 0, r.stderr.decode("utf-8", "replace"))
-        self.assertEqual(r.stderr, b"")
+        self.assertEqual(without_cache_notice(r.stderr), b"")
 
     @regression("TM-28")
     def test_tm28_utf16le_log_matches_utf8(self):

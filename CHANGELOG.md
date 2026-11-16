@@ -113,9 +113,22 @@ with the values an independent audit recomputed from the raw provider JSONL.
   `load_feedback()` skips and counts lines with a bad key, outcome or
   non-numeric count instead of raising, and `tokenme route --feedback` notes
   the skipped count on stderr.
-- **`--adaptive` is documented as experimental (TM-20).** Its net benefit is
-  only the number the caller supplies; recorded feedback does not feed it.
-  The never-reached bounded-tool branch of the default prompt is removed.
+- **`--adaptive` learns from paired feedback (TM-20, experimental).** Without
+  a caller-supplied saving, the net benefit is the difference of mean
+  `--total-tokens` between a route key and its baseline (same key,
+  `tools=0;context=0`) once each has 3 outcomes; a route with more quality
+  failures than its baseline is skipped. The never-reached bounded-tool
+  branch of the default prompt is removed.
+- **Quality guard kept; added weakenings go to semgrep/bandit (P2-8, TM-05).**
+  The pre-declared comparison ran with bandit 1.8.6, ruff 0.15.12 and
+  semgrep 1.184.0: on the dev corpus semgrep flags all 5 added weakenings
+  and no comparator flags any of the 20 removals, so the outcome is
+  "weakening=A; removal=keep". `bench/quality/compare.py` no longer scores a
+  semgrep run that aborted on an invalid rule file as "no findings".
+- **Quality guard false positives (TM-07).** Line rules ignore text inside
+  string literals (`log.info("auth ok")` is not an auth check), and
+  `not x` rewritten as `x is None` / `x === null` / `len(x) == 0` is no
+  longer a dropped negation.
 
 - **tiktoken never downloads (TM-32).** With the optional `tiktoken` extra
   installed, TokenMe loads an encoding only when its BPE file is already in

@@ -54,6 +54,25 @@ def _exe(tool: str) -> str | None:
     return shutil.which(tool)
 
 
+# Rule folders of the semgrep-rules checkout. Passing the checkout root also
+# loads repository housekeeping YAML (.github/stale.yml), which semgrep
+# rejects as an invalid rule: the whole scan then exits 7 with no results.
+SEMGREP_LANG_DIRS = ("python", "javascript", "typescript", "go", "rust", "ruby",
+                     "java", "generic")
+
+
+def semgrep_configs(rules: str) -> list:
+    """--config arguments: each language folder of the checkout that exists,
+    or the path itself when it holds no language folders (a single rule
+    file or a pre-filtered pack)."""
+    dirs = [os.path.join(rules, d) for d in SEMGREP_LANG_DIRS
+            if os.path.isdir(os.path.join(rules, d))]
+    out: list = []
+    for d in dirs or [rules]:
+        out += ["--config", d]
+    return out
+
+
 def _version(cmd: list) -> str:
     try:
         out = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -101,7 +120,14 @@ def _run_json(cmd: list, cwd: str):
             raise RuntimeError("%s failed (%d): %s" % (cmd[0], proc.returncode,
                                                        proc.stderr.decode("utf-8", "replace")[:300]))
         return None
-    return json.loads(text)
+    data = json.loads(text)
+    # semgrep writes valid JSON (results: []) even when it aborts on a bad
+    # rule; counting that as "no findings" scored it 0% on every case.
+    if proc.returncode not in (0, 1):
+        errs = data.get("errors") if isinstance(data, dict) else None
+        raise RuntimeError("%s failed (%d): %s" % (cmd[0], proc.returncode,
+                                                   json.dumps(errs)[:300]))
+    return data
 
 
 def _norm(path: str, root: str) -> str:
@@ -130,9 +156,9 @@ def scan(tool: str, info: dict, files: list, root: str) -> list:
             out.append({"file": _norm(f["filename"], root), "line": f["line_number"],
                         "rule": f.get("test_id", "?")})
     else:
-        rules = os.environ["TOKENME_SEMGREP_RULES"]
-        data = _run_json([exe, "scan", "--config", rules, "--json", "--metrics=off",
-                          "--disable-version-check", "--quiet"] + files, root) or {}
+        data = _run_json([exe, "scan"] + semgrep_configs(os.environ["TOKENME_SEMGREP_RULES"])
+                         + ["--json", "--metrics=off", "--disable-version-check", "--quiet"]
+                         + files, root) or {}
         for f in data.get("results", []):
             out.append({"file": _norm(f["path"], root), "line": f["start"]["line"],
                         "rule": f.get("check_id", "?")})

@@ -278,7 +278,27 @@ class TestFactsBeforeCompressor(unittest.TestCase):
         if r["status"] in ("not_committed", "no_git"):
             self.skipTest("not executed: the held-out corpus is not committed yet (%s)"
                           % r["status"])
-        self.assertEqual(r["status"], "ok", r)
+        manifest = json.loads((ROOT / "bench/offline/corpus_heldout/manifest.json")
+                              .read_text(encoding="utf-8"))
+        if r["status"] != "ok":
+            # Only the auditor's seed may be out of order: it says itself it was
+            # not sealed before compressor work, and the gate must stay shut.
+            self.assertTrue(str(manifest.get("status", "")).startswith("SEED"), r)
+            flag = json.loads((ROOT / "tokenme/data/offline_gate.json").read_text(encoding="utf-8"))
+            self.assertFalse(flag["passed"], flag)
+        else:
+            self.assertEqual(r["status"], "ok", r)
+
+    def test_write_flag_refuses_pass_out_of_order(self):
+        summary = {"gate": {"verdict": "pass", "n": 40}}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "gate.json")
+            bad = {"status": "violated", "facts_commit": "a", "first_scoring_commit": "a"}
+            flag = summarize.write_flag(summary, {}, path=path, order=bad)
+            self.assertFalse(flag["passed"])
+            self.assertIn("pass refused", flag["reason"])
+            ok = {"status": "ok", "facts_commit": "a", "first_scoring_commit": "b"}
+            self.assertTrue(summarize.write_flag(summary, {}, path=path, order=ok)["passed"])
 
 
 if __name__ == "__main__":

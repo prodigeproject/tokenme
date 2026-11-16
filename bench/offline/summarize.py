@@ -215,14 +215,33 @@ def to_markdown(summary):
     return "\n".join(L) + "\n"
 
 
-def write_flag(summary, result, path=GATE_FLAG):
+def commit_order(repo=corpus.ROOT):
+    """facts_commit_order() for the held-out corpus in this repository."""
+    return corpus.facts_commit_order(
+        repo, [os.path.relpath(os.path.join(corpus.HELDOUT_DIR, "manifest.json"), repo),
+               os.path.relpath(corpus.HELDOUT_SEAL, repo)],
+        [os.path.relpath(corpus.RESULTS_DIR, repo)])
+
+
+def write_flag(summary, result, path=GATE_FLAG, order=None):
+    """Write the runtime build flag. A 'pass' verdict only opens it when git
+    shows the facts were committed strictly before any scoring output: a
+    corpus written after the compressor was tuned cannot unlock the hook."""
     g = summary["gate"]
+    order = commit_order() if order is None else order
+    passed = g["verdict"] == "pass" and order["status"] == "ok"
+    if passed:
+        reason = "passed on the host-reachable subset (n=%d)" % g["n"]
+    elif g["verdict"] == "pass":
+        reason = "pass refused: facts commit order is %s (%s before %s)" % (
+            order["status"], order.get("facts_commit"), order.get("first_scoring_commit"))
+    else:
+        reason = "%s: %s" % (g["verdict"], "; ".join(g.get("why_not_evaluable") or [
+            k for k, v in (g.get("conditions") or {}).items() if not v]))
     flag = {"gate": "P3-4 offline held-out gate (bench/offline/summarize.py --write-flag)",
-            "passed": g["verdict"] == "pass",
-            "reason": ("passed on the host-reachable subset (n=%d)" % g["n"]
-                       if g["verdict"] == "pass" else
-                       "%s: %s" % (g["verdict"], "; ".join(g.get("why_not_evaluable") or [
-                           k for k, v in (g.get("conditions") or {}).items() if not v]))),
+            "passed": passed,
+            "reason": reason,
+            "facts_commit_order": order["status"],
             "corpus_sha256": None if result.get("seal_problems") else _seal_digest(),
             "evaluated": _dt.date.today().isoformat()}
     with open(path, "w", encoding="utf-8", newline="\n") as f:

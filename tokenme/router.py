@@ -518,6 +518,46 @@ def simulate_net_benefit(
     }
 
 
+PAIRED_MIN_SAMPLES = 3
+
+
+def baseline_key(route_key: str) -> str:
+    """The same route with the optional tool/context deltas off: the arm a
+    route with those deltas is compared against."""
+    return re.sub(r"context=1", "context=0", re.sub(r"tools=1", "tools=0", route_key))
+
+
+def paired_saving(route_key: str, feedback: dict | None,
+                  min_samples: int = PAIRED_MIN_SAMPLES) -> dict | None:
+    """Saving of a route's optional deltas measured from recorded feedback
+    (TM-20): mean total tokens of the baseline key minus those of the route
+    key. Both keys need ``min_samples`` outcomes; a route with no optional
+    delta, or too little data, returns None. Totals are whole-task counts,
+    so they already include the policy overhead and any retries."""
+    if not feedback:
+        return None
+    base = baseline_key(route_key)
+    if base == route_key:
+        return None
+    arm, ref = feedback.get(route_key) or {}, feedback.get(base) or {}
+    n_arm, n_ref = int(arm.get("samples", 0) or 0), int(ref.get("samples", 0) or 0)
+    if n_arm < min_samples or n_ref < min_samples:
+        return None
+    arm_mean = float(arm.get("mean_total_tokens", 0) or 0)
+    ref_mean = float(ref.get("mean_total_tokens", 0) or 0)
+    if arm_mean <= 0 or ref_mean <= 0:
+        return None                      # outcomes recorded without token totals
+    return {
+        "baseline_key": base,
+        "samples": {"route": n_arm, "baseline": n_ref},
+        "route_mean_total_tokens": round(arm_mean, 3),
+        "baseline_mean_total_tokens": round(ref_mean, 3),
+        "net_tokens": int(round(ref_mean - arm_mean)),
+        "quality_worse": float(arm.get("quality_failure_rate", 0) or 0)
+                         > float(ref.get("quality_failure_rate", 0) or 0),
+    }
+
+
 def adaptive_route(
     text: str,
     feedback: dict | None = None,
@@ -533,13 +573,17 @@ def adaptive_route(
     usable, but the decision is ``observe`` and the tool/context modules are
     dropped.  If a known negative net benefit is supplied, optional
     code/tool/context deltas are removed while the core and prose safety
-    policy remain.  The expected saving is only ever the number the caller
-    supplies: recorded route feedback does not feed it, so this is not a
-    closed loop.
+    policy remain.  A caller-supplied expected saving wins; without one, the
+    saving comes from paired route feedback (:func:`paired_saving`) once
+    both the route and its baseline have enough recorded outcomes, which
+    closes the loop: ``route-feedback`` entries change later decisions.
     """
     route = route_text(text, feedback=feedback)
     observed = observed or {}
     expected = observed.get("expected_saving_tokens", expected_saving_tokens)
+    paired = None
+    if expected is None:
+        paired = paired_saving(route["route_key"], feedback)
     if policy_overhead_tokens is None:
         # This is a local estimate used for a decision label, not provider
         # telemetry.  Hosts with exact counts should pass their own value.
@@ -552,6 +596,10 @@ def adaptive_route(
             policy_overhead_tokens = CORE_BUDGET_TOKENS + route.get(
                 "estimated_module_tokens", 0)
             route["policy_overhead_basis"] = "label"
+    if paired is not None:
+        # The paired totals are already net of overhead and retries: add the
+        # overhead back so simulate_net_benefit nets it out once.
+        expected = max(0, paired["net_tokens"] + int(policy_overhead_tokens))
     net = simulate_net_benefit(
         expected_saving_tokens=expected,
         policy_overhead_tokens=policy_overhead_tokens,
@@ -560,6 +608,15 @@ def adaptive_route(
         recovery_tokens=observed.get("recovery_tokens", 0),
         latency_penalty_tokens=observed.get("latency_penalty_tokens", 0),
     )
+    if paired is not None:
+        net["basis"] = "paired_feedback"
+        net["paired"] = paired
+        # signed: a paired loss stays a loss (expected_saving_tokens clips at 0)
+        net["net_tokens"] = paired["net_tokens"] - (
+            net["overhead_tokens"] - net["policy_overhead_tokens"])
+        net["decision"] = "apply" if net["net_tokens"] > 0 else "skip"
+        if paired["quality_worse"]:
+            net["decision"] = "skip"     # a saving never buys more quality failures
     route["net_benefit"] = net
     route["adaptive_action"] = net["decision"]
     if net["decision"] == "observe" and any(layer in {3, 4} for layer in route["layers"]):

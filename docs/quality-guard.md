@@ -15,12 +15,13 @@ safeguard at MEDIUM or above and none of the 17 benign ones. It still misses
 4 of the 5 added weakenings, because it does not look for them. Nothing has
 been measured on a held-out corpus: the sealed corpus by an independent author
 does not exist yet, so the release gate below has not been run (see
-[bench/quality/RESULTS.md](../bench/quality/RESULTS.md)). Whether the guard is
-kept or deprecated is decided by a rule declared in advance
-([bench/quality/PREREG_QUALITY.md](../bench/quality/PREREG_QUALITY.md)); that
-decision is still pending in [DECISIONS.md](DECISIONS.md). If it comes out
-"deprecate", the code is frozen and this page states so with the measured
-numbers.
+[bench/quality/RESULTS.md](../bench/quality/RESULTS.md)). The keep-or-deprecate
+rule declared in advance
+([bench/quality/PREREG_QUALITY.md](../bench/quality/PREREG_QUALITY.md)) returned
+**keep** ([DECISIONS.md](DECISIONS.md), P2-8): on the same corpus bandit,
+ruff `S` and semgrep flag none of the 20 removals, while semgrep flags all 5
+added weakenings. The two jobs are complementary: run this lint for removals
+and semgrep or bandit for added weakenings.
 <!-- evidence: bench/quality/results/dev_p3_8.json#modes.diff.removed_safeguard.flagged_medium_plus class=exploratory -->
 <!-- evidence: bench/quality/results/dev_p3_8.json#modes.diff.benign.flagged_any class=exploratory -->
 
@@ -39,11 +40,12 @@ can catch some of these removals.
 
 The lint checks part of that rule. It looks for removals only, so an added
 weakening (a new `verify=False`, a new `@csrf_exempt`, `shell=True`, f-string
-SQL, an unverified JWT) is invisible to it. Use a security linter for those,
-for example bandit, ruff's `S` rules or semgrep. TokenMe adds rules for added
-weakenings only if the P2-8 decision records outcome C (the comparators fall
-below the recall threshold declared in PREREG_QUALITY.md);
-`tests/test_quality_scope.py` enforces that.
+SQL, an unverified JWT) is invisible to it. Use a security linter for those:
+on the dev corpus semgrep (semgrep-rules, language folders) flagged all 5,
+bandit and ruff's `S` rules 3. Because the comparators clear the recall bar
+declared in PREREG_QUALITY.md (P2-8 outcome A), TokenMe does not duplicate
+them with its own added-weakening rules; `tests/test_quality_scope.py`
+enforces that.
 
 ## What the guard scans for
 

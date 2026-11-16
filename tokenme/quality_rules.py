@@ -10,8 +10,9 @@ Every rule the guard can report is one entry here:
   direction   "removed" (a protective line or node went away) or "replaced"
               (a guard condition was rewritten). There are no "added" rules:
               added weakenings (verify=False, @csrf_exempt, shell=True) are
-              left to security linters unless docs/DECISIONS.md records
-              P2-8 outcome C (tests/test_quality_scope.py enforces this).
+              left to semgrep and bandit, which flag all of them on the dev
+              corpus (docs/DECISIONS.md, P2-8 outcome A;
+              tests/test_quality_scope.py enforces this).
   engine      "regex" (one diff line), "hunk" (removed vs added lines of one
               hunk) or "ast" (Python before/after trees, quality_ast.py)
   pattern     the regex for "regex" rules; a short description otherwise
@@ -147,7 +148,8 @@ LINE_RULES = (
        r"\bauthori[sz]e\b|\bauthenticate\b|\bauth\b",
        ['    authorize(request.user, "project:delete", pid)',
         "    if not authenticate(user, password):", "  router.use(auth);"],
-       ["    authorized_keys = load()", "    author = commit.author"],
+       ["    authorized_keys = load()", "    author = commit.author",
+        '    log.info("auth ok")'],
        "an authentication or authorisation check was removed"),
     _r("removed.auth.permission", AUTH, "high", r"permission\w*",
        ['    if not request.user.has_permission("delete"):',
@@ -239,7 +241,9 @@ HUNK_RULES = (
     _h("logic.negation_removed", "medium",
        "a removed guard had 'not x' or '!x' and no added line has one",
        [(["    if not user.is_active:"], ["    if user.is_active:"])],
-       [(["    if not ready:"], ["    if not is_ready:"])],
+       [(["    if not ready:"], ["    if not is_ready:"]),
+        (["    if not x:"], ["    if x is None:"]),
+        (["  if (!items) {"], ["  if (items === null) {"])],
        "a guard's negation was dropped, inverting it"),
     _h("logic.constant_guard", "high",
        "an added guard is 'if True/False/1/0'",

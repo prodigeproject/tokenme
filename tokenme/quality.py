@@ -157,11 +157,22 @@ def _applies(rule: dict, lang: str | None) -> bool:
     return lang is None or rule["languages"] is None or lang in rule["languages"]
 
 
+# Single-line string literals; their text is blanked before line rules run,
+# so log.info("auth ok") is not an auth check (TM-07). The quotes stay:
+# removed.tests.spec needs it('...' to keep its quote.
+_STRING_RE = re.compile(r"""(["'])(?:\\.|(?!\1).)*\1""")
+
+
+def _code_only(line: str) -> str:
+    return _STRING_RE.sub(lambda m: m.group(1) * 2, line)
+
+
 def _line_rules(line: str, lang: str | None = None) -> list:
     """Line rules matching one (non-noise) line, in table order."""
     if _is_noise(line):
         return []
-    return [r for r, rx in _LINE_RULES if _applies(r, lang) and rx.search(line)]
+    code = _code_only(line)
+    return [r for r, rx in _LINE_RULES if _applies(r, lang) and rx.search(code)]
 
 
 def _classify_signal(line: str, lang: str | None = None) -> list:
@@ -189,6 +200,22 @@ _GUARD_KW      = re.compile(r"\b(if|while|assert|require)\b")
 _NUM_IN_COND   = re.compile(r"\b(?:if|while|assert)\b[^:\n{]*?(?<![\w.])(\d+(?:\.\d+)?)(?![\w.])")
 
 
+_NEGATED_NAME_RE = re.compile(r"(?:\bnot\s+|!\s*)([A-Za-z_][\w.]*)(?!\s*\()")
+
+
+def _emptiness_rewrite(removed_text: str, added_text: str) -> bool:
+    """'not x' / '!x' rewritten as an explicit emptiness test of the same name
+    ('x is None', 'x == null', 'len(x) == 0') keeps the guard's direction; it
+    is not a dropped negation (TM-07)."""
+    for m in _NEGATED_NAME_RE.finditer(removed_text):
+        name = re.escape(m.group(1))
+        if re.search(r"(?<![\w.])%s\s*(?:is\s+None\b|={2,3}\s*(?:None|null|nil|undefined)\b)"
+                     r"|\blen\(\s*%s\s*\)\s*==\s*0\b|(?<![\w.])%s\.length\s*={2,3}\s*0\b"
+                     % (name, name, name), added_text):
+            return True
+    return False
+
+
 def _weakened_logic_in_hunk(removed: list, added: list) -> list:
     """Logic rules on one hunk. `removed`/`added` are _Line lists with noise
     lines already dropped. Returns (rule_id, message, line) tuples."""
@@ -207,7 +234,8 @@ def _weakened_logic_in_hunk(removed: list, added: list) -> list:
             out.append(("logic.operator_loosened",
                         "operator loosened in guard (%s)" % label, hit.old))
     neg = next((ln for ln in rem_g if _NEGATION_RE.search(ln.text)), None)
-    if neg is not None and not _NEGATION_RE.search(add_text):
+    if (neg is not None and not _NEGATION_RE.search(add_text)
+            and not _emptiness_rewrite(neg.text, add_text)):
         out.append(("logic.negation_removed",
                     "guard negation removed (not / ! dropped from condition)", neg.old))
     if _CONST_GUARD.search(add_text):

@@ -174,7 +174,8 @@ class HighStakesTest(unittest.TestCase):
             self.assertEqual(router.route_text(
                 "Hapus tabel lama di database produksi.")["summary_mode"], "expanded")
 
-    @regression("TM-29")
+    # not tagged: v0.1.0 routes all of these the same way; this guards the
+    # TM-29 fix against over-correcting, it does not prove the old bug
     def test_tm29_named_credentials_stay_high_stakes(self):
         # v0.1.0 flagged these via a bare "token"; dropping it must not lose them
         high = [
@@ -195,11 +196,15 @@ class HighStakesTest(unittest.TestCase):
         with _flag(False):
             for text in high:
                 with self.subTest(text=text):
-                    self.assertTrue(router.is_high_stakes(text))
-                    self.assertEqual(router.route_text(text)["summary_mode"], "expanded")
+                    # through route_text: v0.1.0 had no is_high_stakes() to call
+                    self.assertEqual(router.route_text(text).get("summary_mode"), "expanded")
             for text in low:
                 with self.subTest(text=text):
-                    self.assertFalse(router.is_high_stakes(text))
+                    self.assertEqual(router.route_text(text).get("summary_mode"), "brief")
+            for text in high:
+                self.assertTrue(router.is_high_stakes(text))
+            for text in low:
+                self.assertFalse(router.is_high_stakes(text))
 
     def test_tm29_multilingual_destructive_and_code(self):
         cases = {
@@ -322,6 +327,86 @@ class FeedbackTest(unittest.TestCase):
              "code=0;tools=1;context=0;noisy=1", "--path", str(path)],
             cwd=str(ROOT), env=env, capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(bad.returncode, 2, bad.stderr)
+
+
+class PairedFeedbackTest(unittest.TestCase):
+    """TM-20: recorded route feedback feeds the adaptive decision."""
+
+    TEXT = "inspect verbose pytest output"
+
+    def _feedback(self, route_tokens, base_tokens, n=3, route_fail=False):
+        key = router.route_text(self.TEXT)["route_key"]
+        base = router.baseline_key(key)
+        entries = [{"route_key": key, "total_tokens": route_tokens,
+                    "quality_ok": not (route_fail and i == 0)} for i in range(n)]
+        entries += [{"route_key": base, "total_tokens": base_tokens} for _ in range(n)]
+        return key, router.summarize_feedback(entries)
+
+    def test_route_has_optional_delta(self):
+        key = router.route_text(self.TEXT)["route_key"]
+        self.assertIn("tools=1", key)
+        self.assertIn("tools=0", router.baseline_key(key))
+
+    @regression("TM-20")
+    def test_tm20_saving_derived_from_paired_feedback(self):
+        # no baseline_key()/_feedback(): v0.1.0 must reach the assertions
+        key = router.route_text(self.TEXT)["route_key"]
+        base = key.replace("tools=1", "tools=0").replace("context=1", "context=0")
+        fb = router.summarize_feedback(
+            [{"route_key": key, "total_tokens": 9000}] * 3
+            + [{"route_key": base, "total_tokens": 12000}] * 3)
+        route = router.adaptive_route(self.TEXT, feedback=fb, policy_overhead_tokens=100)
+        net = route["net_benefit"]
+        self.assertEqual(net.get("basis"), "paired_feedback")
+        self.assertEqual(net["net_tokens"], 3000)
+        self.assertEqual(route["adaptive_action"], "apply")
+        self.assertIn(3, route["layers"])
+
+    def test_tm20_paired_loss_skips_delta(self):
+        _, fb = self._feedback(route_tokens=12500, base_tokens=12000)
+        route = router.adaptive_route(self.TEXT, feedback=fb, policy_overhead_tokens=100)
+        self.assertEqual(route["net_benefit"]["net_tokens"], -500)
+        self.assertEqual(route["adaptive_action"], "skip")
+        self.assertNotIn(3, route["layers"])
+
+    def test_tm20_quality_regression_skips_even_when_cheaper(self):
+        _, fb = self._feedback(route_tokens=9000, base_tokens=12000, route_fail=True)
+        route = router.adaptive_route(self.TEXT, feedback=fb, policy_overhead_tokens=100)
+        self.assertTrue(route["net_benefit"]["paired"]["quality_worse"])
+        self.assertEqual(route["adaptive_action"], "skip")
+
+    def test_tm20_too_few_samples_observes(self):
+        _, fb = self._feedback(route_tokens=9000, base_tokens=12000, n=2)
+        route = router.adaptive_route(self.TEXT, feedback=fb, policy_overhead_tokens=100)
+        self.assertEqual(route["net_benefit"]["basis"], "unknown")
+        self.assertEqual(route["adaptive_action"], "observe")
+
+    def test_tm20_caller_value_wins(self):
+        _, fb = self._feedback(route_tokens=9000, base_tokens=12000)
+        route = router.adaptive_route(self.TEXT, feedback=fb, expected_saving_tokens=0,
+                                      policy_overhead_tokens=100)
+        self.assertEqual(route["net_benefit"]["basis"], "host_observation_or_simulation")
+        self.assertEqual(route["adaptive_action"], "skip")
+
+    def test_tm20_cli_closes_the_loop(self):
+        tmp = pathlib.Path(tempfile.mkdtemp(prefix="tm-route-pair-"))
+        self.addCleanup(shutil.rmtree, tmp, True)
+        path = tmp / "fb.jsonl"
+        key, _ = self._feedback(1, 1)
+        base = router.baseline_key(key)
+        for k, tokens in ((key, 9000), (base, 12000)):
+            for _ in range(3):
+                router.record_feedback(k, total_tokens=tokens, path=path)
+        env = sandbox_env(tmp)
+        env.pop(FLAG, None)
+        res = subprocess.run(
+            [sys.executable, "-m", "tokenme", "route", "--text", self.TEXT, "--adaptive",
+             "--feedback", str(path), "--policy-overhead", "100", "--json"],
+            cwd=str(ROOT), env=env, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        out = json.loads(res.stdout)
+        self.assertEqual(out["net_benefit"]["basis"], "paired_feedback")
+        self.assertEqual(out["adaptive_action"], "apply")
 
 
 class LintOverlapTest(unittest.TestCase):

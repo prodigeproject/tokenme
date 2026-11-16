@@ -124,9 +124,10 @@ call them; none of them runs inside an agent session on its own.
   injection is a separate, fixed text, not the routed prompt.
 - The hooks never change tool output. They record sizes, and the raw size is
   usually unknown.
-- The adaptive loop is not closed. Net benefit comes only from a number the
-  caller supplies, and with unknown economics the optional tool and context
-  layers are suppressed.
+- The adaptive loop closes only on your own data. Net benefit comes from a
+  number the caller supplies, or from paired `route-feedback` totals (a route
+  vs. the same route without its tool/context deltas, 3 outcomes each). With
+  unknown economics the optional tool and context layers are suppressed.
 - No hook calls the compressor: `tokenme compress` runs only when you or a
   host call it. Its thresholds were tuned on a dev corpus; no held-out or
   live-session result exists yet.
@@ -353,8 +354,10 @@ ones, so a CLEAN result means "nothing found", not "safe". The scanner has
 since been fixed and rebuilt against that same corpus (a rule table with
 severities, a Python AST layer for before/after files, `--fail-on`,
 JSON schema `tokenme.quality/2`), so it has no held-out number yet. It stays
-advisory, and it still does not detect added weakenings such as a new
-`verify=False` (see [docs/quality-guard.md](docs/quality-guard.md)).
+advisory, and it does not look for added weakenings such as a new
+`verify=False`: run semgrep or bandit for those, which the pre-declared
+comparison found complementary to this lint (see
+[docs/quality-guard.md](docs/quality-guard.md)).
 <!-- evidence: benchmark/evidence/claims_audit.json#docs.quality_guard_recall class=offline -->
 
 Hosts should attach

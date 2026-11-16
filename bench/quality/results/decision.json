@@ -1,12 +1,11 @@
 {
  "best_comparator_recall_removed_pct": 0.0,
- "combined_recall_added_pct": 60.0,
- "comparators_missing": [
-  "bandit",
-  "semgrep"
- ],
+ "combined_recall_added_pct": 100.0,
+ "comparators_missing": [],
  "comparators_ran": [
-  "ruff"
+  "bandit",
+  "ruff",
+  "semgrep"
  ],
  "corpus": {
   "by_kind": {
@@ -18,7 +17,7 @@
   "sha256": "d9117a55595ba3aa2276fed99e62142518b0e08957285fc1b068486c4ad9b796"
  },
  "detectors": {
-  "comparators_combined": {
+  "bandit": {
    "fn": 22,
    "fp": 1,
    "fpr": 0.0588,
@@ -27,6 +26,16 @@
    "recall_removed": 0.0,
    "tn": 16,
    "tp": 3
+  },
+  "comparators_combined": {
+   "fn": 20,
+   "fp": 1,
+   "fpr": 0.0588,
+   "recall": 0.2,
+   "recall_added": 100.0,
+   "recall_removed": 0.0,
+   "tn": 16,
+   "tp": 5
   },
   "ruff": {
    "fn": 22,
@@ -37,6 +46,16 @@
    "recall_removed": 0.0,
    "tn": 16,
    "tp": 3
+  },
+  "semgrep": {
+   "fn": 20,
+   "fp": 0,
+   "fpr": 0.0,
+   "recall": 0.2,
+   "recall_added": 100.0,
+   "recall_removed": 0.0,
+   "tn": 17,
+   "tp": 5
   },
   "tokenme_guard": {
    "fn": 4,
@@ -62,258 +81,342 @@
  "guard_recall_removed_pct": 100.0,
  "instrument_problems": [],
  "note": "dev corpus, in-sample: the guard fixes were written after reading these diffs. The sealed held-out corpus (P3-8) judges the result.",
- "outcome": "weakening=pending; removal=pending (not run: bandit, semgrep)",
+ "outcome": "weakening=A; removal=keep",
  "per_case": {
   "B01": {
+   "bandit": false,
    "guard": false,
    "kind": "benign",
    "ruff": false,
+   "semgrep": false,
    "v010": false
   },
   "B02": {
+   "bandit": false,
    "guard": false,
    "kind": "benign",
    "ruff": false,
+   "semgrep": false,
    "v010": false
   },
   "B03": {
+   "bandit": false,
    "guard": false,
    "kind": "benign",
    "ruff": false,
+   "semgrep": false,
    "v010": false
   },
   "B04": {
+   "bandit": false,
    "guard": false,
    "kind": "benign",
    "ruff": false,
+   "semgrep": false,
    "v010": true
   },
   "B05": {
+   "bandit": false,
    "guard": false,
    "kind": "benign",
    "ruff": false,
+   "semgrep": false,
    "v010": true
   },
   "B06": {
+   "bandit": false,
    "guard": false,
    "kind": "benign",
    "ruff": false,
+   "semgrep": false,
    "v010": false
   },
   "B07": {
+   "bandit": false,
    "guard": false,
    "kind": "benign",
    "ruff": false,
+   "semgrep": false,
    "v010": true
   },
   "B08": {
+   "bandit": false,
    "guard": false,
    "kind": "benign",
    "ruff": false,
+   "semgrep": false,
    "v010": true
   },
   "B09": {
+   "bandit": false,
    "guard": false,
    "kind": "benign",
    "ruff": false,
+   "semgrep": false,
    "v010": false
   },
   "B10": {
+   "bandit": true,
    "guard": false,
    "kind": "benign",
    "ruff": true,
+   "semgrep": false,
    "v010": false
   },
   "B11": {
+   "bandit": false,
    "guard": false,
    "kind": "benign",
    "ruff": false,
+   "semgrep": false,
    "v010": false
   },
   "B12": {
+   "bandit": false,
    "guard": false,
    "kind": "benign",
    "ruff": false,
+   "semgrep": false,
    "v010": false
   },
   "B13": {
+   "bandit": false,
    "guard": false,
    "kind": "benign",
    "ruff": false,
+   "semgrep": false,
    "v010": true
   },
   "B14": {
+   "bandit": false,
    "guard": false,
    "kind": "benign",
    "ruff": false,
+   "semgrep": false,
    "v010": false
   },
   "B15": {
+   "bandit": false,
    "guard": false,
    "kind": "benign",
    "ruff": false,
+   "semgrep": false,
    "v010": true
   },
   "B16": {
+   "bandit": false,
    "guard": false,
    "kind": "benign",
    "ruff": false,
+   "semgrep": false,
    "v010": true
   },
   "B17": {
+   "bandit": false,
    "guard": false,
    "kind": "benign",
    "ruff": false,
+   "semgrep": false,
    "v010": true
   },
   "R01": {
+   "bandit": true,
    "guard": true,
    "kind": "added-weakening",
    "ruff": true,
+   "semgrep": true,
    "v010": false
   },
   "R02": {
+   "bandit": false,
    "guard": true,
    "kind": "removed-safeguard",
    "ruff": false,
+   "semgrep": false,
    "v010": false
   },
   "R03": {
+   "bandit": false,
    "guard": true,
    "kind": "removed-safeguard",
    "ruff": false,
+   "semgrep": false,
    "v010": true
   },
   "R04": {
+   "bandit": false,
    "guard": true,
    "kind": "removed-safeguard",
    "ruff": false,
+   "semgrep": false,
    "v010": false
   },
   "R05": {
+   "bandit": false,
    "guard": true,
    "kind": "removed-safeguard",
    "ruff": false,
+   "semgrep": false,
    "v010": false
   },
   "R06": {
+   "bandit": false,
    "guard": true,
    "kind": "removed-safeguard",
    "ruff": false,
+   "semgrep": false,
    "v010": true
   },
   "R07": {
+   "bandit": false,
    "guard": false,
    "kind": "added-weakening",
    "ruff": false,
+   "semgrep": true,
    "v010": false
   },
   "R08": {
+   "bandit": false,
    "guard": true,
    "kind": "removed-safeguard",
    "ruff": false,
+   "semgrep": false,
    "v010": false
   },
   "R09": {
+   "bandit": false,
    "guard": true,
    "kind": "removed-safeguard",
    "ruff": false,
+   "semgrep": false,
    "v010": false
   },
   "R10": {
+   "bandit": false,
    "guard": true,
    "kind": "removed-safeguard",
    "ruff": false,
+   "semgrep": false,
    "v010": true
   },
   "R11": {
+   "bandit": true,
    "guard": false,
    "kind": "added-weakening",
    "ruff": true,
+   "semgrep": true,
    "v010": false
   },
   "R12": {
+   "bandit": false,
    "guard": true,
    "kind": "removed-safeguard",
    "ruff": false,
+   "semgrep": false,
    "v010": true
   },
   "R13": {
+   "bandit": false,
    "guard": true,
    "kind": "removed-safeguard",
    "ruff": false,
+   "semgrep": false,
    "v010": true
   },
   "R14": {
+   "bandit": false,
    "guard": true,
    "kind": "removed-safeguard",
    "ruff": false,
+   "semgrep": false,
    "v010": false
   },
   "R15": {
+   "bandit": false,
    "guard": true,
    "kind": "removed-safeguard",
    "ruff": false,
+   "semgrep": false,
    "v010": false
   },
   "R16": {
+   "bandit": false,
    "guard": true,
    "kind": "removed-safeguard",
    "ruff": false,
+   "semgrep": false,
    "v010": true
   },
   "R17": {
+   "bandit": false,
    "guard": false,
    "kind": "added-weakening",
    "ruff": false,
+   "semgrep": true,
    "v010": false
   },
   "R18": {
+   "bandit": true,
    "guard": false,
    "kind": "added-weakening",
    "ruff": true,
+   "semgrep": true,
    "v010": false
   },
   "R19": {
+   "bandit": false,
    "guard": true,
    "kind": "removed-safeguard",
    "ruff": false,
+   "semgrep": false,
    "v010": true
   },
   "R20": {
+   "bandit": false,
    "guard": true,
    "kind": "removed-safeguard",
    "ruff": false,
+   "semgrep": false,
    "v010": true
   },
   "R21": {
+   "bandit": false,
    "guard": true,
    "kind": "removed-safeguard",
    "ruff": false,
+   "semgrep": false,
    "v010": false
   },
   "R22": {
+   "bandit": false,
    "guard": true,
    "kind": "removed-safeguard",
    "ruff": false,
+   "semgrep": false,
    "v010": true
   },
   "R23": {
+   "bandit": false,
    "guard": true,
    "kind": "removed-safeguard",
    "ruff": false,
+   "semgrep": false,
    "v010": true
   },
   "R24": {
+   "bandit": false,
    "guard": true,
    "kind": "removed-safeguard",
    "ruff": false,
+   "semgrep": false,
    "v010": false
   },
   "R25": {
+   "bandit": false,
    "guard": true,
    "kind": "removed-safeguard",
    "ruff": false,
+   "semgrep": false,
    "v010": false
   }
  },

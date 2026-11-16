@@ -61,10 +61,14 @@ lists cover English, Indonesian, Spanish, Portuguese, German and French.
   only next to auth, secret, credential or session.
 - **The sentence budget comes from `summary_policy()`**: brief allows 2
   sentences, expanded 5, and the rendered text says so.
-- **`--adaptive` is experimental.** Its net benefit is only the number you
-  pass with `--expected-saving` (or `observed` in the API). Without one the
-  decision is `observe` and the tool/context modules are dropped. Recorded
-  `route-feedback` does not feed it.
+- **`--adaptive` is experimental.** Its net benefit is the number you pass
+  with `--expected-saving` (or `observed` in the API). Without one, it is
+  derived from `--feedback`: once the route key and its baseline (the same
+  key with `tools=0;context=0`) each have 3 outcomes with `--total-tokens`,
+  the saving is the difference of their mean totals (`basis:
+  paired_feedback`). A route with more quality failures than its baseline is
+  skipped whatever it saves. With neither, the decision is `observe` and the
+  tool/context modules are dropped.
 - **Route feedback** must use a key printed by `tokenme route`
   (`mode=...;code=0|1;tools=0|1;context=0|1;noisy=0|1`); `route-feedback`
   rejects anything else. Bad lines in a feedback file are skipped and counted

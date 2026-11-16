@@ -43,9 +43,11 @@ _CENSUS = re.compile(r"(?i)(?:^|_)tm(\d{2,3})(?:_|$)")
 _NOT_PROVEN_EXC = ("ImportError", "ModuleNotFoundError", "AttributeError", "NameError")
 # Taken from the old ref: the product. Taken from HEAD: tests/ and the
 # scripts/ tooling those tests drive (e.g. lint_source over the old files),
-# and the quality-guard evaluator and dev corpus the TM-05..07 tests read (P2-8).
+# the quality-guard evaluator and dev corpus the TM-05..07 tests read (P2-8),
+# and the benchmark ticket texts the router tests route (TM-04, TM-21).
 _OLD_PATHS = ("tokenme", "hooks", "bin", "skills", ".gitattributes", "pyproject.toml")
-_HEAD_TOOL_DIRS = ("scripts", os.path.join("bench", "quality"))
+_HEAD_TOOL_DIRS = ("scripts", os.path.join("bench", "quality"),
+                  os.path.join("benchmark", "provider_total"))
 _SCRUB = ("TOKENME_HOME", "TOKENME_SESSION", "TOKENME_DISABLE", "TOKENME_DEBUG",
           "TOKENME_PYTHON", "TOKENME_DIR", "CLAUDE_CODE_SESSION_ID",
           "CLAUDE_SESSION_ID", "TERM_SESSION_ID", "PYTHONSTARTUP", "PYTHONHOME")

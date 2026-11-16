@@ -21,6 +21,7 @@ FIX = ROOT / "tests" / "fixtures" / "io"
 sys.path.insert(0, str(ROOT))
 
 from tokenme import _io, cli, layer4, provider, quality  # noqa: E402
+from _support import without_cache_notice  # noqa: E402
 
 EMOJI = "\U0001F4DD"
 _HOME = None
@@ -128,7 +129,7 @@ class TestTM10PipedUnicode(unittest.TestCase):
     def test_tm10_count_stdin_utf8(self):
         r = _run("count", "-", stdin=("caf\u00e9 " + EMOJI).encode("utf-8"))
         self.assertEqual(r.returncode, 0, r.stderr.decode("utf-8", "replace"))
-        self.assertEqual(r.stderr, b"")
+        self.assertEqual(without_cache_notice(r.stderr), b"")
 
 
 class TestTM24ExitCodes(unittest.TestCase):

@@ -131,3 +131,13 @@ def regression_id(test):
     name = getattr(test, "_testMethodName", None)
     meth = getattr(test, name, None) if name else None
     return getattr(meth, REGRESSION_ATTR, None)
+
+
+_CACHE_NOTICE = re.compile(rb"tokenme: tiktoken is installed but the \S+ BPE file is not "
+                           rb"cached;[^\n]*\n?")
+
+
+def without_cache_notice(stderr: bytes) -> bytes:
+    """stderr minus the documented one-line uncached-BPE notice (TM-32). It
+    depends on the machine's tiktoken cache, not on the code under test."""
+    return _CACHE_NOTICE.sub(b"", stderr.replace(b"\r\n", b"\n"))
