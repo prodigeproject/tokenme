@@ -11,6 +11,9 @@ recognised output into a compact summary instead:
 * pytest     failing tests, their `>` and `E` lines, file:line and the
              summary (no session header, pass lines or source context);
 * cargo test failures, panics and `test result:` lines;
+* diagnostics tsc, eslint, mypy, pyright, ruff, flake8 and pylint output
+             grouped per file, repeats of one message collapsed, code
+             frames and message continuations dropped;
 * git diff   per-file +/- lines and hunk headers (no context, no index
              lines). The digest is not a patch `git apply` accepts.
 
@@ -35,7 +38,7 @@ import os
 import re
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
-from .kinds import cargo_test, git_diff, git_log, grep, pytest
+from .kinds import cargo_test, diagnostics, git_diff, git_log, grep, pytest
 from .patterns import FILELINE_RE
 
 LEVEL_ENV = "TOKENME_COMPRESS_LEVEL"
@@ -170,7 +173,9 @@ def _cut(text: str, n: int) -> str:
     return text if len(text) <= n else text[:n - 1] + "…"
 
 
-def _render_grep(lines: Sequence[str], cmd) -> Optional[str]:
+def _render_grep(lines: Sequence[str], cmd, protected=frozenset()) -> Optional[str]:
+    """A match line holding a secret (gate 3) is shown whole and uncut,
+    wherever it falls in its file."""
     parsed = grep.groups(lines, cmd)
     if parsed is None:
         return None
@@ -178,11 +183,15 @@ def _render_grep(lines: Sequence[str], cmd) -> Optional[str]:
     out: List[str] = []
     for path, items in grp.items():
         out.append(grep.header(path, len(items)))
-        for _, rest in items[:GREP_TEXT_PER_FILE]:
+        shown = [it for k, it in enumerate(items) if k < GREP_TEXT_PER_FILE or it[0] in protected]
+        for idx, rest in shown:
             m = _NUM_RE.match(rest)
-            out.append(("%s: %s" % (m.group(1), _cut(m.group(2), GREP_TEXT_CHARS))) if m
-                       else _cut(rest, GREP_TEXT_CHARS))
-        rest_items = items[GREP_TEXT_PER_FILE:]
+            if idx in protected:
+                out.append(rest)
+            else:
+                out.append(("%s: %s" % (m.group(1), _cut(m.group(2), GREP_TEXT_CHARS))) if m
+                           else _cut(rest, GREP_TEXT_CHARS))
+        rest_items = [it for it in items if it not in shown]
         if rest_items:
             nums = [m.group(1) for m in (_NUM_RE.match(r) for _, r in rest_items) if m]
             if len(nums) == len(rest_items):
@@ -421,7 +430,7 @@ def _diff_types(raw_lines: Sequence[str]) -> Optional[List[str]]:
     return types
 
 
-def _render_diff(raw_lines: Sequence[str]) -> Optional[str]:
+def _render_diff(raw_lines: Sequence[str], protected=frozenset()) -> Optional[str]:
     types = _diff_types(raw_lines)
     if types is None:
         return None
@@ -435,7 +444,7 @@ def _render_diff(raw_lines: Sequence[str]) -> Optional[str]:
             out.append("%s (+%d -%d)" % (path, adds, dels))
             out.extend(cur)
 
-    for l, t in zip(raw_lines, types):
+    for idx, (l, t) in enumerate(zip(raw_lines, types)):
         if t == "pre":
             continue
         m = _DIFF_PATH_RE.match(l.rstrip("\r"))
@@ -460,6 +469,8 @@ def _render_diff(raw_lines: Sequence[str]) -> Optional[str]:
         elif t == "del":
             dels += 1
             cur.append(l)
+        elif t == "ctx" and idx in protected:   # a secret line is never dropped (gate 3)
+            cur.append(l)
     flush()
     return "\n".join(out) if out else None
 
@@ -477,17 +488,157 @@ def _facts_diff(raw_lines: Sequence[str]) -> List[str]:
 
 
 # --------------------------------------------------------------------------
+# git diff overview (a diff too large for the host's inline cap)
+# --------------------------------------------------------------------------
+
+# A diff longer than this is spilled to a file by Claude Code and shown as a
+# short preview (hostcaps.INLINE_CAP_CHARS), so something is dropped either
+# way. The overview drops it deterministically, keeps every changed path
+# with its counts, and leaves the rest one `tokenme recall` away.
+LARGE_DIFF_CHARS = 30000
+OVERVIEW_BUDGET_CHARS = 24000
+
+
+def _diff_files(raw_lines: Sequence[str], types: Sequence[str]):
+    """[(path, header line index, [(index, type)])] per changed file."""
+    files: List[Tuple[str, int, List[Tuple[int, str]]]] = []
+    for idx, (l, t) in enumerate(zip(raw_lines, types)):
+        m = _DIFF_PATH_RE.match(l.rstrip("\r"))
+        if m:
+            files.append((m.group(2), idx, []))
+            continue
+        if not files:
+            pm = _DIFF_PLAIN_PATH_RE.match(l) if l.startswith("+++ ") else None
+            if pm:
+                files.append((pm.group(1), idx, []))
+            continue
+        if t in ("hunk", "add", "del"):
+            files[-1][2].append((idx, t))
+    return files
+
+
+def _file_head(path: str, body) -> str:
+    adds = sum(1 for _, t in body if t == "add")
+    dels = sum(1 for _, t in body if t == "del")
+    return "%s (+%d -%d)" % (path, adds, dels)
+
+
+def _render_diff_overview(raw_lines: Sequence[str], protected=frozenset(),
+                          budget: int = OVERVIEW_BUDGET_CHARS) -> Optional[str]:
+    """Every changed file with its +/- counts, then as many of its hunk
+    headers and changed lines as a fair share of *budget* allows, in order.
+    A line holding a secret (gate 3) is always shown."""
+    types = _diff_types(raw_lines)
+    if types is None:
+        return None
+    files = _diff_files(raw_lines, types)
+    if not files:
+        return None
+    heads = [_file_head(p, body) for p, _, body in files]
+    left = budget - sum(len(h) + 1 for h in heads)
+    if left < 0:
+        return None
+    share = left // len(files)
+    out: List[str] = ["%d files changed: +%d -%d" % (
+        len(files), sum(1 for t in types if t == "add"), sum(1 for t in types if t == "del"))]
+    for (path, _, body), head in zip(files, heads):
+        out.append(head)
+        used, hidden = 0, []
+        for idx, t in body:
+            line = raw_lines[idx].rstrip("\r")
+            if idx in protected or used + len(line) + 1 <= share:
+                out.append(line)
+                used += len(line) + 1
+            else:
+                hidden.append(idx)
+        if hidden:
+            out.append("  ... %d more hunk/changed lines not shown (raw L%d-%d)"
+                       % (len(hidden), hidden[0] + 1, hidden[-1] + 1))
+    return "\n".join(out)
+
+
+def _facts_diff_overview(raw_lines: Sequence[str]) -> List[str]:
+    """Every changed path, with its exact +/- counts."""
+    types = _diff_types(raw_lines) or []
+    return [_file_head(p, body) for p, _, body in _diff_files(raw_lines, types)]
+
+
+# --------------------------------------------------------------------------
+# compiler / linter diagnostics
+# --------------------------------------------------------------------------
+
+DIAG_MSG_CHARS = 160
+
+
+def _diag_pos(d) -> str:
+    return "%s:%s" % (d.line, d.col) if d.col else "%s:" % d.line
+
+
+def _render_diagnostics(lines: Sequence[str], protected=frozenset()) -> Optional[str]:
+    """Diagnostics grouped per file, in order of first appearance; repeats of
+    one code+message in a file collapse onto one line. Continuation lines and
+    code frames are dropped (recall). A line holding a secret is shown whole."""
+    parsed = diagnostics.parse(lines)
+    if parsed is None:
+        return None
+    types, diags = parsed
+    by_file: Dict[str, List] = {}
+    for d in diags:
+        by_file.setdefault(d.path, []).append(d)
+    out: List[str] = []
+    for path, ds in by_file.items():
+        out.append("%s (%d)" % (path, len(ds)))
+        groups: Dict[Tuple[str, str], List] = {}
+        for d in ds:
+            if d.idx in protected:
+                groups[("\0", str(d.idx))] = [d]
+            else:
+                groups.setdefault((d.code, d.msg), []).append(d)
+        for (code, msg), g in groups.items():
+            if code == "\0":
+                out.append("  " + lines[g[0].idx].strip())
+                continue
+            text = ("%s %s" % (code, msg)).strip()
+            out.append("  %s %s" % (", ".join(_diag_pos(d) for d in g), _cut(text, DIAG_MSG_CHARS)))
+    out.extend(l for l, t in zip(lines, types) if t == "summary")
+    return "\n".join(out)
+
+
+def _facts_diagnostics(lines: Sequence[str]) -> List[str]:
+    parsed = diagnostics.parse(lines)
+    if parsed is None:
+        return ["<unparsed>"]
+    types, diags = parsed
+    counts: Dict[str, int] = {}
+    for d in diags:
+        counts[d.path] = counts.get(d.path, 0) + 1
+    facts = ["%s (%d)" % (p, n) for p, n in counts.items()]
+    facts += [_diag_pos(d) for d in diags]
+    facts += [d.code for d in diags if d.code]
+    facts += [l for l, t in zip(lines, types) if t == "summary"]
+    return facts
+
+
+def large_diff(kind: str, ctx) -> bool:
+    return kind == "git_diff" and len(ctx.text) > LARGE_DIFF_CHARS
+
+
+# --------------------------------------------------------------------------
 # Dispatch
 # --------------------------------------------------------------------------
 
 # kind -> (render(ctx) -> text|None, facts(ctx) -> [str], digest label)
 _DIGESTS: Dict[str, Tuple[Callable, Callable, str]] = {
     "git_log": (lambda c: _render_git_log(c.lines), lambda c: _facts_git_log(c.lines), "git log"),
-    "grep": (lambda c: _render_grep(c.lines, c.cmd), lambda c: _facts_grep(c.lines, c.cmd), "grep"),
+    "grep": (lambda c: _render_grep(c.lines, c.cmd, c.protected), lambda c: _facts_grep(c.lines, c.cmd),
+             "grep"),
     "listing": (lambda c: _render_ls(c.lines), lambda c: _facts_ls(c.lines), "ls -l"),
     "pytest": (lambda c: _render_pytest(c.lines), lambda c: _facts_pytest(c.lines), "pytest"),
     "cargo_test": (lambda c: _render_cargo(c.lines), lambda c: _facts_cargo(c.lines), "cargo test"),
-    "git_diff": (lambda c: _render_diff(c.raw_lines), lambda c: _facts_diff(c.raw_lines), "git diff"),
+    "diagnostics": (lambda c: _render_diagnostics(c.lines, c.protected),
+                    lambda c: _facts_diagnostics(c.lines), "diagnostics"),
+    "git_diff": (lambda c: _render_diff(c.raw_lines, c.protected), lambda c: _facts_diff(c.raw_lines),
+                 "git diff"),
 }
 KINDS = frozenset(_DIGESTS)
 
@@ -504,12 +655,15 @@ def explicit(value: Optional[str] = None) -> bool:
     return v == "digest"
 
 
-def applies(kind: str, cmd, explicit_level: bool = True) -> bool:
+def applies(kind: str, cmd, explicit_level: bool = True, chars: int = 0) -> bool:
     """Whether *kind* has a digest. Listings only for `ls` (its -l format is
-    then checked line by line). EXPLICIT_ONLY kinds need *explicit_level*."""
+    then checked line by line). EXPLICIT_ONLY kinds need *explicit_level*,
+    except a git diff longer than LARGE_DIFF_CHARS (*chars*): it gets the
+    overview at the default level too."""
     if kind not in _DIGESTS:
         return False
-    if kind in EXPLICIT_ONLY and not explicit_level:
+    if kind in EXPLICIT_ONLY and not explicit_level and not (
+            kind == "git_diff" and chars > LARGE_DIFF_CHARS):
         return False
     return kind != "listing" or getattr(cmd, "program", "") == "ls"
 
@@ -519,6 +673,10 @@ def digest(kind: str, ctx) -> Tuple[Optional[str], List[str]]:
     when the input is not in the format. A non-empty missing list means the
     digest must not be used."""
     render, facts, label = _DIGESTS[kind]
+    if large_diff(kind, ctx):
+        render = lambda c: _render_diff_overview(c.raw_lines, c.protected)  # noqa: E731
+        facts = lambda c: _facts_diff_overview(c.raw_lines)  # noqa: E731
+        label = "git diff overview"
     body = render(ctx)
     if body is None or not body.strip():
         return None, []

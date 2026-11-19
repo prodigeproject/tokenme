@@ -43,6 +43,10 @@ _BUILD_PROGRAMS = {"make", "just", "task", "rake", "mix", "dotnet", "mvn", "mvnw
                    "sbt", "lein", "zig", "swift", "flutter", "dart", "bazel", "bazelisk", "buck2",
                    "meson", "ninja", "cmake", "nx", "turbo", "lerna"}
 _JS_PMS = {"npm", "pnpm", "yarn", "bun", "deno"}
+# Compilers and linters whose output is a list of file:line diagnostics.
+_DIAG_PROGRAMS = {"tsc", "vue-tsc", "eslint", "mypy", "dmypy", "pyright", "basedpyright", "flake8",
+                  "pylint", "pyflakes", "pycodestyle"}
+_DIAG_SCRIPT_RE = re.compile(r"^(?:lint|eslint|typecheck|type-check|check-types|types|tsc)(?:$|[:_-])")
 _HTTP_PROGRAMS = {"curl", "wget", "http", "https", "xh", "httpie", "curlie"}
 _CLOUD_JSON = {"aws", "az", "gcloud", "doctl", "hcloud", "linode-cli", "scw"}
 _LOG_PROGRAMS = {"journalctl", "stern", "logcli", "kail"}
@@ -231,6 +235,11 @@ def _dispatch(argv: List[str]) -> Tuple[str, str]:
         return "generic", prog
     if prog in _TEST_RUNNERS:
         return "test_generic", prog
+    if prog in _DIAG_PROGRAMS:
+        return "diagnostics", prog
+    if prog == "ruff":
+        sub, _ = _first_positional(args, ("--config",))
+        return ("diagnostics" if sub in ("check", "") else "generic"), prog
     if prog == "go":
         sub, _ = _first_positional(args)
         return ("test_generic" if sub == "test" else "generic"), prog
@@ -240,6 +249,10 @@ def _dispatch(argv: List[str]) -> Tuple[str, str]:
             return "test_generic", prog
         if sub in ("run", "run-script") and rest and re.match(r"^test(?:$|[:_-])", rest[0]):
             return "test_generic", prog
+        if sub in ("run", "run-script") and rest and _DIAG_SCRIPT_RE.match(rest[0]):
+            return "diagnostics", prog
+        if sub and _DIAG_SCRIPT_RE.match(sub) and prog in ("pnpm", "yarn", "bun"):
+            return "diagnostics", prog
         if sub in ("ls", "view", "info", "outdated", "audit") and any(a == "--json" for a in args):
             return "json", prog
         return "generic", prog

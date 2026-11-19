@@ -49,6 +49,19 @@ def batch(visible, tuid="tu1", sid="s1"):
                             "tool_input": {"command": "x"}, "tool_response": visible}]}
 
 
+def _large_diff(files=40, lines=60):
+    """A git diff over the host's inline cap: *files* new files."""
+    out = []
+    for i in range(files):
+        p = "src/mod_%02d.py" % i
+        out += ["diff --git a/%s b/%s" % (p, p), "new file mode 100644",
+                "index 0000000..%07x" % (i + 1), "--- /dev/null", "+++ b/%s" % p,
+                "@@ -0,0 +1,%d @@" % lines]
+        out += ["+def handler_%02d_%03d(request, response): return compute(request, %d)" % (i, k, k)
+                for k in range(lines)]
+    return "\n".join(out) + "\n"
+
+
 def fixtures():
     """20 compressible Bash results (passing and masked test runs, git log)."""
     out = []
@@ -141,6 +154,21 @@ class TestSkip(_Hook):
             self.assertEqual(self.run_hook(p), b"", p["tool_name"])
         for flag in ("interrupted", "isImage"):
             self.assertEqual(self.run_hook(bash(big, **{flag: True})), b"", flag)
+
+    def test_spill_opt_in_replaces_a_large_diff_with_its_overview(self):
+        big = _large_diff()
+        self.assertGreater(len(big), hostcaps.INLINE_CAP_CHARS)
+        self.assertEqual(self.run_hook(bash(big, command="git diff")), b"")
+        self.assertEqual(self.skip_reason()[-1], "skipped_host_spill")
+        with mock.patch.dict(os.environ, {entry.ENV_SPILL: "1"}):
+            out = self.run_hook(bash(big, command="git diff"))
+        hso = json.loads(out)["hookSpecificOutput"]
+        text = hso["updatedToolOutput"]["stdout"]
+        self.assertLessEqual(len(text), hostcaps.INLINE_CAP_CHARS)
+        self.assertIn("git diff overview", text)
+        for i in range(40):
+            self.assertIn("src/mod_%02d.py (+" % i, text)
+        self.assertNotIn("permissionDecision", hso)
 
     def test_host_spill_and_failure_event(self):
         self.assertEqual(self.run_hook(bash("x" * 40000 + "\n")), b"")

@@ -395,15 +395,24 @@ class TestSecrets(HomeMixin, unittest.TestCase):
         for s in ["AKIA[0-9A-Z]{16}", "eyJhbGciOi...", "-----BEGIN [A-Z ]*PRIVATE KEY-----", "ghp_short"]:
             self.assertFalse(redact.has_secret(s), s)
 
-    def test_lossy_output_with_secret_is_raw_and_not_persisted(self):
+    def test_lossy_output_with_secret_shows_it_and_never_persists_it(self):
+        # Gate 3 per line: the secret line is shown, never elided, and the
+        # recall store only ever gets raw with that line masked. A private
+        # key header still refuses the whole output.
         for s in self.SECRETS:
             with self.subTest(s=s[:20]):
                 raw = cargo_output().replace("  left: 1", "  left: " + s, 1)
                 res = self.run_c(raw, "cargo test", 101)
-                self.assertFalse(res.applied)
-                self.assertEqual(res.reason, "secret")
-                self.assertEqual(res.text, raw)
-                self.assertEqual(self.stored(), [])
+                secret = s.split(" = ")[-1].split("=")[-1].split(" ")[-1]
+                if "PRIVATE KEY" in s:
+                    self.assertFalse(res.applied)
+                    self.assertEqual(res.reason, "secret")
+                    self.assertEqual(res.text, raw)
+                else:
+                    self.assertTrue(res.applied, res.reason)
+                    self.assertIn("  left: " + s, res.text.split("\n"))
+                for p in (Path(self.home) / "recall").rglob("*.bin"):
+                    self.assertNotIn(secret.encode(), p.read_bytes())
 
     def test_store_raw_refuses_secret_directly(self):
         rid, why = recall.store(b"key AKIAABCDEFGHIJKLMNOP here", home=self.home)

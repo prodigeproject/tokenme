@@ -5,8 +5,9 @@ hook can replace, so the PostToolUse compressor (P3-5) never sees the output
 that matters most: failing pytest and cargo test runs. This module closes
 that gap the way RTK and squeez do, at PreToolUse:
 
-* ``split(command)``  a plain `pytest ...`, `python -m pytest ...` or
-  `cargo test ...` core with no shell syntax at all (no quotes, pipes,
+* ``split(command)``  a plain test run or compiler/linter check (pytest,
+  cargo test, go test, jest, vitest, npm test, tsc, eslint, mypy, ruff ...:
+  WRAP_KINDS and WRAP_PROGRAMS) with no shell syntax at all (no quotes, pipes,
   redirections, globs, substitutions, variables or env assignments), with
   only two optional wrappers Claude Code itself writes: a leading
   ``cd <dir> && `` (dir plain, or in quotes without $, ` or ") and a
@@ -21,15 +22,17 @@ that gap the way RTK and squeez do, at PreToolUse:
   never approves anything. (Docs: "Claude Code evaluates permission rules ...
   against the input your hook returns".)
 * ``run(argv)``  runs argv itself (stdin inherited), passes stderr through
-  unchanged, compresses stdout with the exit code known (the default level),
+  unchanged and live, compresses stdout with the exit code known (the default level),
   prints the result and returns the command's own exit code. Raw stays
   byte-exact in the recall store. Any doubt prints raw stdout: compress()
   never raises and fails closed.
 
 Opt-in on top of the compress hook: TOKENME_COMPRESS=bash plus
 TOKENME_COMPRESS_PRE=1, the host version check and the P3-4 offline gate.
-Trade-offs: the command's stdout is shown when it ends, not streamed, and
-an allow rule written for `pytest` does not match the wrapped command.
+Trade-offs: the command's stdout is shown when it ends, not streamed
+(stderr still streams), and an allow rule written for `pytest` does not
+match the wrapped command: `allow_rules()` gives the matching rules, which
+`tokenme print-hooks --compress --compress-pre` prints.
 Stdlib only, Python 3.8+.
 """
 from __future__ import annotations
@@ -44,7 +47,15 @@ from typing import List, Optional, Sequence
 # those two functions as the reviewed exceptions.
 
 ENV_PRE = "TOKENME_COMPRESS_PRE"
-WRAP_KINDS = frozenset({"pytest", "cargo_test"})
+# Commands whose failing output matters most: test runs and compiler/linter
+# diagnostics. Both the dispatch kind and the first program must match, so
+# only real executables are wrapped (never a script path the wrapper could
+# not start the way a shell would).
+WRAP_KINDS = frozenset({"pytest", "cargo_test", "test_generic", "diagnostics"})
+WRAP_PROGRAMS = frozenset({
+    "pytest", "py.test", "python", "python3", "cargo", "go", "jest", "vitest", "mocha",
+    "npm", "pnpm", "yarn", "bun", "npx", "uv", "poetry", "tsc", "vue-tsc", "eslint", "mypy",
+    "dmypy", "pyright", "basedpyright", "ruff", "flake8", "pylint"})
 RUN_MODE = "run"
 # Only characters that mean nothing to a shell: no quotes, $, `, *, ?, [, ],
 # {, }, ~, !, #, |, &, ;, <, >, (, ), backslash or newline.
@@ -84,6 +95,8 @@ def _core_ok(command: str) -> bool:
     argv = command.split()
     if _ENV_ASSIGN_RE.match(argv[0]) or "tokenme" in argv[0].lower():
         return False
+    if argv[0] not in WRAP_PROGRAMS:
+        return False
     from .dispatch import parse_command
     return parse_command(command).kind in WRAP_KINDS
 
@@ -110,17 +123,38 @@ def _resolve(argv: Sequence[str]) -> List[str]:
     return [exe] + list(argv[1:])
 
 
+def allow_rules(python: str, entry: str, cores: Sequence[str] = (
+        "pytest", "python -m pytest", "cargo test", "npm test", "npx tsc", "npx eslint",
+        "mypy", "ruff check")) -> List[str]:
+    """Claude Code permission rules that allow the wrapped form of *cores*,
+    each the exact prefix rewrite() produces, with and without --merge.
+    print-hooks prints them; nothing writes them."""
+    py, sc = _bash_quote(python.replace("\\", "/")), _bash_quote(entry.replace("\\", "/"))
+    out = []
+    for core in cores:
+        for merge in ("", " --merge"):
+            out.append("Bash(%s -S %s %s%s -- %s:*)" % (py, sc, RUN_MODE, merge, core))
+    return out
+
+
 def run(argv: Sequence[str], out=None, err=None, merge: bool = False) -> int:
     """Run *argv*, print its stdout compressed, return its exit code.
-    *merge* sends its stderr into the compressed stream (a `2>&1` core)."""
+    *merge* sends its stderr into the compressed stream (a `2>&1` core).
+    Without *merge* and without an *err* buffer, stderr is inherited, so it
+    streams live; only stdout waits for the command to end."""
     import subprocess
     out = out or sys.stdout.buffer
-    err = err or sys.stderr.buffer
     if not argv:
         return 2
+    if merge:
+        stderr = subprocess.STDOUT
+    elif err is None:
+        stderr = None                      # inherited: streams as the command runs
+    else:
+        stderr = subprocess.PIPE
+    err = err or sys.stderr.buffer
     try:
-        proc = subprocess.run(_resolve(argv), stdout=subprocess.PIPE,
-                              stderr=subprocess.STDOUT if merge else subprocess.PIPE)
+        proc = subprocess.run(_resolve(argv), stdout=subprocess.PIPE, stderr=stderr)
     except OSError as e:
         err.write(("%s: %s\n" % (argv[0], e.strerror or e)).encode("utf-8", "replace"))
         err.flush()

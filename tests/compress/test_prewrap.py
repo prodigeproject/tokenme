@@ -50,16 +50,38 @@ class WrappableTest(unittest.TestCase):
     def test_plain_test_commands_are_wrapped(self):
         for cmd in ("pytest", "pytest -v tests", "python -m pytest -q tests/unit",
                     "py.test -x", "cargo test", "cargo test --lib -p core",
-                    "python3 -m pytest -k test_parse_ok tests/test_x.py"):
+                    "python3 -m pytest -k test_parse_ok tests/test_x.py",
+                    # other test runners and compiler/linter checks
+                    "npm test", "npm run test:unit", "go test ./...", "npx jest --ci",
+                    "npx vitest run", "npx tsc --noEmit", "npx eslint src", "mypy pkg",
+                    "python -m mypy src", "ruff check .", "pnpm typecheck", "uv run pyright"):
             with self.subTest(cmd=cmd):
                 self.assertTrue(prewrap.wrappable(cmd))
+
+    def test_only_known_programs_are_wrapped(self):
+        # a script path or a build tool's test target is a test run too, but
+        # the wrapper could not start it the way a shell would
+        for cmd in ("./run_tests.sh", "bash run_tests.sh", "make test", "tox",
+                    "npm run build", "ruff format .", "go build ./...", "node test.js"):
+            with self.subTest(cmd=cmd):
+                self.assertFalse(prewrap.wrappable(cmd))
+
+    def test_allow_rules_match_the_rewrite(self):
+        rules = prewrap.allow_rules(r"C:\Py\python.exe", "/x/tokenme/hooks/entry.py", ("pytest",))
+        self.assertEqual(rules, [
+            "Bash('C:/Py/python.exe' -S '/x/tokenme/hooks/entry.py' run -- pytest:*)",
+            "Bash('C:/Py/python.exe' -S '/x/tokenme/hooks/entry.py' run --merge -- pytest:*)"])
+        for cmd in ("pytest -v", "cd x && pytest -q 2>&1"):
+            new = prewrap.rewrite(cmd, r"C:\Py\python.exe", "/x/tokenme/hooks/entry.py")
+            core = new.split(" && ")[-1]
+            self.assertTrue(any(core.startswith(r[5:-3]) for r in rules), core)
 
     def test_anything_with_shell_syntax_or_another_kind_is_not(self):
         for cmd in ("pytest | tail -5", "pytest > out.txt", "pytest && echo ok",
                     "pytest; ls", "pytest $(cat args)", "pytest `x`", "pytest 'a b'",
                     'pytest "a b"', "pytest tests/*.py", "pytest -k 'not slow'",
                     "FOO=1 pytest", "cd x && pytest | tail", "pytest\nrm -rf /", "pytest ~",
-                    "npm test", "git log", "ls -la", "", "   ", "tokenme run -- pytest",
+                    "git log", "ls -la", "", "   ", "tokenme run -- pytest",
                     "pytest " + "a" * 1200, "pytest #x", "pytest (x)", "pytest !x"):
             with self.subTest(cmd=cmd):
                 self.assertFalse(prewrap.wrappable(cmd))
@@ -80,7 +102,7 @@ class WrappableTest(unittest.TestCase):
         for cmd in ('cd "$HOME" && pytest', "cd `pwd` && pytest", "cd x && pytest | tail",
                     "cd x; pytest", 'cd "a" && cd b && pytest', "pytest 2>&1 | head",
                     "cd x && pytest 2>err.txt", "cd x || pytest", "cd x && pytest 2>&1 2>&1",
-                    "cd x && npm test 2>&1"):
+                    "cd x && make test 2>&1"):
             with self.subTest(cmd=cmd):
                 self.assertIsNone(prewrap.split(cmd))
 

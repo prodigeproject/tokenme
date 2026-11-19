@@ -703,7 +703,9 @@ COMPRESS_ENTRIES = (
     ("PostToolBatch", None, "post-tool-batch"),
 )
 # Opt-in failing-output compression (--compress-pre, with --compress): a
-# synchronous PreToolUse entry that rewrites plain pytest / cargo test runs to
+# synchronous PreToolUse entry that rewrites plain test runs and compiler /
+# linter checks (pytest, cargo test, go test, jest, npm test, tsc, eslint, mypy,
+# ruff ...) to
 # the wrapper (tokenme/compress/prewrap.py); it does nothing unless
 # TOKENME_COMPRESS_PRE=1 at run time.
 PRE_ENTRY = ("PreToolUse", "Bash", "pre-tool-use")
@@ -893,9 +895,14 @@ def cmd_print_hooks(args):
               "TOKENME_CONTINUITY=1 (default: off). PreCompact is docs-derived "
               "and not yet observed on the pinned host.", file=sys.stderr)
     if args.compress_pre and version:
+        from .compress import prewrap
         print("tokenme: notice: the PreToolUse wrapper does nothing until "
               "TOKENME_COMPRESS_PRE=1. It never approves a command: your permission "
-              "rules see the wrapped command line.", file=sys.stderr)
+              "rules see the wrapped command line. To keep an existing allow rule "
+              "working, add its wrapped form to permissions.allow yourself, e.g.:",
+              file=sys.stderr)
+        print(json.dumps(prewrap.allow_rules(python, os.path.join(hooks_dir, HOOK_SCRIPT)),
+                         indent=2), file=sys.stderr)
     if defaults.compress_enabled and args.host == "claude-code" and version is None:
         print("tokenme: notice: Bash output compression passed its gate but is "
               "pinned to a host version; add --host-version X.Y.Z to include it.",
@@ -1252,7 +1259,7 @@ def build_parser():
                         "(TOKENME_COMPRESS=bash; refused until the offline gate passed)")
     c.add_argument("--compress-pre", action="store_true",
                    help="with --compress: also add a PreToolUse entry that runs plain "
-                        "pytest / cargo test commands through a wrapper, so failing "
+                        "test runs and compiler/linter checks through a wrapper, so failing "
                         "output is compressed too (TOKENME_COMPRESS_PRE=1; never "
                         "approves a command)")
     c.add_argument("--host-version", metavar="X.Y.Z",

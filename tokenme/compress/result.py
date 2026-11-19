@@ -50,6 +50,7 @@ class Ctx:
     failing: bool             # exit != 0, unknown, or masked
     failure_mode: bool = False  # masked or unknown status: elide strict noise only
     counter: object = None    # token counter passed to compress()
+    protected: frozenset = frozenset()  # raw line indexes holding a secret: never elide
 
 
 @dataclass

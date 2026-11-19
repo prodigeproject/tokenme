@@ -303,3 +303,50 @@ class TestFactsBeforeCompressor(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CaptureHelperTest(unittest.TestCase):
+    """bench/offline/capture.py drafts a batch for the independent author and
+    never writes facts, the IA role or the seal."""
+
+    def setUp(self):
+        self.cap = _load("capture")
+        self.tmp = pathlib.Path(tempfile.mkdtemp(prefix="tokenme-cap-"))
+        self.addCleanup(shutil.rmtree, str(self.tmp), True)
+
+    def _plan(self, rows):
+        p = self.tmp / "plan.tsv"
+        p.write_text("# id\trepo\tcwd\tshell\tkind\tcommand\n" + "\n".join(
+            "\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        return str(p)
+
+    def test_run_drafts_items_without_facts(self):
+        calls = []
+
+        def runner(argv, cwd, stdout, stderr, timeout):
+            calls.append((argv, cwd))
+            return subprocess.CompletedProcess(argv, 1, b"FAILED tests/test_a.py::test_x\n1 failed\n")
+
+        plan = self._plan([("a1", "repo-a", str(self.tmp), "bash", "test", "pytest -q"),
+                           ("a2", "repo-b", str(self.tmp), "powershell", "test", "pytest -q")])
+        import contextlib
+        import io
+        with mock.patch.object(self.cap.shutil, "which", side_effect=lambda n: "/bin/" + n),                 contextlib.redirect_stdout(io.StringIO()):
+            man = self.cap.run(plan, str(self.tmp / "out"), runner=runner)
+        self.assertEqual(man["author_role"], "IA-draft")
+        self.assertEqual([i["facts"] for i in man["items"]], [[], []])
+        self.assertEqual([i["exit"] for i in man["items"]], [1, 1])
+        self.assertEqual(calls[0][0][1:], ["-c", "pytest -q"])
+        self.assertIn("-NoProfile", calls[1][0])
+        self.assertTrue((self.tmp / "out" / "items" / "a1.txt").exists())
+        self.assertFalse((self.tmp / "out" / "corpus_heldout.sha256").exists())
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(self.cap.check(str(self.tmp / "out")), 1)
+
+    def test_plan_errors(self):
+        for rows in ([("a", "r", ".", "zsh", "k", "x")], [("a", "r", ".", "bash", "k")],
+                     [("a", "r", ".", "bash", "k", "x"), ("a", "r", ".", "bash", "k", "y")],
+                     [("a b", "r", ".", "bash", "k", "x")]):
+            with self.subTest(rows=rows):
+                with self.assertRaises(ValueError):
+                    self.cap.read_plan(self._plan(rows))

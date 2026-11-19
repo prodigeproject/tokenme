@@ -141,25 +141,29 @@ def _compress_level(raw, command: str = "", exit_code: Optional[int] = None, *,
         state["exit"], state["failure_mode"] = code, failure_mode
         k = kind or cmd.kind
         use_digest = (_digest.level(level) == "digest"
-                      and _digest.applies(k, cmd, digest_explicit))
+                      and _digest.applies(k, cmd, digest_explicit, len(text)))
         if not use_digest:
             if k in PASSTHROUGH_KINDS or k not in _kinds.KINDS:
                 return passthrough("kind:%s" % k, k)
             if kind is None and k not in _kinds.enabled(kinds):
                 return passthrough("kind_disabled:%s" % k, k)
-        # Gate 3 (first: it is the cheapest refusal): raw that looks like a
-        # secret is never compressed and never persisted.
-        if gates.secret_gate(text):
-            return passthrough("secret", k)
         trailing_nl = text.endswith("\n")
         body = text[:-1] if trailing_nl else text
         raw_lines = body.split("\n")
+        # Gate 3 (first: it is the cheapest refusal). A line that holds a
+        # secret-shaped string is never elided and never persisted: the
+        # output must show every such string, and the recall store gets raw
+        # with those lines replaced (gates.secret_protection). A private key
+        # block, or too many such lines, refuses the whole output.
+        protect = gates.secret_protection(text, raw_lines)
+        if protect is False:
+            return passthrough("secret", k)
         lines = [norm_line(l) for l in raw_lines]
         failing = failure_mode or (code is not None and code != 0)
         ctx = Ctx(text, raw_lines, lines, trailing_nl, cmd, code, failing, failure_mode,
-                  token_counter)
+                  token_counter, frozenset(protect.lines) if protect else frozenset())
         _finish = _finisher(text, raw_bytes, trailing_nl, host_cap_chars, token_counter, persist,
-                            home, passthrough, state, t0)
+                            home, passthrough, state, t0, protect)
         if use_digest:
             dtext, dmissing = _digest.digest(k, ctx)
             if dtext is not None and not dmissing:
@@ -201,14 +205,19 @@ def _compress_level(raw, command: str = "", exit_code: Optional[int] = None, *,
 
 
 def _finisher(text, raw_bytes, trailing_nl, host_cap_chars, token_counter, persist, home,
-              passthrough, state, t0):
-    """The shared tail of compress(): recall footer, host cap, net win (gate
-    4) and the recall store, for a safe candidate or a digest."""
+              passthrough, state, t0, protect=None):
+    """The shared tail of compress(): secret visibility, recall footer, host
+    cap, net win (gate 4) and the recall store, for a safe candidate or a
+    digest. With *protect* the store gets the masked raw, never raw."""
+    store_bytes = protect.masked_bytes if protect else raw_bytes
+
     def finish(body: str, lossy: bool, k: str, kept: int, total: int) -> Result:
+        if protect and not protect.shown_in(body):
+            return passthrough("secret_not_shown", k, (), kept, total)
         out = body
         rid = None
         if lossy:
-            rid, _ = recall.handle_for(raw_bytes)
+            rid, _ = recall.handle_for(store_bytes)
             out = out + "\n" + gates.footer(rid)
         if trailing_nl:
             out += "\n"
@@ -224,7 +233,7 @@ def _finisher(text, raw_bytes, trailing_nl, host_cap_chars, token_counter, persi
         if lossy:
             if not persist:
                 return passthrough("no_persist", k, (), kept, total)
-            stored, why = recall.store(raw_bytes, home)
+            stored, why = recall.store(store_bytes, home)
             if stored is None:
                 return passthrough(why, k, (), kept, total)
         return Result(out, k, True, "ok", raw_tok, out_tok, method, rid, kept, total, lossy,

@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 import re
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from ._compsupport import (HomeMixin, cargo_output, diff_output, git_log_output, grep_output,
@@ -124,6 +125,65 @@ class DigestLevelTest(HomeMixin, unittest.TestCase):
         self.assertEqual(res.text, self.run_c(raw, "git diff", 0, level="safe").text)
         self.assertTrue(self.run_c(raw, "git diff", 0, level="digest").kind.startswith("digest:"))
 
+    def test_default_gives_a_large_diff_its_overview(self):
+        # over the host's inline cap a diff is spilled anyway: the default
+        # level replaces it with an overview that fits, every path counted
+        files = []
+        for i in range(40):
+            p = "src/mod_%02d.py" % i
+            files += ["diff --git a/%s b/%s" % (p, p), "new file mode 100644",
+                      "index 0000000..%07x" % (i + 1), "--- /dev/null", "+++ b/%s" % p,
+                      "@@ -0,0 +1,60 @@"]
+            files += ["+value_%02d_%03d = compute(%d)  # padding padding" % (i, k, k)
+                      for k in range(60)]
+        raw = "\n".join(files) + "\n"
+        self.assertGreater(len(raw), digest.LARGE_DIFF_CHARS)
+        with mock.patch.dict(os.environ, {digest.LEVEL_ENV: ""}):
+            res = self.run_c(raw, "git diff", 0, host_cap_chars=30000)
+        self.assertTrue(res.applied, res.reason)
+        self.assertEqual(res.kind, "digest:git_diff")
+        self.assertLessEqual(len(res.text), 30000)
+        self.assertIn("git diff overview", res.text)
+        self.assertIn("40 files changed: +2400 -0", res.text)
+        for i in range(40):
+            self.assertIn("src/mod_%02d.py (+60 -0)" % i, res.text.split("\n"))
+        self.assertIn("more hunk/changed lines not shown", res.text)
+        self.assertEqual(recall.read(res.recall_id, home=self.home), raw.encode())
+
+    def test_failing_pytest_q_is_recognised(self):
+        # -q prints its counts bare after the short test summary; before the
+        # round-4 fix the whole failing -q output was a format mismatch
+        lines = ["." * 72 + " [ 28%]", "." * 30 + "F" + "." * 41 + " [ 57%]",
+                 "." * 72 + " [ 86%]", ".F" + "." * 32 + " " * 39 + "[100%]",
+                 "=" * 34 + " FAILURES " + "=" * 35]
+        for n in (31, 145):
+            lines += ["_" * 31 + " test_batch[%d] " % n + "_" * 31, "", "n = %d" % n, "",
+                      '    @pytest.mark.parametrize("n", range(250))', "    def test_batch(n):"]
+            lines += ["        step_%02d = compute_step(n, %d)  # long setup line" % (k, k)
+                      for k in range(25)]
+            lines += [">       assert got == want, f\"batch {n}: {got} != {want}\"",
+                      "E       AssertionError: batch %d: %d != %d" % (n, n * 100 + 1, n * 100),
+                      "", "test_batches.py:40: AssertionError"]
+        lines += ["=" * 27 + " short test summary info " + "=" * 27,
+                  "FAILED test_batches.py::test_batch[31] - AssertionError: batch 31: 3101...",
+                  "FAILED test_batches.py::test_batch[145] - AssertionError: batch 145: 1450...",
+                  "2 failed, 248 passed in 0.49s"]
+        raw = "\n".join(lines) + "\n"
+        safe = self.run_c(raw, "python -m pytest -q test_batches.py", 1, level="safe")
+        self.assertNotIn("format_mismatch", safe.reason)   # recognised, nothing proven noise
+        res = self.run_c(raw, "python -m pytest -q test_batches.py", 1, level="digest")
+        self.assertTrue(res.applied, res.reason)
+        self.assertEqual(res.kind, "digest:pytest")
+        for want in ("test_batch[31]", "test_batch[145]", "3101 != 3100",
+                     "14501 != 14500", "2 failed, 248 passed in 0.49s"):
+            self.assertIn(want, res.text)
+
+    def test_small_diff_is_not_overviewed(self):
+        raw = diff_output(80)
+        self.assertLess(len(raw), digest.LARGE_DIFF_CHARS)
+        self.assertFalse(digest.applies("git_diff", None, False, len(raw)))
+        self.assertTrue(digest.applies("git_diff", None, False, digest.LARGE_DIFF_CHARS + 1))
+
     def test_env_selects_the_safe_level(self):
         with mock.patch.dict(os.environ, {digest.LEVEL_ENV: "safe"}):
             res = self.run_c(ls_output(), "ls -la src", 0)
@@ -206,10 +266,25 @@ class DigestLevelTest(HomeMixin, unittest.TestCase):
         self.assertFalse(res.kind.startswith("digest:"))
         self.assertEqual(res.text, self.run_c(raw, command, 0, level="safe").text)
 
-    def test_secret_is_never_digested(self):
+    def test_secret_is_shown_and_never_stored(self):
+        # gate 3 per line: the digest must show the secret-shaped string and
+        # the recall store only ever holds raw with that line masked
         raw = ls_output().replace("module_05.rs", "AKIAIOSFODNN7EXAMPLE")
         res = self._digest(raw, "ls -la src", 0)
+        self.assertTrue(res.applied, res.reason)
+        self.assertIn("AKIAIOSFODNN7EXAMPLE", res.text)
+        blobs = b"".join(p.read_bytes() for p in Path(self.home, "recall").rglob("*.bin"))
+        self.assertTrue(blobs)
+        self.assertNotIn(b"AKIAIOSFODNN7EXAMPLE", blobs)
+        restored = recall.read(res.recall_id, home=self.home).decode("utf-8")
+        self.assertIn("not stored, it holds a secret-shaped string", restored)
+
+    def test_secret_gate_whole_switch_refuses(self):
+        raw = ls_output().replace("module_05.rs", "AKIAIOSFODNN7EXAMPLE")
+        with mock.patch.dict(os.environ, {"TOKENME_SECRET_GATE": "whole"}):
+            res = self._digest(raw, "ls -la src", 0)
         self.assertFalse(res.applied)
+        self.assertEqual(res.reason, "secret")
         self.assertEqual(self.stored(), [])
 
     def test_no_persist_keeps_raw(self):

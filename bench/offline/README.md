@@ -10,6 +10,7 @@ nothing to run.
 | `corpus_heldout/manifest.json` | the corpus: one entry per item with the command, kind, tool, shell, exit, host_event, chars, reachable flag, source repo and must-survive facts |
 | `corpus_heldout.sha256` | the seal over `manifest.json` (which holds the facts) and every item file |
 | `build_seed.py` | builds the current corpus from the h2h seed (`--check` exits 1 when it is stale) |
+| `capture.py` | drafts the confirmatory batch for the independent author: `run PLAN.tsv OUT` runs each command (bash or PowerShell) and writes items plus a manifest with **empty** facts and `author_role: "IA-draft"`; `check OUT` prints the coverage and the items still without facts. It never writes facts, the IA role or the seal |
 | `score.py` | port of the h2h `score.py`: runs the arms `raw`, `tail-20`, `head-60`, the length-matched `lm-head` / `lm-tail` / `lm-headtail`, `rtk` (a pinned external binary through `TOKENME_RTK_BIN` and `TOKENME_RTK_SHA256`; skipped otherwise) and `tokenme` (run 3 times, which must give identical bytes) |
 | `summarize.py` | port of the h2h `summarize.py`, plus the pre-declared gate. `--write-flag` writes the runtime build flag `tokenme/data/offline_gate.json` |
 | `results/` | scoring outputs. `seed_h2h.*` is the seed run |

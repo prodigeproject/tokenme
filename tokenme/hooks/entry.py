@@ -17,7 +17,7 @@ plugin root (${CLAUDE_PLUGIN_ROOT}/tokenme/hooks/entry.py) and a wheel install
             version `print-hooks --compress` was given.
   pre-tool-use [X.Y.Z]
             opt-in (TOKENME_COMPRESS=bash plus TOKENME_COMPRESS_PRE=1): for a
-            shell-syntax-free pytest / cargo test command, prints one
+            shell-syntax-free test run or compiler/linter check, prints one
             hookSpecificOutput.updatedInput object that runs the command
             through `entry.py run --` (tokenme/compress/prewrap.py), so its
             output is compressed even when it fails. Never sets a
@@ -159,6 +159,18 @@ def _record_model_request(payload: dict) -> None:
 # ── opt-in Bash compression (P3-5) ──────────────────────────────────────────
 SKIP_FAILURE = "skipped_failure_event"
 SKIP_SPILL = "skipped_host_spill"
+# An output above the host's inline cap is spilled to a file and shown as a
+# short preview. TOKENME_COMPRESS_SPILL=1 lets the hook replace it with a
+# digest that fits the cap (the git diff overview, a grep digest ...). Off
+# by default: whether that beats preview-plus-Read is not measured yet.
+ENV_SPILL = "TOKENME_COMPRESS_SPILL"
+SPILL_MAX_CHARS = 2000000
+
+
+def spill_enabled(environ=None) -> bool:
+    import os
+    env = os.environ if environ is None else environ
+    return str(env.get(ENV_SPILL, "")).strip().lower() in ("1", "true", "yes", "on")
 
 
 def _command(payload) -> str:
@@ -186,7 +198,8 @@ def _skip_reason(payload, host_version) -> str | None:
     out = resp.get("stdout")
     if not isinstance(out, str) or not out.strip():
         return "skipped_empty"
-    if len(out) > hostcaps.INLINE_CAP_CHARS:
+    if len(out) > hostcaps.INLINE_CAP_CHARS and not (
+            spill_enabled() and len(out) <= SPILL_MAX_CHARS):
         return SKIP_SPILL
     if hostcaps.version_ok(host_version) is not True:
         return "skipped_host_version"

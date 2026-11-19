@@ -152,3 +152,47 @@ Both changes answer gaps that round 2 found.
 
 These fixes were made after round 2 showed the gaps, so round 3 is post-hoc
 for TokenMe on these 4 tasks. Only a fresh, sealed task set can confirm it.
+
+## Round 4 (fixed before round 4 ran)
+
+### What changed in TokenMe since round 3
+
+- **Secret gate per line:** a secret-shaped string no longer refuses the
+  whole output. Its line is shown and never elided, and the recall store
+  only gets raw with that line masked. A private-key block still refuses.
+- **git diff overview:** a diff over the host's inline cap (30,000 chars)
+  gets a digest at the default level: every changed path with exact +/-
+  counts, then hunks and changed lines up to a budget.
+- **New kind `diagnostics`:** tsc, eslint, mypy, pyright, ruff, flake8 and
+  pylint output, per file, with repeats collapsed.
+- **Wrapper scope:** also test runners (go test, jest, vitest, npm test) and
+  compiler/linter checks; stderr streams.
+- **Spill (opt-in, measured here):** `TOKENME_COMPRESS_SPILL=1` lets the
+  hook replace an output over the inline cap with a digest that fits.
+
+### Task pack, sealed
+
+`benchmark/h2h_claude/tasks_r4.py`, sha256
+`d74d536ad7844693e375197d8b90c7b335d7984971120255097d5fac20e3fb23`.
+
+- **Author:** a subagent with a fresh context. It read only `tasks.py` and
+  `tasks_bulky.py` for the format, and none of TokenMe's compressor code,
+  reports or results.
+- **Not independent:** it is the same model as the TokenMe side, so the pack
+  is fresh and blind to the code, but this is still not an independent
+  corpus.
+- **Tasks (5):** r4_diff_big (git diff, about 70k chars), r4_mypy, r4_ruff,
+  r4_pytest_fail and r4_rg_config (one line holds a fake AWS key).
+
+### Design
+
+- **Arms:**
+  - baseline;
+  - tokenme_r4: compress hook, wrapper, spill;
+  - rtk;
+  - squeez;
+  - ponytail;
+  - caveman.
+- **Replicates:** k = 3, so 6 × 5 × 3 = 90 sessions.
+- **Metrics and decision rule:** as in round 1.
+- **CI:** over 5 tasks, so it is exploratory.

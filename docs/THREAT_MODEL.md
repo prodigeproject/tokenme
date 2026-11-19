@@ -14,7 +14,8 @@ files are listed in [LOCAL_DATA.md](LOCAL_DATA.md).
    network module (socket, ssl, urllib, http, requests, ...), no
    subprocess and no ctypes, with one reviewed exception: the opt-in
    PreToolUse wrapper (`tokenme/compress/prewrap.py` `run()` and
-   `entry.py` `_run_wrapper()`) starts the user's own pytest or cargo test
+   `entry.py` `_run_wrapper()`) starts the user's own test run or compiler/linter check (pytest, cargo
+   test, go test, jest, vitest, npm test, tsc, eslint, mypy, ruff ...)
    command, the one Claude Code was about to run anyway, and nothing else.
    Every
    CLI command and both hooks run with the socket entry points patched to
@@ -43,7 +44,9 @@ files are listed in [LOCAL_DATA.md](LOCAL_DATA.md).
      `TOKENME_COMPRESS_PRE=1`, the host version check and the P3-4 gate.
    - **What it prints:** `{hookEventName: "PreToolUse", updatedInput}` and
      nothing else. No `permissionDecision` is ever added.
-   - **What it may rewrite:** only a shell-syntax-free pytest or cargo test
+   - **What it may rewrite:** only a shell-syntax-free test run or compiler/linter check whose
+     first program is in `prewrap.WRAP_PROGRAMS` (never a script path) and whose
+     dispatch kind is in `prewrap.WRAP_KINDS`
      command. Claude Code's optional `cd <dir> && ` prefix and ` 2>&1`
      suffix are kept as they are.
    - **The new command:** `'<python>' -S '<.../tokenme/hooks/entry.py>' run
@@ -75,7 +78,7 @@ files are listed in [LOCAL_DATA.md](LOCAL_DATA.md).
 | Asset | Why it matters |
 |---|---|
 | User code and the working tree | An agent tool must not modify files it was not asked to touch. |
-| Secrets in tool output | `cat .env`, `env`, `git log -p` and test logs can contain tokens and keys. The hooks store counts only, never output text. `tokenme compress` keeps raw output in the recall store only when `tokenme.redact` finds no secret shape in it (P3-3). |
+| Secrets in tool output | `cat .env`, `env`, `git log -p` and test logs can contain tokens and keys. The hooks store counts only, never output text. `tokenme compress` never stores a secret-shaped string: a line that holds one is shown in the output and never elided, and the recall store gets raw with that line replaced by a placeholder (gate 3 per line). A private-key block, secret lines on more than a quarter of the output, or `TOKENME_SECRET_GATE=whole` refuse the whole output instead (P3-3). |
 | The host permission system | Claude Code and Codex ask before risky tools. A hook that answers "allow" removes that prompt for every user of the hook. |
 | Host configuration | `~/.claude/settings.json`, `~/.codex/config.toml`, `CLAUDE.md`, `AGENTS.md` steer every future session. |
 | Ledger integrity | Session files back the savings that TokenMe reports and that users may quote. Inflated or invented savings are a correctness and trust failure. |
@@ -110,8 +113,8 @@ or report an error*.
 | Token counting (`estimate`) | **fail-open to `~est`** | tiktoken missing, uncached or broken: heuristic count, labelled `~est`. Never a network fetch (TM-32). |
 | Quality guard (`tokenme quality`) | **fail-closed** | Risk at or above `--fail-on` (default: any finding) exits 1; an internal error exits 3, never 0 ("CLEAN"). A Python file that does not parse falls back to the line rules with the note `ast_unavailable`, never to CLEAN. It is an advisory heuristic run only on request (no hook runs it): it can miss a removal, so treat CLEAN as "nothing found", not "safe". |
 | Compressor plugins (`context._safe_transform`) | **fail-closed** | Any doubt keeps the original segment, with the reason recorded. |
-| Compressor (`tokenme compress`, `tokenme/compress/`, P3-2) | **fail-closed** | Raw is the default. Any doubt (unknown command, a format that does not validate in full, a structure, count or anchor gate failure, a secret, no net token win, a result longer than the host cap, an internal error) prints the raw bytes unchanged. Never compressed: stderr, reads, listings, prose. Output already carrying a TokenMe or foreign marker, and `rtk`/`squeez` commands, pass through. A masked or unknown exit status keeps failure blocks and the tail. The opt-in hook path (P3-5, [host-integration.md](host-integration.md)) adds a 200 ms deadline, a margin on the heuristic count, success events only, passthrough above the host cap, containment confirmation before anything counts, and a harm proxy that demotes a kind; it is not exposed until the P3-4 offline gate passed. |
-| Recall store (`tokenme/compress/recall.py`, P3-3) | **fail-closed** | No secret, over-cap, colliding or unlockable entry is written; writes are atomic and verified by sha256, and every read re-verifies. On POSIX the store is 0700 and its files 0600. **Windows:** no ACL is set; the store relies on the user-profile ACL of `%USERPROFILE%` (or wherever `TOKENME_HOME` points), so another account with read access to that folder can read stored output. Entries expire after 7 days: an expired entry is never served, and is deleted by the next write or `recall --gc`; `tokenme recall --purge` (under the store lock) removes them all. |
+| Compressor (`tokenme compress`, `tokenme/compress/`, P3-2) | **fail-closed** | Raw is the default. Any doubt (unknown command, a format that does not validate in full, a structure, count or anchor gate failure, a private key or a secret it cannot keep visible, no net token win, a result longer than the host cap, an internal error) prints the raw bytes unchanged. A secret-shaped string elsewhere is never elided: the output must show it, and only a masked copy of raw is stored. Never compressed: stderr, reads, listings, prose. Output already carrying a TokenMe or foreign marker, and `rtk`/`squeez` commands, pass through. A masked or unknown exit status keeps failure blocks and the tail. The opt-in hook path (P3-5, [host-integration.md](host-integration.md)) adds a 200 ms deadline, a margin on the heuristic count, success events only, passthrough above the host cap (unless `TOKENME_COMPRESS_SPILL=1`, which lets a digest that fits the cap replace a spilled output), containment confirmation before anything counts, and a harm proxy that demotes a kind; it is not exposed until the P3-4 offline gate passed. |
+| Recall store (`tokenme/compress/recall.py`, P3-3) | **fail-closed** | No secret (lines that hold one are stored as a placeholder), over-cap, colliding or unlockable entry is written; writes are atomic and verified by sha256, and every read re-verifies. On POSIX the store is 0700 and its files 0600. **Windows:** no ACL is set; the store relies on the user-profile ACL of `%USERPROFILE%` (or wherever `TOKENME_HOME` points), so another account with read access to that folder can read stored output. Entries expire after 7 days: an expired entry is never served, and is deleted by the next write or `recall --gc`; `tokenme recall --purge` (under the store lock) removes them all. |
 | Shared redactor (`tokenme/redact.py`, P3-3) | **fail-closed** | One detector for the recall gate, tracker labels and metadata, checkpoint blocks and the doctor bundle: URL passwords, key=value secrets, `Authorization`/`Bearer` credentials, hex runs after a credential word, private keys, cloud key prefixes, JWTs and high-entropy runs. A bare hex string with no credential word nearby (a 64-hex deploy key on its own line) is not flagged, because it looks the same as a hash. It errs towards refusing (hashes and base64 assets can be flagged), which only costs compression. It is pattern-based: a secret in an unusual shape can be missed, which is why the hooks still store no output text. |
 | CLI (`tokenme`) | **fail-closed** | Usage or input error exits 2, internal error exits 3 with one line (see [exit-codes.md](exit-codes.md)). |
 | `print-hooks` | n/a | Prints a snippet; never edits host settings. |

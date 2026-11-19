@@ -17,10 +17,10 @@ import random
 import re
 import statistics as st
 
-ARMS = ("baseline", "tokenme", "tokenme_digest", "tokenme_pre", "rtk", "squeez", "ponytail",
+ARMS = ("baseline", "tokenme", "tokenme_digest", "tokenme_pre", "tokenme_r4", "rtk", "squeez", "ponytail",
         "caveman")
 # Markers each compressor puts on a tool result it rewrote (what the model saw).
-MARKERS = {"tokenme": "[tokenme:", "tokenme_digest": "[tokenme:", "tokenme_pre": "[tokenme:",
+MARKERS = {"tokenme": "[tokenme:", "tokenme_digest": "[tokenme:", "tokenme_pre": "[tokenme:", "tokenme_r4": "[tokenme:",
            "squeez": "# squeez ["}
 
 
@@ -113,7 +113,7 @@ def summarize(rows):
              "turns_mean": st.mean(r["num_turns"] or 0 for r in rs),
              "bash_calls": sum(e["bash_calls"] for e in eng),
              "cells_engaged": sum(bool(e.get("engaged")) for e in eng)
-             if arm in ("rtk", "tokenme", "tokenme_digest", "tokenme_pre", "squeez") else None}
+             if arm in ("rtk", "tokenme", "tokenme_digest", "tokenme_pre", "tokenme_r4", "squeez") else None}
         if arm == "rtk":
             a["rtk_saved_tokens_total"] = sum(e["rtk_saved_tokens"] for e in eng)
             a["rtk_commands_handled"] = sum(e["rewrites_visible"] for e in eng)

@@ -95,11 +95,14 @@ class TestReviewShapes(unittest.TestCase):
         raw = "\n".join(lines) + "\n"
         with tempfile.TemporaryDirectory() as home:
             res = tc.compress(raw, "pytest -v -s", 0, home=home)
-            self.assertFalse(res.applied)
-            self.assertEqual(res.reason, "secret")
-            self.assertEqual(res.text, raw)
-            stored = [f for _, _, fs in os.walk(home) for f in fs]
-            self.assertEqual(stored, [])
+            if res.applied:     # gate 3 per line: shown, never stored
+                self.assertIn(self.BEARER_HEX, res.text)
+            else:
+                self.assertEqual(res.text, raw)
+            for dirpath, _, fs in os.walk(home):
+                for f in fs:
+                    with open(os.path.join(dirpath, f), "rb") as fh:
+                        self.assertNotIn(self.BEARER_HEX.encode(), fh.read())
 
 
 class TestKeyValueBoundary(unittest.TestCase):

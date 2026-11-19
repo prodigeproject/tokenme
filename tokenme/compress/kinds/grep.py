@@ -105,6 +105,9 @@ def compress(ctx):
     for path, items in grp.items():
         out.append(header(path, len(items)))
         shown = items if len(items) <= cap + 2 else items[:cap]
+        last = max((k for k, (i, _) in enumerate(items) if i in ctx.protected), default=-1)
+        if last >= len(shown):     # a match holding a secret is never hidden (gate 3)
+            shown = items if last + 1 >= len(items) - 2 else items[:last + 1]
         out.extend(rest for _, rest in shown)
         hidden = items[len(shown):]
         if hidden:

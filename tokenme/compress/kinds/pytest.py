@@ -60,6 +60,11 @@ def labels(lines: Sequence[str]) -> Optional[List[Optional[str]]]:
                 section = low or section
                 out.append(None)
             continue
+        if section not in (None, "progress", "passes") and _PT_COUNTS_RE.match(line):
+            # -q prints its counts bare, after the failures and short summary
+            has_counts = True
+            out.append(None)
+            continue
         if FAIL_RE.search(line) and section in (None, "header", "progress"):
             if not (_PT_V_PASS_RE.match(line) or _PT_PROG_PASS_RE.match(line)):
                 out.append(None)
@@ -107,7 +112,7 @@ def compress(ctx):
         return None
     if ctx.failure_mode:
         labs = restrict_labels(labs, STRICT_NOISE, FAILURE_TAIL)
-    return candidate_from_plan(ctx, plan_from_labels(ctx.lines, labs), KIND)
+    return candidate_from_plan(ctx, plan_from_labels(ctx.lines, labs, protected=ctx.protected), KIND)
 
 
 def _summary_banner(line: str) -> bool:

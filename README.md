@@ -48,16 +48,18 @@ evidence anchor, and is never used to switch a feature on.
 
 These are real Claude Code sessions and real command outputs, measured on one
 Windows machine in November 2026. They are **exploratory**: the tasks were
-written by the TokenMe developer's assistant (fresh, but not blind), each
-bulky-output CI is over only 4 tasks, and round 3 is post-hoc for TokenMe.
+written by the TokenMe developer's assistant (rounds 1 to 3) or by a
+fresh-context subagent that never saw TokenMe's code (round 4, sealed by
+sha256 before any run), each CI is over only 4 or 5 tasks, and round 3 is
+post-hoc for TokenMe.
 The full method, every per-task number and the threats are in
 [benchmark/h2h_claude/REPORT.md](benchmark/h2h_claude/REPORT.md) and
 [PROTOCOL.md](benchmark/h2h_claude/PROTOCOL.md).
 
 **How it was run.**
 
-- **Sessions:** 408 headless sessions (`claude -p`, model `sonnet`, Claude
-  Code 2.1.123) over three rounds.
+- **Sessions:** 498 headless sessions (`claude -p`, model `sonnet`, Claude
+  Code 2.1.123) over four rounds.
 - **Isolation:** each session ran with no user settings, no MCP servers, no
   session persistence and its own sandbox `HOME`.
 - **Each tool ran its shipped mechanism, pinned to a commit:**
@@ -66,8 +68,8 @@ The full method, every per-task number and the threats are in
   - ponytail v5.3.3: its plugin.
   - caveman: its SKILL.md, injected at SessionStart.
   - TokenMe: its PostToolUse compress hook, plus the PreToolUse
-    failing-output wrapper in round 3. Its offline gate was forced open for
-    the run.
+    failing-output wrapper from round 3 on, and the opt-in spill
+    replacement in round 4. Its offline gate was forced open for the run.
 - **token-optimizer v5.13.73** was scored only on real command outputs,
   through its own Bash compressor. Its agentic arm was dropped after its
   hooks wrote the real `~/.claude/settings.json` despite the sandbox.
@@ -76,7 +78,40 @@ The full method, every per-task number and the threats are in
   run-to-run noise at about ±5% (exploratory).
 <!-- evidence: benchmark/h2h_claude/results/agentic_summary.json#arms.tokenme class=exploratory -->
 
-### Session cost, bulky-output tasks (exploratory)
+### Round 4: sealed fresh pack (exploratory)
+
+Five tasks: a 70k-character `git diff`, `mypy` with 152 errors, `ruff` with
+129, a failing `pytest -q` run, and an `rg` whose output holds one fake
+credential. The checks are deterministic. The pack was written blind to
+TokenMe's code and sealed before any run. Each tool ran 15 sessions.
+Exploratory, CI over 5 tasks.
+<!-- evidence: benchmark/h2h_claude/results/agentic_r4.json#arms class=exploratory -->
+
+| tool | checks passed | Δ cost (95% CI) |
+|---|---:|---|
+| **TokenMe** | **15/15** | -0.6% [-16.9, +15.7] |
+| RTK | 13/15 | -1.5% [-22.2, +22.9] |
+| baseline (no tool) | 12/15 | — |
+| squeez | 12/15 | **+24.7% [+13.6, +38.4]** |
+| ponytail | 12/15 | **+13.8% [+6.4, +20.8]** |
+| caveman | 11/15 | **+7.4% [+3.2, +12.7]** |
+
+What round 4 shows (exploratory):
+- **Quality, mypy:** TokenMe was the only tool whose answers passed every
+  check. On `mypy`, baseline missed 6 of 22 `[arg-type]` locations in all 3
+  sessions, although it saw the full output. TokenMe's per-file digest led
+  all 3 sessions to every location.
+- **Cost, ruff:** -28.8%, because the model no longer re-ran ruff with a
+  filter.
+- **Overall cost:** about even with baseline. TokenMe's hook fired in only
+  8 of 15 cells:
+  - On the diff task the model always piped `git diff` into `grep`, which
+    no compressor touches.
+  - A failing `pytest -q` was not recognised. That was fixed after this
+    round, so it is post-hoc and not in these numbers.
+<!-- evidence: benchmark/h2h_claude/results/agentic_r4.json#per_task_pass class=exploratory -->
+
+### Session cost, bulky-output tasks, rounds 2 and 3 (exploratory)
 
 The four tasks name a command whose full output reaches the model: pytest
 with 300 tests and 3 failures, `git log --stat` over 60 commits, `ls -la`
@@ -144,8 +179,10 @@ deterministic checker with a hidden answer key. Examples:
 - **Prose summary:** it must keep all 10 incident facts.
 
 Results (exploratory):
-- **All 408 sessions passed, for every tool in every round.** No arm bought
-  its saving with a wrong answer on these tasks.
+- **Rounds 1 to 3:** all 408 sessions passed, for every tool. No arm bought
+  its saving with a wrong answer on those tasks.
+- **Round 4 (harder checks):** only TokenMe passed 15 of 15. RTK passed 13,
+  baseline, squeez and ponytail 12, and caveman 11.
 - **Over-building signal on the `slugify` feature task:** ponytail and
   caveman wrote 6 non-comment lines, against 9.3 for baseline.
 - **Replies:** caveman's final answers were 29% shorter and still kept all
@@ -167,40 +204,48 @@ An item is **lossy** when a core fact is missing. **Fact-safe saving**
 counts a tool's saving only on items where every core fact survived.
 Restoring through a recall store (TokenMe's `tokenme recall`, squeez's
 stash) is **not** counted as kept, because the model must first decide to
-ask for it. Exploratory.
-<!-- evidence: benchmark/h2h_claude/results/offline_r3.json#summary.under_20k_tokens class=exploratory -->
+ask for it. These are the round-4 numbers, after the per-line secret gate
+and the diff overview. Exploratory.
+<!-- evidence: benchmark/h2h_claude/results/offline_r4.json#summary.all class=exploratory -->
 
-| 24 items under 20k tokens | raw saved | core facts kept | full facts kept | lossy items | **fact-safe saved** |
+| all 32 items | raw saved | core facts kept | full facts kept | lossy items | **fact-safe saved** |
 |---|---:|---:|---:|---:|---:|
-| **TokenMe** (default `digest`) | 42.3% | **100.0%** | 98.3% | **0** | **42.3%** |
-| token-optimizer | 50.1% | 93.8% | 67.5% | 2 | 34.8% |
-| RTK | 54.4% | 53.8% | 45.5% | 6 | 28.1% |
-| TokenMe `--level safe` | 18.9% | 97.3% | 96.8% | 2 | 11.7% |
-| squeez | 87.1% | 15.6% | 13.7% | 17 | 1.6% |
+| **TokenMe** (default `digest`) | 41.9% | **100.0%** | 89.7% | **0** | **41.9%** |
+| token-optimizer | 60.8% | 84.5% | 43.8% | 5 | 31.8% |
+| RTK | 63.9% | 23.1% | 20.1% | 13 | 4.0% |
+| TokenMe `--level safe` | 10.6% | 94.1% | 94.2% | 4 | 1.7% |
+| squeez | 85.0% | 5.7% | 4.0% | 24 | 0.2% |
 
-On all 32 items, including the large `rg` and `git diff` outputs, the order
-changes (exploratory):
-- **token-optimizer leads on fact-safe saving: 26.7% against 8.3% for
-  TokenMe.** It shrank the large diffs by 97.9% and kept every changed path,
-  but kept only 46.5% of full facts overall.
-- **TokenMe passes those large outputs through raw:**
-  - Its secret gate refuses outputs with secret-shaped lines, and these
-    contain real test fixtures of that kind.
-  - Its default level does not digest a `git diff`, because a digest is not
-    a patch.
-- **TokenMe still kept 100.0% of core facts with 0 lossy items.** RTK kept
-  23.3% with 13 lossy items, and squeez kept 5.8% with 24 lossy items.
-<!-- evidence: benchmark/h2h_claude/results/offline_r3.json#summary.all class=exploratory -->
+What changed since round 3 (exploratory):
+- **All 32 items:** TokenMe's fact-safe saving went from 8.3% to 41.9%, and
+  it now leads token-optimizer (31.8%).
+  - The per-line secret gate opened the large `rg` outputs, which hold
+    secret-shaped test fixtures.
+  - The diff overview opened the large diffs. token-optimizer still saves
+    far more on `git diff` (98.3% against 13.9%).
+- **Under 20k tokens:** TokenMe's fact-safe saving is 59.8%, against 35.1%
+  for token-optimizer.
+- **The price is full facts:** full-fact recall fell from 99.6% to 89.7%,
+  because digests drop matched-line text and diff lines past the overview
+  budget. All of it is one `tokenme recall` away, which is not counted.
+<!-- evidence: benchmark/h2h_claude/results/offline_r4.json#summary.under_20k_tokens class=exploratory -->
+<!-- evidence: benchmark/h2h_claude/results/offline_r4.json#summary.by_program class=exploratory -->
 
 ### What this does and does not show (exploratory)
 
 Summary, exploratory:
-- **Where TokenMe is ahead:** on bulky output it cut session cost at least
-  as much as RTK in both rounds. It was also the only tool here with no
-  lossy item on real commands.
-- **Where it is not:** it saves nothing on small outputs, which are what
-  Sonnet in Claude Code mostly runs. On very large diffs and `rg` outputs it
-  saves far less than token-optimizer.
+- **Where TokenMe is ahead:**
+  - On bulky output it cut session cost at least as much as RTK in rounds 2
+    and 3.
+  - It was the only tool with no lossy item on real commands, with the best
+    fact-safe saving.
+  - In round 4 it was the only tool whose answers passed every check.
+- **Where it is not:**
+  - It saves nothing on small outputs, which are what Sonnet in Claude Code
+    mostly runs.
+  - On the sealed round-4 pack its overall cost was about even with
+    baseline.
+  - On very large diffs it saves far less than token-optimizer.
 - **Prompt-style tools:** ponytail and caveman cost more on everyday tasks.
   caveman's shorter answers help only when the answers are long.
 - **Not a confirmatory result:** none of this is one, so every TokenMe
@@ -273,23 +318,28 @@ call them; none of them runs inside an agent session on its own.
    [Policy injection](#policy-injection-opt-in-off-by-default)).
 8. **`tokenme compress`, a fail-closed tool-output compressor (library and
    CLI).** It dispatches on the parsed command (pytest, cargo test, other
-   test runners, git status/log/diff, grep/rg, JSON; log and generic output
-   are opt-in) and prints the raw bytes unchanged unless the whole output
+   test runners, compiler and linter diagnostics from tsc, eslint, mypy,
+   pyright, ruff, flake8 and pylint, git status/log/diff, grep/rg, JSON; log
+   and generic output are opt-in) and prints the raw bytes unchanged unless the whole output
    validates and every gate passes: structure and exact marker counts,
    must-keep anchors (failing test ids, `file:line`, panics, headers),
    secrets, and a net token win that counts every byte it adds. A masked or
    unknown exit status (`|| true`, a pipe without pipefail, `set +e`) keeps
    failure blocks and the tail. Elided lines come back byte-exact with
-   `tokenme recall <id> [--lines A:B]` from a local store that refuses
-   output in which `tokenme.redact` finds a secret shape; detection is
-   pattern-based and can miss an unusual shape (see
+   `tokenme recall <id> [--lines A:B]` from a local store. A line in which
+   `tokenme.redact` finds a secret shape is always shown, never elided, and
+   stored only as a placeholder; a private key refuses the whole output.
+   Detection is pattern-based and can miss an unusual shape (see
    [docs/LOCAL_DATA.md](docs/LOCAL_DATA.md)). Opt-in hooks exist
-   (`print-hooks --compress`, plus `--compress-pre` for failing pytest and
-   cargo test runs), but they change no session output until the P3-4
+   (`print-hooks --compress`, plus `--compress-pre` for failing test runs and
+   compiler/linter checks), but they change no session output until the P3-4
    offline gate passes, and it has not.
    The default level is `digest`. It rewrites git log, grep/rg, `ls -l`,
-   pytest and cargo test output into a compact summary. git diff is digested
-   only on an explicit `--level digest`, because a digest is not a patch.
+   pytest, cargo test and diagnostics output into a compact summary. A git
+   diff longer than the host's inline cap (30,000 chars) gets an overview
+   (every changed path with its +/- counts, then as many hunks as fit); a
+   smaller diff is digested only on an explicit `--level digest`, because a
+   digest is not a patch.
    The summary is recall-backed, each kind's facts are re-checked against
    raw, and the safe rendering wins when it is shorter. `--level safe` (or
    `TOKENME_COMPRESS_LEVEL=safe`) only elides proven noise. Both levels have

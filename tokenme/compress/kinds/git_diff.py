@@ -119,7 +119,7 @@ def line_numbers(types: Sequence[str], hunks) -> Dict[int, Tuple[int, int]]:
     return out
 
 
-def _elided(types: Sequence[str]) -> set:
+def _elided(types: Sequence[str], protected=frozenset()) -> set:
     elide = set()
     i, n = 0, len(types)
     while i < n:
@@ -142,8 +142,9 @@ def _elided(types: Sequence[str]) -> set:
             if leading and trailing:
                 head = DIFF_KEEP_CONTEXT
             mid = run[head:len(run) - tail] if tail else run[head:]
-            if len(mid) >= DIFF_MIN_ELIDE:
-                elide.update(mid)
+            for part in runs([k for k in mid if k not in protected]):
+                if len(part) >= DIFF_MIN_ELIDE:
+                    elide.update(part)
         i = j
     return elide
 
@@ -187,7 +188,7 @@ def compress(ctx):
     if parsed is None:
         return None
     types, hunks = parsed
-    elide = _elided(types)
+    elide = _elided(types, ctx.protected)
     if not elide:
         return nothing(KIND)
     nums = line_numbers(types, hunks)

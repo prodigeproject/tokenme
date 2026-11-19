@@ -30,7 +30,13 @@ sys.path.insert(0, HERE)
 import tasks as T  # noqa: E402
 import tasks_bulky as TB  # noqa: E402
 
-ALL_TASKS = T.TASKS + TB.TASKS
+try:                       # round 4: sealed pack, see PROTOCOL.md
+    import tasks_r4 as TR4  # noqa: E402
+    R4_TASKS = TR4.TASKS
+except ImportError:        # pragma: no cover - before the pack was written
+    R4_TASKS = []
+
+ALL_TASKS = T.TASKS + TB.TASKS + R4_TASKS
 # Round 2: "tokenme" runs the product default level (digest). Round 1 arms
 # ("tokenme_digest") stay accepted so its cells can still be rescored.
 ARMS = ("baseline", "tokenme", "rtk", "squeez", "ponytail", "caveman")
@@ -54,9 +60,9 @@ def arm_setup(arm, vendor, sandbox):
     """(extra claude args, settings dict, extra env) for one arm."""
     env, args = {}, []
     settings = {"hooks": {}}
-    if arm in ("tokenme", "tokenme_digest", "tokenme_pre"):
+    if arm in ("tokenme", "tokenme_digest", "tokenme_pre", "tokenme_r4"):
         tm = os.path.join(vendor, "tokenme_bench")
-        pre = ["--compress-pre"] if arm == "tokenme_pre" else []
+        pre = ["--compress-pre"] if arm in ("tokenme_pre", "tokenme_r4") else []
         out = subprocess.run([PY, "-m", "tokenme", "print-hooks", "--compress"] + pre + [
                               "--host-version", vendor_claude_version(),
                               "--hooks-dir", os.path.join(tm, "tokenme", "hooks"),
@@ -66,9 +72,13 @@ def arm_setup(arm, vendor, sandbox):
         env.update({"TOKENME_HOME": os.path.join(sandbox, "tmhome"), "TOKENME_COMPRESS": "bash"})
         if arm == "tokenme_digest":
             env["TOKENME_COMPRESS_LEVEL"] = "digest"
-        if arm == "tokenme_pre":
+        if arm in ("tokenme_pre", "tokenme_r4"):
             # round 3: the PreToolUse wrapper also compresses failing output
             env["TOKENME_COMPRESS_PRE"] = "1"
+        if arm == "tokenme_r4":
+            # round 4: also replace an output over the inline cap with a
+            # digest that fits (opt-in TOKENME_COMPRESS_SPILL)
+            env["TOKENME_COMPRESS_SPILL"] = "1"
     elif arm == "rtk":
         rtk = os.path.join(vendor, "bin", "rtk.exe")
         settings = {"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [

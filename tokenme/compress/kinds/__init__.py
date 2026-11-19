@@ -13,7 +13,8 @@ from __future__ import annotations
 import os
 from typing import FrozenSet, Iterable, Optional
 
-from . import cargo_test, git_diff, git_log, git_status, grep, jsondoc, lines, pytest, test_generic
+from . import (cargo_test, diagnostics, git_diff, git_log, git_status, grep, jsondoc, lines, pytest,
+               test_generic)
 
 
 class _Kind:
@@ -29,6 +30,7 @@ KINDS = {
     "pytest": _Kind("pytest", pytest.compress, pytest.anchors),
     "cargo_test": _Kind("cargo_test", cargo_test.compress, cargo_test.anchors),
     "test_generic": _Kind("test_generic", test_generic.compress, test_generic.anchors),
+    "diagnostics": _Kind("diagnostics", diagnostics.compress, diagnostics.anchors),
     "git_status": _Kind("git_status", git_status.compress, git_status.anchors),
     "git_log": _Kind("git_log", git_log.compress, git_log.anchors),
     "git_diff": _Kind("git_diff", git_diff.compress, git_diff.anchors, git_diff.verify, "raw_lines"),
@@ -37,8 +39,8 @@ KINDS = {
     "log": _Kind("log", lines.compress_log, lines.anchors),
     "generic": _Kind("generic", lines.compress_generic, lines.anchors),
 }
-DEFAULT: FrozenSet[str] = frozenset({"pytest", "cargo_test", "test_generic", "git_status",
-                                     "git_log", "git_diff", "grep", "json"})
+DEFAULT: FrozenSet[str] = frozenset({"pytest", "cargo_test", "test_generic", "diagnostics",
+                                     "git_status", "git_log", "git_diff", "grep", "json"})
 OPT_IN: FrozenSet[str] = frozenset({"log", "generic"})
 ENV = "TOKENME_COMPRESS_KINDS"
 

@@ -283,8 +283,10 @@ class TestNoSecretPersisted(HomeMixin, unittest.TestCase):
                 with self.subTest(i=i):
                     raw = cargo_output().replace("  left: 1", "  left: " + s, 1)
                     res = self.run_c(raw, "cargo test", 101)
-                    self.assertFalse(res.applied)
-                    self.assertEqual(res.reason, "secret")
+                    if res.applied:     # gate 3 per line: shown, never stored
+                        self.assertIn("  left: " + s, res.text)
+                    else:
+                        self.assertEqual(res.text, raw)
                     tracker.record("tool_call", raw_tokens=10, kept_tokens=5, session="sec-%d" % i,
                                    label="cargo test " + s, metadata={"note": s, "nested": [s]})
                     block = layer4.generate_checkpoint(goal="rotate " + s, done=[s], files=[s],

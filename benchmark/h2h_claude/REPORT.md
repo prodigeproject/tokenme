@@ -6,11 +6,98 @@
 > before the full run (`PROTOCOL.md`); every deviation is listed under
 > "Threats".
 
-## Round 3 (latest, post-hoc for TokenMe)
+## Round 4 (latest, sealed fresh pack, exploratory)
+
+Round 4 is pre-registered in `PROTOCOL.md`. It measures the TokenMe changes
+listed there: per-line secret gate, diff overview, diagnostics kind, wider
+wrapper and opt-in spill.
+
+The 5-task pack was written by a fresh-context subagent that never saw
+TokenMe's compressor, and it was sealed by sha256 before any arm ran. It is
+the same model as the TokenMe side, so it is not an independent corpus.
+
+### Agentic, sealed pack (90 sessions, exploratory)
+
+The setup was 6 arms × 5 tasks × k = 3. Δ cost is against baseline, with a
+95% bootstrap CI over 5 tasks. Exploratory.
+<!-- evidence: benchmark/h2h_claude/results/agentic_r4.json#arms class=exploratory -->
+
+| arm | checks passed | Δ cost (95% CI) | verdict |
+|---|---:|---|---|
+| **tokenme** (hook + wrapper + spill) | **15/15** | -0.6% [-16.9, +15.7] | no detectable difference |
+| rtk | 13/15 | -1.5% [-22.2, +22.9] | no detectable difference |
+| baseline | 12/15 | — | — |
+| squeez | 12/15 | +24.7% [+13.6, +38.4] | costs more |
+| ponytail | 12/15 | +13.8% [+6.4, +20.8] | costs more |
+| caveman | 11/15 | +7.4% [+3.2, +12.7] | costs more |
+
+What the cells show (exploratory):
+<!-- evidence: benchmark/h2h_claude/results/agentic_r4.json#per_task_pass class=exploratory -->
+- **Answer quality: TokenMe was the only arm to pass every check.** On
+  `mypy pkg` (152 errors, 22 with `[arg-type]`), baseline, ponytail and
+  caveman failed all 3 sessions, and RTK and squeez failed 2 of 3.
+  - Baseline saw the full 10,039-character output and still missed 6
+    locations.
+  - TokenMe's wrapper showed the digest (8,553 characters, grouped per file
+    with the code on each line), and all 3 sessions listed all 22.
+- **ruff:** -28.8%. The wrapper turned 11,738 characters with code frames
+  into 6,013, and the model no longer re-ran ruff with `--select`.
+- **rg with a fake credential on one line:** the per-line secret gate let
+  the output be compressed (9,889 to 4,329 characters) with the credential
+  line shown whole. Cost moved +1.2%, inside noise.
+- **git diff (about 70k characters):** +26.8%, but TokenMe never acted on
+  it. The model never ran a bare `git diff`; it always piped it into
+  `grep` or `awk`, which every compressor passes through. The spill
+  overview was therefore not exercised. This gap is model-behaviour noise
+  (3 to 5 turns per session), not a TokenMe effect.
+- **Failing `pytest -q`:** the wrapper ran, but the output passed through
+  unchanged (+0.6%). This was a bug: the pytest kind did not recognise a
+  failing `-q` run, whose counts line is bare. It was fixed after this
+  round, with a regression test. The fixed version cut this output from
+  2,046 to 477 tokens in an offline check (post-hoc). The round-4 session
+  numbers are from before the fix.
+- **The hook fired in 8 of 15 cells:** mypy 3, ruff 3 and rg 2.
+<!-- evidence: benchmark/h2h_claude/results/agentic_r4.json#arms.tokenme_r4.vs_baseline_cost_usd_pct.per_task class=exploratory -->
+
+### Real commands, same 32 items (exploratory)
+
+These are the same commands as rounds 2 and 3. The extractor and the rules
+are unchanged. Exploratory.
+<!-- evidence: benchmark/h2h_claude/results/offline_r4.json#summary.all class=exploratory -->
+
+| all 32 items | saved | core recall | full recall | lossy items | fact-safe saved |
+|---|---:|---:|---:|---:|---:|
+| **tokenme** | 41.9% | **100.0%** | 89.7% | **0** | **41.9%** |
+| token-optimizer | 60.8% | 84.5% | 43.8% | 5 | 31.8% |
+| rtk | 63.9% | 23.1% | 20.1% | 13 | 4.0% |
+| tokenme `--level safe` | 10.6% | 94.1% | 94.2% | 4 | 1.7% |
+| squeez | 85.0% | 5.7% | 4.0% | 24 | 0.2% |
+
+On the 24 items under 20k tokens, TokenMe's fact-safe saving is 59.8%
+(token-optimizer 35.1%, RTK 28.3%), still with 0 lossy items. Exploratory.
+<!-- evidence: benchmark/h2h_claude/results/offline_r4.json#summary.under_20k_tokens class=exploratory -->
+
+The change from round 3 (exploratory):
+- **All 32 items:** fact-safe saving went from 8.3% to 41.9%. TokenMe now
+  leads token-optimizer here (31.8%).
+- **rg:** the per-line secret gate opened the large rg outputs (54.0% on
+  rg).
+- **git diff:** the diff overview opened the large diffs (13.9% on git
+  diff; token-optimizer still saves 98.3% there).
+- **The cost is in full facts:** TokenMe's full-fact recall fell from 99.6%
+  to 89.7%. Digests drop matched-line text and changed lines past the
+  overview budget. All of it stays one `tokenme recall` away, but that is
+  not counted as kept.
+<!-- evidence: benchmark/h2h_claude/results/offline_r4.json#summary.by_program class=exploratory -->
+
+---
+
+# Round 3
+
+## Round 3 (post-hoc for TokenMe)
 
 Round 3 is pre-registered in `PROTOCOL.md`. It measures two TokenMe changes
 that answer gaps found in round 2:
-
 - **Failing output is now compressed.** An opt-in PreToolUse wrapper
   (`--compress-pre`) routes plain pytest and cargo test runs through
   `entry.py run --`. It never returns a `permissionDecision`.

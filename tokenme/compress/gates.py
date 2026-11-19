@@ -176,10 +176,13 @@ def worth_eliding(lines: Sequence[str], idxs: Sequence[int], label: str, indent:
 
 
 def plan_from_labels(lines: Sequence[str], labels: Sequence[Optional[str]], min_run: int = 2,
-                     max_markers: int = 6) -> Plan:
+                     max_markers: int = 6, protected=frozenset()) -> Plan:
     """labels[i] is None (keep) or an elision label. Contiguous runs of one
     label become one marker; a label with too many runs is elided with one
-    non-contiguous marker; runs too short to pay for a marker are kept."""
+    non-contiguous marker; runs too short to pay for a marker are kept.
+    Lines in *protected* (they hold a secret, gate 3) are always kept."""
+    if protected:
+        labels = [None if i in protected else lab for i, lab in enumerate(labels)]
     n = len(lines)
     plan = Plan(n)
     by_label: Dict[str, List[int]] = {}
@@ -299,6 +302,72 @@ def anchor_gate(want: Dict[str, List[str]], out_text: str) -> Tuple[int, int, Li
 def secret_gate(text: str) -> Optional[str]:
     """The first secret class tokenme.redact finds in *text*, or None."""
     return redact.first_kind(text)
+
+
+SECRET_GATE_ENV = "TOKENME_SECRET_GATE"   # 'whole': refuse any output with a secret
+SECRET_MAX_LINE_FRACTION = 4               # protect at most 1/4 of the lines
+SECRET_REFUSE_CLASSES = frozenset({"pem"})  # a key block spans lines: refuse it whole
+
+
+class SecretProtection:
+    """Per-line secret handling for one output (gate 3).
+
+    * lines: raw line indexes that hold (part of) a secret-shaped span;
+    * secrets: the span strings, every one of which the output must show;
+    * masked_bytes: raw with each protected line replaced by a placeholder.
+      Only this is ever written to the recall store, so `tokenme recall`
+      restores every elided line byte-exact and never returns a secret.
+    """
+
+    def __init__(self, lines, secrets, masked_bytes):
+        self.lines = frozenset(lines)
+        self.secrets = tuple(secrets)
+        self.masked_bytes = masked_bytes
+
+    def shown_in(self, body: str) -> bool:
+        return all(s in body for s in self.secrets)
+
+
+def _line_spans(raw_lines: Sequence[str]):
+    """(index, line, start offset in the joined text) for each raw line."""
+    pos = 0
+    for i, l in enumerate(raw_lines):
+        yield i, l, pos
+        pos += len(l) + 1
+
+
+def placeholder(i: int) -> str:
+    return "[tokenme: L%d not stored, it holds a secret-shaped string]" % (i + 1)
+
+
+def secret_protection(text: str, raw_lines: Sequence[str]):
+    """None (no secret), False (refuse the whole output) or SecretProtection."""
+    import os
+    hits = redact.find(text)
+    if not hits:
+        return None
+    if os.environ.get(SECRET_GATE_ENV, "").strip().lower() == "whole":
+        return False
+    if any(cls in SECRET_REFUSE_CLASSES for cls, _, _ in hits):
+        return False
+    starts = [pos for _, _, pos in _line_spans(raw_lines)]
+    protected, secrets = set(), []
+    k = 0
+    for _, a, b in hits:          # find() sorts hits by start: one forward scan
+        while k + 1 < len(starts) and starts[k + 1] <= a:
+            k += 1
+        j = k
+        while j + 1 < len(starts) and starts[j + 1] <= max(a, b - 1):
+            j += 1
+        protected.update(range(k, j + 1))
+        secrets.append(text[a:b])
+    if len(protected) * SECRET_MAX_LINE_FRACTION > len(raw_lines):
+        return False
+    masked = [placeholder(i) if i in protected else l for i, l in enumerate(raw_lines)]
+    mtext = "\n".join(masked) + ("\n" if text.endswith("\n") else "")
+    if redact.find(mtext):
+        return False
+    return SecretProtection(protected, secrets, mtext.encode("utf-8", "surrogateescape"))
 
 
 # --------------------------------------------------------------------------

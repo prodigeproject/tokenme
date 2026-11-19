@@ -45,7 +45,7 @@ def compress(ctx):
         return None
     if ctx.failure_mode:
         labs = restrict_labels(labs, STRICT_NOISE, FAILURE_TAIL)
-    return candidate_from_plan(ctx, plan_from_labels(ctx.lines, labs), KIND)
+    return candidate_from_plan(ctx, plan_from_labels(ctx.lines, labs, protected=ctx.protected), KIND)
 
 
 def anchors(lines, cmd=None):

@@ -2,6 +2,65 @@
 
 ## Unreleased
 
+### Added (round 4)
+
+- **Diff overview for diffs over the host cap.** A `git diff` longer than
+  30,000 chars is spilled to a file by Claude Code anyway. At the default
+  level it now gets an overview that fits the cap:
+  - every changed path with its exact +/- counts;
+  - then hunk headers and changed lines, up to a fair share of the budget
+    per file;
+  - the rest one `tokenme recall` away.
+
+  Smaller diffs are still digested only on an explicit `--level digest`.
+- **New kind `diagnostics`.** It covers tsc (plain and `--pretty`), eslint
+  (stylish), mypy, pyright, ruff (full and concise), flake8 and pylint, and
+  is on by default.
+  - **Safe level:** elides code frames.
+  - **Digest:** groups diagnostics per file and collapses repeats of one
+    code and message.
+  - **Dispatch:** includes `npm run lint` / `typecheck` scripts.
+  - **Tests:** `tests/compress/test_diagnostics.py`, with real ruff and mypy
+    captures.
+- **Opt-in spill replacement in the hook.** `TOKENME_COMPRESS_SPILL=1`
+  lets the PostToolUse hook replace an output over the inline cap with a
+  digest that fits. It is off by default until measured.
+- **`bench/offline/capture.py`** drafts the confirmatory held-out batch for
+  the independent author:
+  - it runs a plan of commands in bash or PowerShell;
+  - it writes items and a manifest with empty facts;
+  - it never sets the IA role, writes facts or seals.
+
+### Changed (round 4)
+
+- **Gate 3 (secrets) works per line.** A secret-shaped string no longer
+  refuses the whole output.
+  - **Shown, never elided:** the line that holds it must be shown in the
+    output, and every kind and digest keeps it.
+  - **Never stored:** the recall store gets raw with that line replaced by
+    a placeholder, so `tokenme recall` restores every elided line
+    byte-exact and never returns the secret.
+  - **Still refused whole:** a private-key block, secret lines on more than
+    a quarter of the output, or `TOKENME_SECRET_GATE=whole`.
+  - **Tests:** `tests/compress/test_secret_lines.py`.
+- **The failing-output wrapper covers more commands.** It now also wraps
+  test runners (go test, jest, vitest, npm/pnpm/yarn test) and
+  compiler/linter checks (tsc, eslint, mypy, ruff, pyright, flake8,
+  pylint).
+  - **Narrow:** only a first program in `prewrap.WRAP_PROGRAMS` is wrapped,
+    never a script path.
+  - **stderr streams live.**
+  - **Allow rules:** `print-hooks --compress --compress-pre` prints the
+    allow rules that match the wrapped form.
+
+### Fixed (round 4)
+
+- **A failing `pytest -q` run was never compressed.** `-q` prints its
+  counts bare after the short test summary, and the pytest kind treated the
+  whole output as a format mismatch. Found by the sealed round-4 pack; the
+  round-4 session numbers are from before the fix. Regression test in
+  `tests/compress/test_digest.py`.
+
 ### Added
 
 - **Compressor digest level (opt-in at first; the default since the

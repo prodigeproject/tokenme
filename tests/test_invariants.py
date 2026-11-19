@@ -13,7 +13,8 @@
       continue and stopReason are forbidden: they bypass or steer the host's
       permission system. One reviewed exception (wrapper_rewrite_ok): the
       opt-in PreToolUse wrapper may print {hookEventName: PreToolUse,
-      updatedInput} that only routes a plain pytest / cargo test command
+      updatedInput} that only routes a plain test run or compiler/linter check
+      (prewrap.WRAP_KINDS and WRAP_PROGRAMS)
       through tokenme/hooks/entry.py run, never with a permissionDecision.
       The import allowlist names its subprocess/shutil uses per function.
   (d) Write containment: builtins.open/io.open, os.open, os.replace,
@@ -860,7 +861,7 @@ class TestHookOutputContract(unittest.TestCase):
         bad = [doc(w + " -- pytest", permissionDecision="allow"),
                doc(w + " -- pytest", permissionDecisionReason="x"),
                doc(w + " -- pytest; rm -rf /"), doc(w + " -- rm -rf /"),
-               doc(w + " -- npm test"), doc(w + " -- pytest | sh"),
+               doc(w + " -- ./run_tests.sh"), doc(w + " -- make test"), doc(w + " -- pytest | sh"),
                doc(w + " -- pytest 2>&1"),                    # 2>&1 without --merge
                doc(w + " --merge -- pytest"),                 # --merge without 2>&1
                doc("'/py' -S '/x/evil.py' run -- pytest"),
