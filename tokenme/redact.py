@@ -7,7 +7,12 @@ checkpoint block and the doctor support bundle. Classes:
   url_userinfo   scheme://user:password@host
   key_value      password / passwd / secret / token / api key = value
                  (value of at least 8 characters, not a placeholder or a
-                 plain dotted identifier such as self.token)
+                 plain dotted identifier such as self.token). The key word
+                 is a whole identifier part: DB_PASSWORD, api_token,
+                 token.value, accessToken and slackToken count; tiktoken,
+                 tokenme, TOKENME_HOME and tokenizer do not. Neither do a
+                 grep line "app/tokens.py:12:..." nor an ARN part
+                 ":secret:name".
   pem            -----BEGIN ... PRIVATE KEY----- blocks
   cloud_key      AKIA/ASIA, AIza, ghp_/gho_/ghu_/ghs_/ghr_, github_pat_,
                  glpat-, xox?-, sk-/sk-ant-/sk-proj-, sk_live_/rk_live_,
@@ -43,8 +48,16 @@ _URL_USERINFO = re.compile(
 _KEY_NAMES = (r"password|passwd|passphrase|pwd|secret|client[_-]?secret|token|access[_-]?token|"
               r"refresh[_-]?token|auth[_-]?token|api[_-]?key|apikey|access[_-]?key|private[_-]?key|"
               r"secret[_-]?key")
+# The key word must be a whole identifier part (TM-key-value-boundary): not
+# preceded by a letter or digit ("tiktoken"), and followed by an optional
+# plural s or digits, then a separator or the end ("tokenme", "TOKENME_HOME"
+# and "tokenizer" are not keys). A camelCase part counts too ("slackToken"):
+# a capitalised key word right after a lowercase letter or digit.
+_KEY_CAMEL = (r"Password|Passwd|Passphrase|Pwd|Secret|ClientSecret|Token|AccessToken|"
+              r"RefreshToken|AuthToken|ApiKey|Apikey|AccessKey|PrivateKey|SecretKey")
 _KEY_VALUE = re.compile(
-    r"(?i)(?:" + _KEY_NAMES + r")[\w.-]*[\"']?\s*"
+    r"(?:(?<![A-Za-z0-9])(?i:" + _KEY_NAMES + r")|(?<=[a-z0-9])(?:" + _KEY_CAMEL + r"))"
+    r"(?i:s|\d+)?(?![A-Za-z0-9])(?:[_.-][\w.-]*)?[\"']?\s*"
     r"(?:=>|(?<![:=!<>]):(?![:=])|(?<![:=!<>])=(?![=>~]))\s*"
     r"(?:\"(?P<dq>[^\"\s]{%d,})\"|'(?P<sq>[^'\s]{%d,})'|(?P<bare>[^\s\"'&,;()\[\]{}<>]{%d,}))"
     % (KEY_VALUE_MIN_LEN, KEY_VALUE_MIN_LEN, KEY_VALUE_MIN_LEN))
@@ -84,6 +97,9 @@ _SLUG = re.compile(r"^(?:[A-Za-z]+|\d+)(?:[-_.](?:[A-Za-z]+|\d+))+$")
 _PLACEHOLDER_PASSWORD = re.compile(r"(?i)^(?:pass(?:word|wd)?|pwd|secret|changeme|example|test|"
                                    r"user(?:name)?|\*+|x+|<[^>]*>|\$\{?\w+\}?|\.+)$")
 _WORDY = re.compile(r"[a-z]{3,}")
+# a grep/rg line prefix after "path:": the value starts "<line>:" or "<line>-"
+_GREP_LINE = re.compile(r"^\d+[:-]")
+_ARN_TAIL = re.compile(r"^[A-Za-z0-9/_+=.@-]+$")
 _PATH_SEG = re.compile(r"^[a-z][a-z0-9_.-]*$")
 
 
@@ -127,6 +143,13 @@ def _key_value_spans(text: str) -> Iterator[Tuple[int, int]]:
         value = m.group(name)
         if _PLACEHOLDER.match(value):
             continue
+        sep = text[m.start():m.start(name)].rstrip()[-1:]
+        if _GREP_LINE.match(value) and sep == ":":
+            continue  # grep/rg "app/tokens.py:12:..." is a path and a line number
+        line_head = text[text.rfind("\n", 0, m.start()) + 1:m.start()]
+        if (sep == ":" and line_head.endswith(":") and _ARN_TAIL.match(value)
+                and re.search(r"(?<![A-Za-z0-9])arn:aws[a-z-]*:", line_head)):
+            continue  # an ARN part "...:secret:prod-db-AbCdEf" names a resource
         if name == "bare" and (_CODE_VALUE.match(value) or text[m.end(name):m.end(name) + 1] == "("):
             continue  # token = self.token, password=get_password()
         yield m.start(name), m.end(name)

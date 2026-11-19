@@ -12,7 +12,11 @@ files are listed in [LOCAL_DATA.md](LOCAL_DATA.md).
 
 1. **No network.** The runtime package (`tokenme/`, `hooks/`) imports no
    network module (socket, ssl, urllib, http, requests, ...), no
-   subprocess and no ctypes. Every
+   subprocess and no ctypes, with one reviewed exception: the opt-in
+   PreToolUse wrapper (`tokenme/compress/prewrap.py` `run()` and
+   `entry.py` `_run_wrapper()`) starts the user's own pytest or cargo test
+   command, the one Claude Code was about to run anyway, and nothing else.
+   Every
    CLI command and both hooks run with the socket entry points patched to
    raise, and make zero attempts. tiktoken is used only when its BPE file is
    already cached with the expected SHA-256, so it never downloads, and a
@@ -32,6 +36,29 @@ files are listed in [LOCAL_DATA.md](LOCAL_DATA.md).
    `permissionDecision`, `updatedInput`, `decision`, `continue` and
    `stopReason` are forbidden: they approve tools without a prompt, rewrite
    commands, or steer the turn.
+
+   **One reviewed exception: the failing-output wrapper.**
+
+   - **When it runs:** only with `pre-tool-use`, `TOKENME_COMPRESS=bash`,
+     `TOKENME_COMPRESS_PRE=1`, the host version check and the P3-4 gate.
+   - **What it prints:** `{hookEventName: "PreToolUse", updatedInput}` and
+     nothing else. No `permissionDecision` is ever added.
+   - **What it may rewrite:** only a shell-syntax-free pytest or cargo test
+     command. Claude Code's optional `cd <dir> && ` prefix and ` 2>&1`
+     suffix are kept as they are.
+   - **The new command:** `'<python>' -S '<.../tokenme/hooks/entry.py>' run
+     [--merge] -- <same command>`. Every other `tool_input` field is
+     unchanged.
+   - **Permission rules still apply.** Claude Code evaluates its rules
+     against the rewritten command, so the hook cannot approve anything. An
+     allow rule written for `pytest` does not match the wrapped command, and
+     the user gets a prompt instead.
+   - **How it is pinned:**
+     - `test_invariants.wrapper_rewrite_ok` checks the exact shape.
+     - Sensitivity tests feed it an extra `permissionDecision`, an injected
+       `; rm -rf /`, a foreign script and a hostile `cd`.
+     - Two seeded mutants (`wrapper_rewrite_any_command`,
+       `wrapper_rewrite_allows`) must be killed.
 3. **Write containment.** TokenMe writes only under `$TOKENME_HOME` (and
    `selfcheck`'s temp dir). It never writes `~/.claude/*`, `~/.codex/*`,
    `CLAUDE.md` or `AGENTS.md`. Session ids are sanitized so a hostile id

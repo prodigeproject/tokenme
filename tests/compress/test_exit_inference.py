@@ -28,6 +28,24 @@ def _failure_facts(raw: str):
     return must_lines, filelines
 
 
+
+# These tests pin the safe level's contracts (verbatim headers and source
+# context, atomic failure blocks, `git apply` on compressed diffs, gates that
+# fail closed). The default level is digest (tests/compress/test_digest.py),
+# so the whole module runs at the safe level.
+_LEVEL_PATCH = None
+
+
+def setUpModule():
+    global _LEVEL_PATCH
+    from unittest import mock as _mock
+    _LEVEL_PATCH = _mock.patch.dict(os.environ, {"TOKENME_COMPRESS_LEVEL": "safe"})
+    _LEVEL_PATCH.start()
+
+
+def tearDownModule():
+    _LEVEL_PATCH.stop()
+
 class TestMaskedExit(HomeMixin, unittest.TestCase):
     """test_masked_exit: masked or unknown status keeps every failure fact."""
 

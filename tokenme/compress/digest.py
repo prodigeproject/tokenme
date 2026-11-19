@@ -1,11 +1,11 @@
-"""Digest level: opt-in, aggressive, recall-backed summaries (P3-2 follow-up).
+"""Digest level: the default, recall-backed summaries (P3-2 follow-up).
 
-The default level ("safe") only elides lines it can prove are noise, and
-keeps every remaining line verbatim. The "digest" level rewrites a
+The "safe" level only elides lines it can prove are noise, and keeps every
+remaining line verbatim. The "digest" level, the default, rewrites a
 recognised output into a compact summary instead:
 
 * git log    one line per commit: hash (12 hex), date, author, subject,
-             stat totals and the changed paths (no stat bars, no bodies);
+             stat totals and every changed path (no stat bars, no bodies);
 * grep / rg  matches grouped per file, the line text de-indented and cut;
 * ls -l      names and sizes per directory (no modes, owners or dates);
 * pytest     failing tests, their `>` and `E` lines, file:line and the
@@ -20,9 +20,13 @@ the raw bytes were stored. Each digest kind has its own facts extractor,
 written separately from its renderer: the facts are re-extracted from raw
 and every one must appear in the digest, or the raw output is shown.
 
-Enable it with compress(..., level="digest") or TOKENME_COMPRESS_LEVEL=digest.
-It is not on by default and no saving is claimed for it: it has only been
-measured on development captures (see benchmark/compress_dev/DIGEST.md).
+It is the default level. compress(..., level="safe") or
+TOKENME_COMPRESS_LEVEL=safe selects the safe level instead. Where the safe
+rendering is shorter, compress() returns it. No saving is claimed for
+either level: both have only been measured on development captures and
+exploratory head-to-heads (benchmark/compress_dev/DIGEST.md,
+benchmark/h2h_claude/REPORT.md). The Claude Code compress hook stays off
+until the P3-4 offline gate passes.
 Stdlib only, Python 3.8+.
 """
 from __future__ import annotations
@@ -39,13 +43,16 @@ LEVELS = ("safe", "digest")
 HASH_CHARS = 12
 GREP_TEXT_CHARS = 80
 GREP_TEXT_PER_FILE = 8
-LOG_PATHS_PER_COMMIT = 12
+
+
+DEFAULT_LEVEL = "digest"
 
 
 def level(value: Optional[str] = None) -> str:
-    """The compression level: *value*, else TOKENME_COMPRESS_LEVEL, else safe."""
+    """The compression level: *value*, else TOKENME_COMPRESS_LEVEL, else the
+    default (digest). An unknown value means the default."""
     v = (value if value is not None else os.environ.get(LEVEL_ENV, "")).strip().lower()
-    return v if v in LEVELS else "safe"
+    return v if v in LEVELS else DEFAULT_LEVEL
 
 
 def header(n_lines: int, kind: str) -> str:
@@ -116,9 +123,9 @@ def _render_git_log(lines: Sequence[str]) -> Optional[str]:
             line += " [%s]" % stat
         out.append(line)
         if paths:
-            shown = paths[:LOG_PATHS_PER_COMMIT]
-            more = len(paths) - len(shown)
-            out.append("  " + ", ".join(shown) + (" +%d more" % more if more else ""))
+            # Every path: the changed-file list is what a reader of
+            # `git log --stat` acts on, so none is dropped (only the bars).
+            out.append("  " + ", ".join(paths))
         out.extend(body)
     return "\n".join(out)
 
@@ -137,6 +144,10 @@ def _facts_git_log(lines: Sequence[str]) -> List[str]:
         sm = _STAT_SUM_RE.match(l)
         if sm:
             facts.append(_stat_text(sm))
+            continue
+        fm = _STAT_FILE_RE.match(l)
+        if fm:
+            facts.append(fm.group(1).strip())
     # Subjects: the first indented line after each commit's headers.
     commits = git_log.parse(lines) or []
     for a, b in commits:
@@ -481,10 +492,24 @@ _DIGESTS: Dict[str, Tuple[Callable, Callable, str]] = {
 KINDS = frozenset(_DIGESTS)
 
 
-def applies(kind: str, cmd) -> bool:
+# Kinds digested only when the digest level is asked for explicitly
+# (level="digest" or TOKENME_COMPRESS_LEVEL=digest), never by default: a
+# git diff digest is not a patch `git apply` accepts, and it saves little.
+EXPLICIT_ONLY = frozenset({"git_diff"})
+
+
+def explicit(value: Optional[str] = None) -> bool:
+    """True when *value* or TOKENME_COMPRESS_LEVEL names the digest level."""
+    v = (value if value is not None else os.environ.get(LEVEL_ENV, "")).strip().lower()
+    return v == "digest"
+
+
+def applies(kind: str, cmd, explicit_level: bool = True) -> bool:
     """Whether *kind* has a digest. Listings only for `ls` (its -l format is
-    then checked line by line)."""
+    then checked line by line). EXPLICIT_ONLY kinds need *explicit_level*."""
     if kind not in _DIGESTS:
+        return False
+    if kind in EXPLICIT_ONLY and not explicit_level:
         return False
     return kind != "listing" or getattr(cmd, "program", "") == "ls"
 

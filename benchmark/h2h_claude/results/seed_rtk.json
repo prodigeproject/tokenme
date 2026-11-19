@@ -48,31 +48,11 @@
    "all": {
     "items": 14,
     "raw": 78957,
-    "out": 71936,
-    "fact_safe": 7021,
+    "out": 68663,
+    "fact_safe": 10294,
     "lossy_items": 0,
-    "saved_pct": 8.9,
-    "fact_safe_saved_pct": 8.9
-   },
-   "reachable": {
-    "items": 7,
-    "raw": 14878,
-    "out": 9837,
-    "fact_safe": 5041,
-    "lossy_items": 0,
-    "saved_pct": 33.9,
-    "fact_safe_saved_pct": 33.9
-   }
-  },
-  "tokenme-digest": {
-   "all": {
-    "items": 14,
-    "raw": 78957,
-    "out": 62535,
-    "fact_safe": 16422,
-    "lossy_items": 0,
-    "saved_pct": 20.8,
-    "fact_safe_saved_pct": 20.8
+    "saved_pct": 13.0,
+    "fact_safe_saved_pct": 13.0
    },
    "reachable": {
     "items": 7,
@@ -82,6 +62,26 @@
     "lossy_items": 0,
     "saved_pct": 54.6,
     "fact_safe_saved_pct": 54.6
+   }
+  },
+  "tokenme-safe": {
+   "all": {
+    "items": 14,
+    "raw": 78957,
+    "out": 72252,
+    "fact_safe": 6705,
+    "lossy_items": 0,
+    "saved_pct": 8.5,
+    "fact_safe_saved_pct": 8.5
+   },
+   "reachable": {
+    "items": 7,
+    "raw": 14878,
+    "out": 10153,
+    "fact_safe": 4725,
+    "lossy_items": 0,
+    "saved_pct": 31.8,
+    "fact_safe_saved_pct": 31.8
    }
   }
  },
@@ -101,17 +101,17 @@
    "id": "pytest_fail_verbose",
    "kind": "test",
    "reachable": false,
-   "saved_pct": 79.89,
+   "saved_pct": 85.02,
    "facts": 6,
    "facts_kept": 6,
    "status": "ok"
   },
   {
-   "arm": "tokenme-digest",
+   "arm": "tokenme-safe",
    "id": "pytest_fail_verbose",
    "kind": "test",
    "reachable": false,
-   "saved_pct": 85.02,
+   "saved_pct": 79.89,
    "facts": 6,
    "facts_kept": 6,
    "status": "ok"
@@ -131,17 +131,17 @@
    "id": "pytest_fail_default",
    "kind": "test",
    "reachable": false,
-   "saved_pct": 25.44,
+   "saved_pct": 37.02,
    "facts": 6,
    "facts_kept": 6,
    "status": "ok"
   },
   {
-   "arm": "tokenme-digest",
+   "arm": "tokenme-safe",
    "id": "pytest_fail_default",
    "kind": "test",
    "reachable": false,
-   "saved_pct": 37.02,
+   "saved_pct": 25.44,
    "facts": 6,
    "facts_kept": 6,
    "status": "ok"
@@ -161,17 +161,17 @@
    "id": "pytest_fail_masked",
    "kind": "test",
    "reachable": true,
-   "saved_pct": 71.4,
+   "saved_pct": 85.02,
    "facts": 6,
    "facts_kept": 6,
    "status": "ok"
   },
   {
-   "arm": "tokenme-digest",
+   "arm": "tokenme-safe",
    "id": "pytest_fail_masked",
    "kind": "test",
    "reachable": true,
-   "saved_pct": 85.02,
+   "saved_pct": 71.4,
    "facts": 6,
    "facts_kept": 6,
    "status": "ok"
@@ -191,17 +191,17 @@
    "id": "cargo_test_pass",
    "kind": "test",
    "reachable": true,
-   "saved_pct": 62.31,
+   "saved_pct": 78.9,
    "facts": 1,
    "facts_kept": 1,
    "status": "ok"
   },
   {
-   "arm": "tokenme-digest",
+   "arm": "tokenme-safe",
    "id": "cargo_test_pass",
    "kind": "test",
    "reachable": true,
-   "saved_pct": 78.9,
+   "saved_pct": 62.31,
    "facts": 1,
    "facts_kept": 1,
    "status": "ok"
@@ -221,17 +221,17 @@
    "id": "git_log_stat",
    "kind": "vcs",
    "reachable": true,
-   "saved_pct": 35.25,
+   "saved_pct": 68.87,
    "facts": 6,
    "facts_kept": 6,
    "status": "ok"
   },
   {
-   "arm": "tokenme-digest",
+   "arm": "tokenme-safe",
    "id": "git_log_stat",
    "kind": "vcs",
    "reachable": true,
-   "saved_pct": 68.87,
+   "saved_pct": 27.59,
    "facts": 6,
    "facts_kept": 6,
    "status": "ok"
@@ -257,14 +257,14 @@
    "status": "passthrough:nothing_to_drop:git_diff"
   },
   {
-   "arm": "tokenme-digest",
+   "arm": "tokenme-safe",
    "id": "git_diff_rtk",
    "kind": "vcs",
    "reachable": false,
-   "saved_pct": 26.55,
+   "saved_pct": 0.0,
    "facts": 9,
    "facts_kept": 9,
-   "status": "ok"
+   "status": "passthrough:nothing_to_drop:git_diff"
   },
   {
    "arm": "rtk",
@@ -287,7 +287,7 @@
    "status": "passthrough:net_win:18<26"
   },
   {
-   "arm": "tokenme-digest",
+   "arm": "tokenme-safe",
    "id": "git_status",
    "kind": "vcs",
    "reachable": true,
@@ -317,7 +317,7 @@
    "status": "ok"
   },
   {
-   "arm": "tokenme-digest",
+   "arm": "tokenme-safe",
    "id": "rg_search",
    "kind": "search",
    "reachable": true,
@@ -341,20 +341,20 @@
    "id": "ls_listing",
    "kind": "fs",
    "reachable": true,
-   "saved_pct": 0.0,
-   "facts": 5,
-   "facts_kept": 5,
-   "status": "passthrough:kind:listing"
-  },
-  {
-   "arm": "tokenme-digest",
-   "id": "ls_listing",
-   "kind": "fs",
-   "reachable": true,
    "saved_pct": 77.34,
    "facts": 5,
    "facts_kept": 5,
    "status": "ok"
+  },
+  {
+   "arm": "tokenme-safe",
+   "id": "ls_listing",
+   "kind": "fs",
+   "reachable": true,
+   "saved_pct": 0.0,
+   "facts": 5,
+   "facts_kept": 5,
+   "status": "passthrough:kind:listing"
   },
   {
    "arm": "rtk",
@@ -377,7 +377,7 @@
    "status": "passthrough:kind_disabled:generic"
   },
   {
-   "arm": "tokenme-digest",
+   "arm": "tokenme-safe",
    "id": "python_traceback",
    "kind": "error",
    "reachable": false,
@@ -407,7 +407,7 @@
    "status": "passthrough:kind_disabled:log"
   },
   {
-   "arm": "tokenme-digest",
+   "arm": "tokenme-safe",
    "id": "service_log",
    "kind": "log",
    "reachable": false,
@@ -437,7 +437,7 @@
    "status": "passthrough:kind:file_read"
   },
   {
-   "arm": "tokenme-digest",
+   "arm": "tokenme-safe",
    "id": "read_runner_rs",
    "kind": "read",
    "reachable": false,
@@ -467,14 +467,14 @@
    "status": "passthrough:format_mismatch:git_diff"
   },
   {
-   "arm": "tokenme-digest",
+   "arm": "tokenme-safe",
    "id": "git_diff_ts",
    "kind": "vcs",
    "reachable": true,
    "saved_pct": 0.0,
    "facts": 1,
    "facts_kept": 1,
-   "status": "margin"
+   "status": "passthrough:format_mismatch:git_diff"
   },
   {
    "arm": "rtk",
@@ -497,7 +497,7 @@
    "status": "passthrough:kind_disabled:generic"
   },
   {
-   "arm": "tokenme-digest",
+   "arm": "tokenme-safe",
    "id": "verbose_prose",
    "kind": "prose",
    "reachable": false,

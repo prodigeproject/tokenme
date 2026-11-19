@@ -1,6 +1,7 @@
 """Kind: git log (default, medium, full and fuller formats). Every commit,
-header and subject line stays verbatim; long message bodies are elided,
-except lines carrying a hex id, file:line, a python frame or a stat summary.
+header and subject line stays verbatim, and so does every --stat line (the
+changed paths and the summary); long message bodies are elided, except
+lines carrying a hex id, file:line or a python frame.
 Other formats (--oneline, -p) are left alone."""
 from __future__ import annotations
 
@@ -76,7 +77,8 @@ def compress(ctx):
         drop: List[int] = []
         for j in range(i, end):
             l = lines[j]
-            if _GL_STAT_SUM_RE.match(l) or _anchor_bearing(l) or _GL_NOTES_RE.match(l):
+            if (_GL_STAT_SUM_RE.match(l) or _GL_STAT_FILE_RE.match(l) or _anchor_bearing(l)
+                    or _GL_NOTES_RE.match(l)):
                 plan.keep(j)
             else:
                 drop.append(j)
@@ -104,5 +106,7 @@ def anchors(lines, cmd=None):
     for l in lines:
         if _GL_STAT_SUM_RE.match(l):
             acc.setdefault("summary_line", []).append(l)
+        elif _GL_STAT_FILE_RE.match(l):
+            acc.setdefault("stat_line", []).append(l)
         token_anchors(l, ("fileline", "pyframe", "hexid"), acc)
     return acc

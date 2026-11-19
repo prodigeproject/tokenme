@@ -21,7 +21,7 @@ Subcommands:
   unhook   SETTINGS [--check]      print SETTINGS without TokenMe hooks (rollback;
                                    never writes one)
   doctor   [--json] [--bundle]     read-only install / hook-wiring check
-  compress --command C [--exit-code N] [--level digest] [--stats]
+  compress --command C [--exit-code N] [--level safe|digest] [--stats]
                                    fail-closed output compressor (stdin -> stdout)
   recall   ID [--lines A:B] | --gc | --purge       print an elided output, byte-exact
   selfcheck                        run built-in assertions
@@ -702,6 +702,11 @@ COMPRESS_ENTRIES = (
     ("PostToolUseFailure", TOOL_MATCHER, "record"),
     ("PostToolBatch", None, "post-tool-batch"),
 )
+# Opt-in failing-output compression (--compress-pre, with --compress): a
+# synchronous PreToolUse entry that rewrites plain pytest / cargo test runs to
+# the wrapper (tokenme/compress/prewrap.py); it does nothing unless
+# TOKENME_COMPRESS_PRE=1 at run time.
+PRE_ENTRY = ("PreToolUse", "Bash", "pre-tool-use")
 # Opt-in compaction continuity (P3-7, --continuity). PreCompact must finish
 # writing the checkpoint before SessionStart(compact) reads it, so both run
 # synchronously; both do nothing unless TOKENME_CONTINUITY=1. Claude Code
@@ -710,7 +715,8 @@ CONTINUITY_ENTRIES = (
     ("PreCompact", "manual|auto", "pre-compact"),
     ("SessionStart", "compact", "session-start"),
 )
-SYNC_MODES = ("session-start", "subagent-start", "post-tool-use", "pre-compact")
+SYNC_MODES = ("session-start", "subagent-start", "post-tool-use", "pre-compact",
+              "pre-tool-use")
 HOOK_TIMEOUT = 5
 HOOK_SCRIPT = "entry.py"
 # launchers / aliases that resolve differently per machine (TM-02)
@@ -776,13 +782,15 @@ def hook_command(host: str, shell: str, python: str, script: str,
 
 def hook_entries(host: str, usage: bool = False, failure: bool = False,
                  policy: bool = False, compress_version: str | None = None,
-                 continuity: bool = False) -> tuple:
+                 continuity: bool = False, compress_pre: bool = False) -> tuple:
     """(event, matcher, mode) entries for *host*, plus the opt-in extras."""
     if compress_version and host == "claude-code":
         base = tuple((e, COMPRESS_RECORD_MATCHER if mode == "record" else m, mode)
                      for e, m, mode in HOOK_ENTRIES)
-        comp = tuple((e, m, mode + " " + compress_version if mode == "post-tool-use"
-                      else mode) for e, m, mode in COMPRESS_ENTRIES)
+        entries = COMPRESS_ENTRIES + ((PRE_ENTRY,) if compress_pre else ())
+        comp = tuple((e, m, mode + " " + compress_version
+                      if mode in ("post-tool-use", "pre-tool-use") else mode)
+                     for e, m, mode in entries)
         return (base + comp + hook_entries(host, usage, False, policy, None,
                                            continuity)[len(HOOK_ENTRIES):])
     if continuity and host == "claude-code":
@@ -804,12 +812,12 @@ def hook_config(host: str, shell: str, python: str,
                 hooks_dir: str | None = None, usage: bool = False,
                 failure: bool = False, policy: bool = False,
                 compress_version: str | None = None,
-                continuity: bool = False) -> dict:
+                continuity: bool = False, compress_pre: bool = False) -> dict:
     """Settings snippet {"hooks": {...}} for *host*; never written to disk."""
     hooks_dir = os.path.abspath(hooks_dir or _default_hooks_dir())
     events: dict = {}
     for event, matcher, mode in hook_entries(host, usage, failure, policy,
-                                             compress_version, continuity):
+                                             compress_version, continuity, compress_pre):
         handler: dict = {
             "type": "command",
             "command": hook_command(host, shell, python,
@@ -850,6 +858,8 @@ def cmd_print_hooks(args):
     policy = args.policy or defaults.policy_enabled
     continuity = args.continuity or (defaults.continuity_enabled
                                      and args.host == "claude-code")
+    if args.compress_pre and not args.compress:
+        raise ValueError("--compress-pre needs --compress")
     version = None
     if args.compress:
         version = _compress_hook_version(args)
@@ -863,7 +873,8 @@ def cmd_print_hooks(args):
     print(json.dumps(hook_config(args.host, args.shell, python, hooks_dir,
                                  usage=args.usage, failure=args.failure_event,
                                  policy=policy, compress_version=version,
-                                 continuity=continuity),
+                                 continuity=continuity,
+                                 compress_pre=bool(args.compress_pre and version)),
                      indent=2))
     where = ("the \"hooks\" key of your Claude Code settings.json"
              if args.host == "claude-code" else "your Codex hooks config")
@@ -881,6 +892,10 @@ def cmd_print_hooks(args):
         print("tokenme: notice: the continuity hooks do nothing until "
               "TOKENME_CONTINUITY=1 (default: off). PreCompact is docs-derived "
               "and not yet observed on the pinned host.", file=sys.stderr)
+    if args.compress_pre and version:
+        print("tokenme: notice: the PreToolUse wrapper does nothing until "
+              "TOKENME_COMPRESS_PRE=1. It never approves a command: your permission "
+              "rules see the wrapped command line.", file=sys.stderr)
     if defaults.compress_enabled and args.host == "claude-code" and version is None:
         print("tokenme: notice: Bash output compression passed its gate but is "
               "pinned to a host version; add --host-version X.Y.Z to include it.",
@@ -1235,6 +1250,11 @@ def build_parser():
     c.add_argument("--compress", action="store_true",
                    help="claude-code only, experimental: rewrite Bash success output "
                         "(TOKENME_COMPRESS=bash; refused until the offline gate passed)")
+    c.add_argument("--compress-pre", action="store_true",
+                   help="with --compress: also add a PreToolUse entry that runs plain "
+                        "pytest / cargo test commands through a wrapper, so failing "
+                        "output is compressed too (TOKENME_COMPRESS_PRE=1; never "
+                        "approves a command)")
     c.add_argument("--host-version", metavar="X.Y.Z",
                    help="with --compress: the Claude Code version in use")
     c.set_defaults(func=cmd_print_hooks)
@@ -1300,9 +1320,9 @@ def build_parser():
     c.add_argument("--kinds", default=None,
                    help="edit the enabled kinds, e.g. 'log,generic' or '-json' or 'all'")
     c.add_argument("--level", choices=("safe", "digest"), default=None,
-                   help="safe (default; or TOKENME_COMPRESS_LEVEL) elides proven noise only; "
-                        "digest rewrites git log, grep, ls -l, pytest, cargo test and git diff "
-                        "into a compact summary, recoverable with 'tokenme recall'")
+                   help="digest (default; or TOKENME_COMPRESS_LEVEL) rewrites git log, grep, "
+                        "ls -l, pytest, cargo test and git diff into a compact summary, "
+                        "recoverable with 'tokenme recall'; safe elides proven noise only")
     c.add_argument("--input", default=None, help="read the raw output from a file, not stdin")
     c.add_argument("--no-persist", action="store_true",
                    help="never write the recall store (lossy results stay raw)")

@@ -261,7 +261,7 @@ def structure_gate(ref_lines: Sequence[str], out_text: str) -> Optional[str]:
 # --------------------------------------------------------------------------
 
 LINE_CLASSES = frozenset({"error_line", "summary_line", "header_line", "subject_line",
-                          "changed_path", "status_line", "grep_file_count"})
+                          "changed_path", "status_line", "grep_file_count", "stat_line"})
 
 
 def anchor_gate(want: Dict[str, List[str]], out_text: str) -> Tuple[int, int, List[str]]:

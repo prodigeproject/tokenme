@@ -17,13 +17,48 @@ import random
 import re
 import statistics as st
 
-ARMS = ("baseline", "tokenme", "tokenme_digest", "rtk", "ponytail", "caveman")
+ARMS = ("baseline", "tokenme", "tokenme_digest", "tokenme_pre", "rtk", "squeez", "ponytail",
+        "caveman")
+# Markers each compressor puts on a tool result it rewrote (what the model saw).
+MARKERS = {"tokenme": "[tokenme:", "tokenme_digest": "[tokenme:", "tokenme_pre": "[tokenme:",
+           "squeez": "# squeez ["}
 
 
-def load(run_dir):
+def _rewritten_results(cell, marker):
+    """Tool results in the cell's transcript that carry *marker*."""
+    n = 0
+    try:
+        fh = open(os.path.join(cell, "stdout.json"), encoding="utf-8")
+    except OSError:
+        return 0
+    for line in fh:
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        content = (ev.get("message") or {}).get("content")
+        if not isinstance(content, list):
+            continue
+        for b in content:
+            if isinstance(b, dict) and b.get("type") == "tool_result":
+                c = b.get("content")
+                text = c if isinstance(c, str) else "".join(
+                    x.get("text", "") for x in (c or []) if isinstance(x, dict))
+                n += marker in text
+    return n
+
+
+def load(run_dir, family=None):
     rows = []
     for p in glob.glob(os.path.join(run_dir, "*", "*", "r*", "score.json")):
-        rows.append(json.load(open(p, encoding="utf-8")))
+        r = json.load(open(p, encoding="utf-8"))
+        if family == "bulky" and r.get("family") != "bulky":
+            continue
+        if family == "base" and r.get("family") == "bulky":
+            continue
+        if r["arm"] in MARKERS:
+            r["rewritten_results"] = _rewritten_results(os.path.dirname(p), MARKERS[r["arm"]])
+        rows.append(r)
     return rows
 
 
@@ -48,9 +83,13 @@ def engaged(r):
                 "rewrites_visible": int(m2.group(1)) if m2 else 0}
     if r["arm"].startswith("tokenme"):
         ev = r.get("tokenme_events") or {}
-        tr = sum(v for k, v in ev.items() if "transform" in k)
+        tr = r.get("rewritten_results", 0)
         return {"bash_calls": len(r.get("tool_results", {}).get("bash", [])), "engaged": tr > 0,
                 "transforms": tr, "skips": {k: v for k, v in ev.items() if k.startswith("skipped")}}
+    if r["arm"] == "squeez":
+        tr = r.get("rewritten_results", 0)
+        return {"bash_calls": len(r.get("tool_results", {}).get("bash", [])), "engaged": tr > 0,
+                "transforms": tr}
     return {"bash_calls": len(r.get("tool_results", {}).get("bash", []))}
 
 
@@ -74,10 +113,12 @@ def summarize(rows):
              "turns_mean": st.mean(r["num_turns"] or 0 for r in rs),
              "bash_calls": sum(e["bash_calls"] for e in eng),
              "cells_engaged": sum(bool(e.get("engaged")) for e in eng)
-             if arm in ("rtk", "tokenme", "tokenme_digest") else None}
+             if arm in ("rtk", "tokenme", "tokenme_digest", "tokenme_pre", "squeez") else None}
         if arm == "rtk":
             a["rtk_saved_tokens_total"] = sum(e["rtk_saved_tokens"] for e in eng)
             a["rtk_commands_handled"] = sum(e["rewrites_visible"] for e in eng)
+        if arm == "squeez":
+            a["transforms"] = sum(e["transforms"] for e in eng)
         if arm.startswith("tokenme"):
             a["transforms"] = sum(e["transforms"] for e in eng)
             sk = {}
@@ -106,7 +147,8 @@ def summarize(rows):
                     "ci95": boot(per_task), "per_task": dict(zip(tasks, per_task))}
             ci = a["vs_baseline_cost_usd_pct"]["ci95"]
             bpass = sum(bool(r["check"].get("pass")) for r in by["baseline"])
-            saves = ci is not None and ci[1] < 0 and a["pass"] >= bpass - 1
+            fired = a["cells_engaged"] is None or a["cells_engaged"] > 0
+            saves = ci is not None and ci[1] < 0 and a["pass"] >= bpass - 1 and fired
             costs_more = ci is not None and ci[0] > 0
             a["verdict"] = ("saves" if saves else "costs more" if costs_more
                             else "no detectable difference")
@@ -142,8 +184,11 @@ def main(argv=None):
     ap.add_argument("run_dir")
     ap.add_argument("--json")
     ap.add_argument("--md")
+    ap.add_argument("--family", choices=("bulky", "base"), default=None,
+                    help="only the bulky tasks (t9-t12) or only the round-1 tasks")
     a = ap.parse_args(argv)
-    s = summarize(load(a.run_dir))
+    s = summarize(load(a.run_dir, a.family))
+    s["family"] = a.family or "all"
     if a.json:
         open(a.json, "w", encoding="utf-8", newline="\n").write(json.dumps(s, indent=1) + "\n")
     text = md(s)

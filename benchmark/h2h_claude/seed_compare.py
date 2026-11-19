@@ -18,7 +18,7 @@ import score  # noqa: E402
 
 
 def main(out):
-    res = score.score(arms=("raw", "rtk", "tokenme", score.DIGEST_ARM))
+    res = score.score(arms=("raw", "rtk", "tokenme", score.SAFE_ARM))
     agg = {}
     for r in res["rows"]:
         for sc in (("all", "reachable") if r["reachable"] else ("all",)):

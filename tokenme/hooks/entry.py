@@ -15,6 +15,18 @@ plugin root (${CLAUDE_PLUGIN_ROOT}/tokenme/hooks/entry.py) and a wheel install
             prints one hookSpecificOutput.updatedToolOutput object when every
             condition holds, else records like `record`. X.Y.Z is the host
             version `print-hooks --compress` was given.
+  pre-tool-use [X.Y.Z]
+            opt-in (TOKENME_COMPRESS=bash plus TOKENME_COMPRESS_PRE=1): for a
+            shell-syntax-free pytest / cargo test command, prints one
+            hookSpecificOutput.updatedInput object that runs the command
+            through `entry.py run --` (tokenme/compress/prewrap.py), so its
+            output is compressed even when it fails. Never sets a
+            permissionDecision: permission rules see the wrapped command.
+  run [--merge] -- <argv...>
+            the wrapper itself: runs argv, prints stdout compressed, stderr
+            unchanged (--merge: stderr into the compressed stdout, for a
+            command that ended in 2>&1), and exits with the command's own
+            exit code.
   post-tool-batch
             confirms pending rewrites by containment in the model-visible
             tool_result (PostToolBatch); prints nothing.
@@ -51,7 +63,7 @@ shims over this module.
 from __future__ import annotations
 
 MODES = ("record", "response", "session-start", "subagent-start",
-         "post-tool-use", "post-tool-batch", "pre-compact")
+         "post-tool-use", "post-tool-batch", "pre-compact", "pre-tool-use")
 # Modes that print additionalContext (P1-7); every other mode prints nothing.
 INJECT_MODES = ("session-start", "subagent-start")
 
@@ -212,6 +224,39 @@ def _marker_tokens(text: str) -> int:
     return policy_state.heuristic_counter("\n".join(lines))[0] if lines else 0
 
 
+def pre_tool_use(payload, host_version=None, environ=None, python=None,
+                 entry=None) -> bytes:
+    """The PreToolUse rewrite to the wrapper (prewrap.py), or b'' (no change).
+
+    Only for Bash, with the compress hook and TOKENME_COMPRESS_PRE on, the
+    host at or above MIN_HOST_VERSION, the P3-4 gate passed and a wrappable
+    command. Every other tool_input field is kept (updatedInput replaces the
+    whole object). No permissionDecision is ever returned.
+    """
+    import os
+    import sys
+    from tokenme import hostcaps
+    from tokenme.compress import policy_state, prewrap
+    if not isinstance(payload, dict) or payload.get("tool_name") != "Bash":
+        return b""
+    if not (policy_state.hook_enabled(environ) and prewrap.enabled(environ)):
+        return b""
+    if hostcaps.version_ok(host_version) is not True or not policy_state.offline_gate_passed():
+        return b""
+    tool_input = payload.get("tool_input")
+    if not isinstance(tool_input, dict) or tool_input.get("run_in_background"):
+        return b""
+    new = prewrap.rewrite(str(tool_input.get("command") or ""),
+                          python or sys.executable,
+                          entry or os.path.abspath(__file__))
+    if new is None:
+        return b""
+    import json
+    return json.dumps({"hookSpecificOutput": {
+        "hookEventName": "PreToolUse",
+        "updatedInput": dict(tool_input, command=new)}}).encode("utf-8")
+
+
 def post_tool_use(payload, host_version=None, environ=None) -> bytes:
     """Compress one Bash success result; returns the stdout bytes (b'' = none).
 
@@ -246,7 +291,7 @@ def post_tool_use(payload, host_version=None, environ=None) -> bytes:
                 reason = "skipped_deadline"
             elif not res.applied:
                 reason = "skipped_passthrough"
-            elif not policy_state.kind_enabled(res.kind):
+            elif not policy_state.kind_enabled(policy_state.base_kind(res.kind)):
                 reason = "skipped_kind_demoted"
             elif not policy_state.accept(
                     res.raw_tokens, res.out_tokens,
@@ -299,7 +344,8 @@ def _record_pending(payload, sid, command, resp, res) -> None:
                   "chars": len(resp["stdout"]), "kept_chars": len(res.text),
                   "elapsed_ms": round(res.elapsed_ms, 3),
                   "observed_by": "hook:PostToolUse"})
-    _observe(sid, command, {"id": tid, "kind": res.kind, "recall_id": res.recall_id})
+    _observe(sid, command, {"id": tid, "kind": policy_state.base_kind(res.kind),
+                            "recall_id": res.recall_id})
 
 
 def _observe(sid, command, transform) -> None:
@@ -548,6 +594,11 @@ def run(mode, root=None, host_version=None) -> None:
         payload = _hook.read_payload()
         if payload is None:
             return
+        if mode == "pre-tool-use":
+            out = pre_tool_use(payload, host_version)
+            if out:
+                _write_stdout(out)
+            return
         if mode == "post-tool-use":
             out = post_tool_use(payload, host_version)
             if out:
@@ -570,10 +621,49 @@ def run(mode, root=None, host_version=None) -> None:
         pass
 
 
+def _run_wrapper(root) -> int:
+    """`entry.py run -- argv...`: the PreToolUse wrapper. Unlike the hook
+    modes it must return the command's exit code, and it runs the command
+    even when TokenMe itself cannot be imported."""
+    import subprocess
+    import sys
+    argv = sys.argv[2:]
+    merge = argv[:1] == ["--merge"]
+    if merge:
+        argv = argv[1:]
+    if argv[:1] == ["--"]:
+        argv = argv[1:]
+    if not argv:
+        return 2
+    try:
+        if root and root not in sys.path:
+            sys.path.append(root)
+        from tokenme.compress import prewrap
+    except BaseException:   # noqa: BLE001 - still run the command, raw
+        import shutil
+        try:
+            return subprocess.call([shutil.which(argv[0]) or argv[0]] + argv[1:])
+        except OSError:
+            return 127
+    return prewrap.run(argv, merge=merge)
+
+
 def _main() -> None:
     try:
         import os
         import sys
+        if len(sys.argv) > 1 and sys.argv[1] == "run":
+            root = os.path.dirname(os.path.dirname(os.path.dirname(
+                os.path.abspath(__file__))))
+            if sys.path and os.path.abspath(sys.path[0] or ".") ==                     os.path.dirname(os.path.abspath(__file__)):
+                sys.path.pop(0)
+            try:
+                code = _run_wrapper(root)
+            except BaseException:   # noqa: BLE001
+                code = 1
+            sys.stdout.flush()
+            sys.stderr.flush()
+            os._exit(code if isinstance(code, int) and 0 <= code < 256 else 1)
         mode = sys.argv[1] if len(sys.argv) > 1 else ""
         host_version = sys.argv[2] if len(sys.argv) > 2 else None
         # <root>/tokenme/hooks/entry.py -> <root>

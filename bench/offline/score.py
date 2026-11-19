@@ -47,8 +47,9 @@ from tokenme import estimate, hostcaps  # noqa: E402
 
 ARMS = ("raw", "tail-20", "head-60", "lm-head", "lm-tail", "lm-headtail", "rtk", "tokenme")
 LENGTH_MATCHED = ("lm-head", "lm-tail", "lm-headtail")
-# Opt-in arm (not in ARMS, so it never enters the gate): the digest level.
-DIGEST_ARM = "tokenme-digest"
+# The "tokenme" arm runs the product default level (digest since it became the
+# default). Opt-in reference arm, not in ARMS, so it never enters the gate:
+SAFE_ARM = "tokenme-safe"
 DETERMINISM_RUNS = 3
 
 
@@ -225,8 +226,8 @@ def score(corpus_dir=corpus.HELDOUT_DIR, arms=ARMS, extra_arms=None):
                     out, st = run_rtk(rtk_bin, text, item["command"])
                 elif arm == "tokenme":
                     out, st = tm_out, tm_status
-                elif arm == DIGEST_ARM:
-                    out, st = run_tokenme(item, text, homes[0], level="digest")
+                elif arm == SAFE_ARM:
+                    out, st = run_tokenme(item, text, homes[0], level="safe")
                 else:
                     raise ValueError("unknown arm %s" % arm)
                 rows.append(score_row(arm, item, text, out, st, raw_tok))

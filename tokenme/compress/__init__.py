@@ -84,7 +84,8 @@ def compress(raw, command: str = "", exit_code: Optional[int] = None, *,
               persist=persist, home=home)
     if _digest.level(level) != "digest":
         return _compress_level(raw, command, exit_code, level="safe", **kw)
-    d = _compress_level(raw, command, exit_code, level="digest", **kw)
+    d = _compress_level(raw, command, exit_code, level="digest",
+                        digest_explicit=_digest.explicit(level), **kw)
     if not d.applied or not d.kind.startswith("digest:"):
         return d
     s = _compress_level(raw, command, exit_code, level="safe", **kw)
@@ -97,7 +98,8 @@ def _compress_level(raw, command: str = "", exit_code: Optional[int] = None, *,
                     host_event: Optional[str] = None, host_cap_chars: Optional[int] = None,
                     token_counter: Optional[Callable] = None, stream: str = "stdout",
                     kinds: Optional[Iterable[str]] = None, kind: Optional[str] = None,
-                    persist: bool = True, home=None, level: str = "safe") -> Result:
+                    persist: bool = True, home=None, level: str = "safe",
+                    digest_explicit: bool = True) -> Result:
     """Compress one command output. Never raises; on any doubt returns raw.
 
     raw is str or bytes (invalid UTF-8 survives via surrogateescape).
@@ -108,7 +110,7 @@ def _compress_level(raw, command: str = "", exit_code: Optional[int] = None, *,
     (kinds.enabled()); kind forces one (tests). persist=False never writes
     the recall store (lossy candidates then stay raw). home overrides
     TOKENME_HOME for the recall store. level is 'safe' (default) or
-    'digest' (digest.py; default from TOKENME_COMPRESS_LEVEL).
+    'digest' (digest.py); unset means TOKENME_COMPRESS_LEVEL, else digest.
     """
     t0 = time.perf_counter()
     raw_bytes, text = _decode(raw)
@@ -138,7 +140,8 @@ def _compress_level(raw, command: str = "", exit_code: Optional[int] = None, *,
         code, failure_mode, _how = infer_exit(cmd, exit_code, host_event)
         state["exit"], state["failure_mode"] = code, failure_mode
         k = kind or cmd.kind
-        use_digest = _digest.level(level) == "digest" and _digest.applies(k, cmd)
+        use_digest = (_digest.level(level) == "digest"
+                      and _digest.applies(k, cmd, digest_explicit))
         if not use_digest:
             if k in PASSTHROUGH_KINDS or k not in _kinds.KINDS:
                 return passthrough("kind:%s" % k, k)

@@ -85,3 +85,70 @@ independent corpus**. It is fresh but not blind.
   
   An arm whose mechanism never engaged is reported as such.
 - **Exclusions:** none. Errors and timeouts count as failures.
+
+## Round 2 (fixed before round 2 ran)
+
+### What changed
+
+- **TokenMe:** the digest level is the product default. `git diff` is
+  digested only when the level is asked for explicitly. The `tokenme` arm
+  runs the default level.
+- **New competitor, squeez:** `claudioemmanuel/squeez` at `f2c6184`
+  (v1.49.3), built from source. Its own `hooks/*.sh` are registered for
+  PreToolUse, SessionStart and PostToolUse, with per-cell `HOME`,
+  `USERPROFILE` and `SQUEEZ_DIR`.
+- **New competitor, token-optimizer:** `alexgreensh/token-optimizer` at
+  `bbf3b8c` (v5.13.73).
+  - **Real-command comparison only.** It is scored through its own Bash
+    compressor, `bash_compress.compress`, called in-process.
+  - **No agentic sessions.** In the round-2 smoke test its SessionStart
+    health step wrote the real `~/.claude/settings.json`, despite per-cell
+    `HOME`, `USERPROFILE` and `CLAUDE_CONFIG_DIR`. That file was restored
+    from a hash-verified copy, and the arm is disabled.
+- **4 bulky-output tasks:** `tasks_bulky.py` adds t9 to t12. The prompt
+  names the command, so the full output reaches the model.
+
+### Design
+
+- 6 arms (baseline, tokenme, rtk, squeez, ponytail, caveman) × 12 tasks ×
+  k = 3, so 216 sessions.
+- Fresh output directory; round-1 cells are not reused.
+- Same decision rule as round 1, with one addition: an arm whose mechanism
+  never fired cannot be labelled "saves".
+- The real-command comparison adds the squeez and token-optimizer arms.
+
+### Analysis split
+
+- **Bulky family:** tasks t9 to t12, reported separately.
+- **Round-1 families:** reported as before.
+
+## Round 3 (fixed before round 3 ran)
+
+### What changed in TokenMe since round 2
+
+Both changes answer gaps that round 2 found.
+
+- **Failing output is compressed too.**
+  - What it is: an opt-in PreToolUse wrapper, `--compress-pre` with
+    `TOKENME_COMPRESS_PRE=1`.
+  - What it wraps: plain pytest or cargo test runs, including Claude Code's
+    own `cd "<dir>" && ... 2>&1` frame.
+  - It never returns a `permissionDecision`.
+  - The arm is `tokenme_pre`.
+- **The secret gate's `key_value` class is narrower.**
+  - The key word must be a whole identifier part: `tiktoken` and `tokenme`
+    no longer match.
+  - Every credential key in the tests is still flagged.
+
+### Design
+
+- 4 arms (baseline, tokenme_pre, rtk, squeez) × the 4 bulky tasks t9 to t12
+  × k = 3, so 48 sessions, in a fresh output directory.
+- ponytail and caveman are left out, because round 2 found no compression
+  effect from them on these tasks.
+- The real-command comparison is rerun with all five tool arms.
+
+### Caveat
+
+These fixes were made after round 2 showed the gaps, so round 3 is post-hoc
+for TokenMe on these 4 tasks. Only a fresh, sealed task set can confirm it.

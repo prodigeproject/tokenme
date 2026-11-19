@@ -4,7 +4,8 @@
 
 ### Added
 
-- **Compressor digest level (opt-in).** `tokenme compress --level digest`
+- **Compressor digest level (opt-in at first; the default since the
+  change below).** `tokenme compress --level digest`
   (or `TOKENME_COMPRESS_LEVEL=digest`; library `compress(..., level=)`)
   rewrites git log, grep/rg, `ls -l`, pytest, cargo test and git diff output
   into a compact summary, new module `tokenme/compress/digest.py`.
@@ -20,6 +21,62 @@
     part of `ARMS`, so it never enters the P3-4 gate.
   - Exploratory numbers are in `benchmark/compress_dev/DIGEST.md`.
   - Tests: `tests/compress/test_digest.py`.
+
+### Added (round 3)
+
+- **Failing test output is compressed too (opt-in).**
+  - **Why:** Claude Code sends a failing Bash call on `PostToolUseFailure`,
+    which no hook can rewrite.
+  - **How:** `tokenme print-hooks --compress --compress-pre` adds a
+    PreToolUse entry. With `TOKENME_COMPRESS_PRE=1` it routes a plain
+    pytest or cargo test command, including Claude Code's
+    `cd "<dir>" && ... 2>&1` frame, through `entry.py run --`
+    (`tokenme/compress/prewrap.py`).
+  - **What the wrapper does:** it runs the command, prints its stdout
+    compressed at the default level, passes stderr through and keeps the exit
+    code. Raw stays in the recall store.
+  - **No approval:** the hook never returns a `permissionDecision`, so
+    Claude Code's permission rules see the wrapped command.
+  - **Still gated:** it stays behind the P3-4 gate.
+  - **Security policy:** this is a reviewed, narrow exception to the P0-6
+    invariants (`docs/THREAT_MODEL.md`). It is pinned by sensitivity tests
+    and two seeded mutants.
+  - **Tests:** `tests/compress/test_prewrap.py`.
+
+### Changed
+
+- **The secret gate's `key_value` class is narrower.**
+  - **Before:** `tiktoken`, `tokenme`, `TOKENME_HOME` and `tokenizer`
+    matched as a "token" key, as did a grep line `app/tokens.py:12:...` and
+    an ARN part `...:secret:name`. These refused whole real `rg` and diff
+    outputs.
+  - **Now:** the key word must be a whole identifier part. `DB_PASSWORD`,
+    `api_token`, `accessToken`, `slackToken` and a secret inside a grep line
+    (`app/config.py:7:TOKEN=...`) are still flagged.
+  - **Tests:** `tests/compress/test_redact.py`.
+- **The compressor's default level is now `digest`** (was `safe`).
+  - `--level safe` or `TOKENME_COMPRESS_LEVEL=safe` restores the old
+    behaviour. An unknown level value means the default.
+  - git diff is digested only on an explicit `--level digest`, because a
+    digest is not a patch `git apply` accepts.
+  - Harm tracking and auto-demotion key a digest result on its base kind,
+    so a harmful `digest:pytest` demotes `pytest` at both levels.
+  - The offline scorer's `tokenme` arm now runs the default level, with
+    `tokenme-safe` as the reference arm.
+  - The tests that pin the safe level's contracts run with
+    `TOKENME_COMPRESS_LEVEL=safe`.
+  - Exploratory evidence: `benchmark/h2h_claude/REPORT.md` (round 2). The
+    compress hook itself stays behind the P3-4 gate.
+
+### Fixed
+
+- **`git log --stat` keeps every changed path.** The safe level used to
+  elide stat file lines together with message bodies, and the digest level
+  listed at most 12 paths per commit. Both were recallable but invisible to
+  the model. Now the safe level keeps every stat line verbatim (new anchor
+  class `stat_line`), and the digest lists every path and treats each one
+  as a must-survive fact. Found by the head-to-head in
+  `benchmark/h2h_claude/REPORT.md`.
 
 ### Retractions
 

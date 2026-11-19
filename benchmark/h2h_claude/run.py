@@ -28,8 +28,20 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import tasks as T  # noqa: E402
+import tasks_bulky as TB  # noqa: E402
 
-ARMS = ("baseline", "tokenme", "tokenme_digest", "rtk", "ponytail", "caveman")
+ALL_TASKS = T.TASKS + TB.TASKS
+# Round 2: "tokenme" runs the product default level (digest). Round 1 arms
+# ("tokenme_digest") stay accepted so its cells can still be rescored.
+ARMS = ("baseline", "tokenme", "rtk", "squeez", "ponytail", "caveman")
+
+
+def _sbx_home(sandbox):
+    """A per-cell home for hook processes that would otherwise write under the
+    real ~/.claude (squeez state, token-optimizer's settings.json writes)."""
+    h = os.path.join(sandbox, "home")
+    os.makedirs(os.path.join(h, ".claude", "squeez"), exist_ok=True)
+    return h
 PY = os.path.join(ROOT, ".venv", "Scripts", "python.exe")
 CLAUDE = shutil.which("claude")
 
@@ -42,9 +54,10 @@ def arm_setup(arm, vendor, sandbox):
     """(extra claude args, settings dict, extra env) for one arm."""
     env, args = {}, []
     settings = {"hooks": {}}
-    if arm in ("tokenme", "tokenme_digest"):
+    if arm in ("tokenme", "tokenme_digest", "tokenme_pre"):
         tm = os.path.join(vendor, "tokenme_bench")
-        out = subprocess.run([PY, "-m", "tokenme", "print-hooks", "--compress",
+        pre = ["--compress-pre"] if arm == "tokenme_pre" else []
+        out = subprocess.run([PY, "-m", "tokenme", "print-hooks", "--compress"] + pre + [
                               "--host-version", vendor_claude_version(),
                               "--hooks-dir", os.path.join(tm, "tokenme", "hooks"),
                               "--shell", "powershell"],
@@ -53,12 +66,43 @@ def arm_setup(arm, vendor, sandbox):
         env.update({"TOKENME_HOME": os.path.join(sandbox, "tmhome"), "TOKENME_COMPRESS": "bash"})
         if arm == "tokenme_digest":
             env["TOKENME_COMPRESS_LEVEL"] = "digest"
+        if arm == "tokenme_pre":
+            # round 3: the PreToolUse wrapper also compresses failing output
+            env["TOKENME_COMPRESS_PRE"] = "1"
     elif arm == "rtk":
         rtk = os.path.join(vendor, "bin", "rtk.exe")
         settings = {"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [
             {"type": "command", "command": "'%s' hook claude" % rtk.replace("\\", "/")}]}]}}
         env.update({"RTK_DB_PATH": os.path.join(sandbox, "rtk.db"),
                     "PATH": os.path.join(vendor, "bin") + os.pathsep + os.environ["PATH"]})
+    elif arm == "squeez":
+        h = _sbx_home(sandbox)
+        # skip squeez's once-a-day network update check inside the sandbox
+        with open(os.path.join(h, ".claude", "squeez", ".update-check-ts"), "w") as fh:
+            fh.write(str(int(time.time())))
+        hooks = os.path.join(vendor, "squeez", "hooks").replace("\\", "/")
+        hp = h.replace("\\", "/")
+
+        def cmd(script):
+            return "HOME='%s' USERPROFILE='%s' bash '%s/%s'" % (hp, hp, hooks, script)
+        settings = {"hooks": {
+            "PreToolUse": [{"matcher": "Bash|Read|Grep|Glob|Agent|Task",
+                            "hooks": [{"type": "command", "command": cmd("pretooluse.sh")}]}],
+            "SessionStart": [{"hooks": [{"type": "command", "command": cmd("session-start.sh")}]}],
+            "PostToolUse": [{"hooks": [{"type": "command", "command": cmd("posttooluse.sh")}]}]}}
+        sq = os.path.join(vendor, "sqbin")
+        env.update({"SQUEEZ_BIN": os.path.join(sq, "squeez.exe").replace("\\", "/"),
+                    "SQUEEZ_DIR": os.path.join(h, ".claude", "squeez"),
+                    "PATH": sq + os.pathsep + os.environ["PATH"]})
+    elif arm == "token_optimizer":
+        # Not used in round 2: its SessionStart health step wrote the real
+        # ~/.claude/settings.json despite the per-cell HOME/CLAUDE_CONFIG_DIR
+        # below (REPORT.md, Threats). Kept only so round-2 smoke cells rescore.
+        raise RuntimeError("token_optimizer agentic arm disabled: it escapes the sandbox")
+        # plugin copy whose hook commands export a sandbox HOME/CLAUDE_CONFIG_DIR
+        # first (prepare_vendor.py); its logic is unchanged
+        env["H2H_SBX_HOME"] = _sbx_home(sandbox).replace("\\", "/")
+        args += ["--plugin-dir", os.path.join(vendor, "token-optimizer")]
     elif arm == "ponytail":
         args += ["--plugin-dir", os.path.join(vendor, "ponytail")]
     elif arm == "caveman":
@@ -222,7 +266,7 @@ def main(argv=None):
     ap.add_argument("--timeout", type=int, default=900)
     a = ap.parse_args(argv)
     arms = a.arms.split(",")
-    tasks = [t for t in T.TASKS if not a.tasks or t["id"] in a.tasks.split(",")]
+    tasks = [t for t in ALL_TASKS if not a.tasks or t["id"] in a.tasks.split(",")]
     # interleave arms within each task/rep so drift hits every arm alike
     jobs = [(arm, t, r) for r in range(a.k) for t in tasks for arm in arms]
     rows = []

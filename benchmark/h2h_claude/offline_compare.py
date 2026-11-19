@@ -1,7 +1,7 @@
-"""Deterministic tool-output comparison: raw vs RTK vs TokenMe (safe, digest).
+"""Deterministic tool-output comparison: raw vs TokenMe, RTK, squeez, token-optimizer.
 
-usage: python benchmark/h2h_claude/offline_compare.py --rtk RTK.EXE --index DIR/index.tsv
-           --repos name=path,... [--out FILE]
+usage: python benchmark/h2h_claude/offline_compare.py --rtk RTK.EXE --squeez SQUEEZ.EXE
+           --token-optimizer DIR --index DIR/index.tsv --repos name=path,... [--out FILE]
 
 For each capture command (index.tsv: id<TAB>exit<TAB>command; the id's prefix
 before the first '_' names the repo, or a path given with --repos):
@@ -10,7 +10,15 @@ before the first '_' names the repo, or a path given with --repos):
 * rtk    ask RTK's own Claude Code hook (`rtk hook claude`) how it would rewrite
          the command, then run the rewritten command in the same repo. That is
          exactly what the RTK arm does inside Claude Code. No rewrite: raw.
-* tokenme / tokenme-digest   tokenme.compress on raw (exit code known, no host cap)
+* squeez the same with squeez's own PreToolUse hook (`squeez hook pre-tool-use`),
+         which rewrites a command to `squeez wrap '<command>'`; run in a temp
+         HOME / SQUEEZ_DIR
+* token-optimizer  its own Bash compressor, bash_compress.compress(command,
+         stdout, exit code), called in-process on raw. Its Claude Code hooks are
+         not used here: in this harness they wrote the real ~/.claude
+         (see REPORT.md, Threats)
+* tokenme        tokenme.compress on raw at the default level (digest)
+* tokenme-safe   the same at the safe level (exit code known, no host cap)
 
 Facts are extracted from raw by a neutral extractor written for this
 comparison. It was written before scoring and is not TokenMe's own digest
@@ -56,6 +64,36 @@ def run(cmd, cwd, env=None):
     p = subprocess.run([BASH, "-c", cmd], cwd=cwd, capture_output=True, env=env,
                        timeout=300)
     return p.stdout.decode("utf-8", "replace"), p.returncode
+
+
+def squeez_rewrite(squeez, cmd, env):
+    """The command squeez's own PreToolUse hook would run instead, or None."""
+    payload = json.dumps({"hook_event_name": "PreToolUse", "tool_name": "Bash",
+                          "tool_input": {"command": cmd}, "session_id": "offline"})
+    p = subprocess.run([squeez, "hook", "pre-tool-use"], input=payload.encode(),
+                       capture_output=True, timeout=30, env=env)
+    try:
+        out = json.loads(p.stdout.decode("utf-8", "replace") or "{}")
+        return out["hookSpecificOutput"]["updatedInput"]["command"]
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
+_TO = None
+
+
+def token_optimizer(toroot, cmd, raw, rc):
+    """token-optimizer's own Bash compressor (bash_compress.compress), called
+    in-process: no hooks, no settings writes. Its hook passes the same
+    arguments (command, stdout, exit code)."""
+    global _TO
+    if _TO is None:
+        sys.path.insert(0, os.path.join(toroot, "skills", "token-optimizer", "scripts"))
+        import bash_compress as _TO  # noqa: N811
+    try:
+        return _TO.compress(cmd, raw, rc, "")
+    except Exception:  # noqa: BLE001 - its hook fails open the same way
+        return raw
 
 
 def rtk_rewrite(rtk, cmd):
@@ -177,7 +215,7 @@ def score_out(core, full, out):
     return kc, kf
 
 
-ARMS = ("rtk", "tokenme", "tokenme-digest")
+ARMS = ("tokenme", "tokenme-safe", "rtk", "squeez", "token-optimizer")
 
 
 def summarize(rows, max_raw_tok=200000):
@@ -214,6 +252,9 @@ def main(argv=None):
     ap.add_argument("--rtk")
     ap.add_argument("--index")
     ap.add_argument("--repos", help="prefix=path,...")
+    ap.add_argument("--squeez", help="squeez binary (its PreToolUse rewrite is run)")
+    ap.add_argument("--token-optimizer", dest="token_optimizer",
+                    help="token-optimizer checkout (its bash_compress.compress is called)")
     ap.add_argument("--out")
     ap.add_argument("--resummarize", help="only recompute the summary of an existing --out file")
     a = ap.parse_args(argv)
@@ -227,6 +268,14 @@ def main(argv=None):
         return
     repos = dict(kv.split("=", 1) for kv in a.repos.split(","))
     home = tempfile.mkdtemp(prefix="tm-offcmp-")
+    sqhome = os.path.join(home, "sqhome")
+    os.makedirs(os.path.join(sqhome, ".claude", "squeez"), exist_ok=True)
+    sq_env = dict(os.environ, HOME=sqhome, USERPROFILE=sqhome,
+                  SQUEEZ_DIR=os.path.join(sqhome, ".claude", "squeez"),
+                  SQUEEZ_BIN=(a.squeez or "").replace("\\", "/"),
+                  PATH=os.path.dirname(a.squeez or ".") + os.pathsep + os.environ["PATH"])
+    for k in ("HOME", "USERPROFILE"):
+        os.environ[k] = os.path.join(home, "tohome")   # token-optimizer imports read these
     env = dict(os.environ, RTK_DB_PATH=os.path.join(home, "rtk.db"),
                PATH=os.path.dirname(a.rtk) + os.pathsep + os.environ["PATH"])
     rows = []
@@ -244,13 +293,17 @@ def main(argv=None):
             continue
         rw = rtk_rewrite(a.rtk, cmd)
         rtk_out, rtk_rc = run(rw, cwd, env) if rw else (raw, rc)
+        sw = squeez_rewrite(a.squeez, cmd, sq_env) if a.squeez else None
+        sq_out, _ = run(sw.replace("\\", "/"), cwd, sq_env) if sw else (raw, rc)
+        to_out = token_optimizer(a.token_optimizer, cmd, raw, rc) if a.token_optimizer else raw
         core, full = facts(cmd, raw)
         raw_tok = tc.count_tokens(raw)[0]
         row = {"item": "item_%02d" % n, "program": " ".join(cmd.split()[:2]) if cmd.startswith(
             ("git", "cargo")) else cmd.split()[0], "exit": rc, "raw_tok": raw_tok,
             "facts_core": len(core), "facts_full": len(full), "arms": {}}
-        outs = {"raw": (raw, False), "rtk": (rtk_out, False)}
-        for lvl, name in (("safe", "tokenme"), ("digest", "tokenme-digest")):
+        outs = {"raw": (raw, False), "rtk": (rtk_out, False), "squeez": (sq_out, False),
+                "token-optimizer": (to_out, False)}
+        for lvl, name in ((None, "tokenme"), ("safe", "tokenme-safe")):
             r = tc.compress(raw, cmd, rc, home=home, level=lvl)
             outs[name] = (r.text if r.applied else raw, bool(r.applied and r.lossy))
         for name, (out, recallable) in outs.items():
@@ -260,6 +313,7 @@ def main(argv=None):
                                  if raw_tok else 0.0, "core_kept": kc, "full_kept": kf,
                                  "recall_store": recallable}
         print("   done in %.1fs" % (time.time() - t0), file=sys.stderr, flush=True)
+        row["squeez_rewritten"] = bool(sw)
         row["rtk_rewritten"] = bool(rw)
         row["rtk_rc_changed"] = bool(rw) and rtk_rc != rc
         rows.append(row)

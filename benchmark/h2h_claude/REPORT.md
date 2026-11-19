@@ -1,10 +1,226 @@
-# TokenMe vs RTK, ponytail and caveman: strict head-to-head (exploratory)
+# TokenMe vs RTK, squeez, token-optimizer, ponytail and caveman: strict head-to-head (exploratory)
 
 > **Status: exploratory.** Every result here comes from one machine, one
 > model, k = 3, and a task pack the TokenMe side wrote. The tasks are fresh
 > but not blind. None of it is a confirmatory claim. The protocol was fixed
 > before the full run (`PROTOCOL.md`); every deviation is listed under
 > "Threats".
+
+## Round 3 (latest, post-hoc for TokenMe)
+
+Round 3 is pre-registered in `PROTOCOL.md`. It measures two TokenMe changes
+that answer gaps found in round 2:
+
+- **Failing output is now compressed.** An opt-in PreToolUse wrapper
+  (`--compress-pre`) routes plain pytest and cargo test runs through
+  `entry.py run --`. It never returns a `permissionDecision`.
+- **The secret gate's `key_value` class is narrower.**
+
+Both changes were made **after** round 2 showed the gaps, so round 3 is
+post-hoc for TokenMe on these 4 tasks. Exploratory.
+
+### Agentic, bulky-output tasks (48 sessions, exploratory)
+
+The setup was 4 arms × t9 to t12 × k = 3, all 48 sessions passed, and the
+baseline was fresh. The CI is over 4 tasks. Exploratory.
+<!-- evidence: benchmark/h2h_claude/results/agentic_r3_bulky.json#arms class=exploratory -->
+
+| arm | Δ cost (95% CI) | Δ output tokens | tool results rewritten |
+|---|---|---:|---|
+| tokenme + wrapper | **-26.5% [-40.3, -12.3]** | -21.3% | **12/12 cells** |
+| rtk | -15.7% [-32.5, +1.0] | +9.6% | 6/12 cells |
+| squeez | -3.6% [-34.8, +48.6] | +24.3% | 12/12 cells |
+
+Per task, cost against baseline (exploratory):
+<!-- evidence: benchmark/h2h_claude/results/agentic_r3_bulky.json#arms.tokenme_pre.vs_baseline_cost_usd_pct.per_task class=exploratory -->
+
+- **pytest (failing, exploratory):** TokenMe went from +0.7% in round 2 to **-20.4%**.
+  RTK was -21.3% and squeez -20.0%. In one inspected session, the model saw
+  1,010 characters instead of 10,040 and still answered correctly.
+- **git log --stat:** TokenMe -34.0%, squeez -31.5%, RTK +1.5%.
+- **ls -la:** TokenMe -46.7%, RTK -43.4%, squeez -38.2%.
+- **rg:** TokenMe -5.1%, RTK +0.4%, squeez +75.2%. squeez's collapse again
+  led the model to re-run the command.
+<!-- evidence: benchmark/h2h_claude/results/agentic_r3_bulky.json#arms class=exploratory -->
+
+### Real commands, after the secret-gate change (exploratory)
+
+These are the same 32 commands. Exploratory.
+<!-- evidence: benchmark/h2h_claude/results/offline_r3.json#summary.under_20k_tokens class=exploratory -->
+
+| 24 items under 20k tokens | saved | core recall | fact-safe saved | lossy items |
+|---|---:|---:|---:|---:|
+| tokenme | 42.3% | 100.0% | **42.3%** | **0** |
+| token-optimizer | 50.1% | 93.8% | 34.8% | 2 |
+| rtk | 54.4% | 53.8% | 28.1% | 6 |
+| squeez | 87.1% | 15.6% | 1.6% | 17 |
+
+The secret-gate change moved little on this machine (exploratory):
+
+- One more rg output is now compressed (exploratory).
+- The large rg and diff outputs that are still refused hold
+  secret-shaped test fixtures, so refusing them is correct.
+- Those outputs are also over Claude Code's inline cap.
+
+On all 32 items (exploratory), token-optimizer still leads on fact-safe saving: 26.7%
+against 8.3%.
+<!-- evidence: benchmark/h2h_claude/results/offline_r3.json#summary.all class=exploratory -->
+
+### Security note (exploratory)
+
+- **The wrapper is an exception to the P0-6 invariants, approved by the
+  owner.** It is narrow:
+  - only the shapes `test_invariants.wrapper_rewrite_ok` accepts;
+  - `subprocess` only inside `prewrap.run` and `entry._run_wrapper`;
+  - two seeded mutants must be killed.
+- **Permission rules apply to the wrapped command.** An allow rule for
+  `pytest` does not match it, so the user is prompted instead.
+- **The wrapped command's stdout appears when it ends** and is not
+  streamed.
+
+---
+
+# Round 2
+
+## Round 2
+
+Round 2 is pre-registered in `PROTOCOL.md`. It changes three things:
+
+- TokenMe's digest level became the product default.
+- Two competitors were added:
+  - **squeez**, claudioemmanuel/squeez f2c6184 (v1.49.3), with its own
+    hooks;
+  - **token-optimizer**, alexgreensh/token-optimizer bbf3b8c (v5.13.73).
+- Four tasks with bulky output were added (t9 to t12).
+
+The setup was:
+
+- **Agentic run:** 216 Claude Code sessions, 6 arms × 12 tasks × 3
+  replicates, model alias `sonnet`. All 216 passed.
+- **Real-command comparison:** 32 commands. It covers token-optimizer as
+  well: through its own Bash compressor, called in-process.
+
+Exploratory throughout. The tasks are not blind, and the bulky family has
+only 4 tasks.
+
+### Agentic, bulky-output tasks (t9 to t12, exploratory)
+
+The prompt names a command whose full output reaches the model: pytest with
+300 tests, `git log --stat` over 60 commits, `ls -la` over 260 files, and
+`rg` with 118 matches. Δ is against baseline, with a 95% bootstrap CI over
+**4 tasks**, so the intervals are wide. Exploratory.
+<!-- evidence: benchmark/h2h_claude/results/agentic_r2_bulky.json#arms class=exploratory -->
+
+| arm | pass | Δ cost (95% CI) | Δ output tokens | tool results rewritten |
+|---|---:|---|---:|---|
+| tokenme (digest default) | 12/12 | -23.4% [-44.6, -2.2] | -27.9% | 9/12 cells |
+| rtk | 12/12 | -21.5% [-42.1, -5.0] | -11.3% | 6/12 cells (10,425 tokens saved) |
+| squeez | 12/12 | -6.1% [-41.8, +47.2] | +4.1% | 12/12 cells |
+| caveman | 12/12 | -9.7% [-22.8, +3.3] | -30.2% | — |
+| ponytail | 12/12 | -3.5% [-16.9, +9.9] | -21.8% | — |
+
+Per task, cost against baseline (exploratory):
+<!-- evidence: benchmark/h2h_claude/results/agentic_r2_bulky.json#arms.tokenme.vs_baseline_cost_usd_pct.per_task class=exploratory -->
+
+- **git log --stat (exploratory):** TokenMe -35.0%, squeez -27.1%, RTK -13.5%.
+- **ls -la:** TokenMe -54.3%, RTK -51.6%, squeez -49.0%. caveman and
+  ponytail, which compress nothing, also came in at -27% and -23% here, so
+  part of this gap is run-to-run noise.
+- **pytest (failing):** RTK -21.5%, squeez -20.4%, TokenMe **+0.7%**.
+  TokenMe never touches it, because a failing command reaches Claude Code's
+  `PostToolUseFailure` event, which a hook cannot rewrite. RTK and squeez
+  rewrite the command before it runs, at PreToolUse. This is TokenMe's
+  largest gap.
+- **rg:** TokenMe -5.0%, RTK +0.4%, squeez **+72.0%**. squeez collapsed the
+  matches per file, and the model then re-ran raw `rg` to get the lines.
+<!-- evidence: benchmark/h2h_claude/results/agentic_r2_bulky.json#arms.squeez.vs_baseline_cost_usd_pct.per_task class=exploratory -->
+
+### Agentic, round-1 tasks (t1 to t8, exploratory)
+
+On the 8 round-1 tasks, outputs are small. Δ cost against baseline, with a
+95% CI over 8 tasks. Exploratory: run-to-run noise was about ±5% in round
+1's A/A arm.
+<!-- evidence: benchmark/h2h_claude/results/agentic_r2_base.json#arms class=exploratory -->
+
+| arm | Δ cost (95% CI) | verdict |
+|---|---|---|
+| tokenme | +0.5% [-2.6, +3.8] | no detectable difference |
+| rtk | -4.6% [-8.8, -1.1] | borderline (inside the round-1 noise band) |
+| squeez | +15.1% [-6.0, +50.5] | no detectable difference |
+| ponytail | +8.9% [+5.4, +12.6] | costs more |
+| caveman | +2.2% [-3.5, +9.8] | no detectable difference |
+
+### Real commands, five tools (exploratory)
+
+These are the same 32 live commands with the neutral fact extractor.
+**Recall stores are not counted as kept**, for TokenMe (`tokenme recall`)
+or squeez (`squeez_retrieve`). Both can restore raw, but the model must
+first decide to ask. Exploratory, one machine.
+<!-- evidence: benchmark/h2h_claude/results/offline_r2.json#summary.under_20k_tokens class=exploratory -->
+
+| 24 items under 20k tokens | saved | core recall | fact-safe saved | lossy items |
+|---|---:|---:|---:|---:|
+| tokenme (digest default) | 41.9% | 100.0% | **41.9%** | **0** |
+| token-optimizer | 50.1% | 93.5% | 34.9% | 2 |
+| rtk | 54.5% | 53.6% | 28.1% | 6 |
+| tokenme safe | 18.7% | 97.1% | 11.7% | 1 |
+| squeez | 87.2% | 15.5% | 1.6% | 17 |
+
+On all 32 items, the picture changes (exploratory):
+<!-- evidence: benchmark/h2h_claude/results/offline_r2.json#summary.all class=exploratory -->
+
+- **token-optimizer leads on fact-safe saving (exploratory): 25.5% against 8.4% for
+  TokenMe.** It shrank the large diffs by 97.7% and kept every changed path,
+  but only 47.8% of the full facts.
+- **TokenMe passes large rg and diff outputs through raw.** Its secret gate
+  refuses source lines such as `token = ...`, and its default no longer
+  digests diffs.
+- **squeez saves the most (84.7%) but keeps 5.7% of core facts.** It
+  replaces most output with a summary and a stash key.
+<!-- evidence: benchmark/h2h_claude/results/offline_r2.json#summary.by_program class=exploratory -->
+
+### Round-2 verdict (exploratory)
+
+- **TokenMe's digest default is the most fact-faithful compressor here
+  (exploratory).**
+  It had 100% core recall with 0 lossy items, and the best fact-safe saving
+  under 20k tokens. Where output is bulky and succeeds, it cut session cost
+  as much as RTK did. The CIs are over 4 tasks, so this is a direction, not
+  a finding.
+<!-- evidence: benchmark/h2h_claude/results/agentic_r2_bulky.json#arms.tokenme class=exploratory -->
+- **It loses on failing output and on large rg and diff outputs:**
+  - failing commands cannot be rewritten after they run;
+  - the secret gate is too broad.
+  
+  These two gaps are where RTK, squeez and token-optimizer pull ahead.
+- **squeez's aggressive collapse can backfire (exploratory).** On rg it led
+  the model to re-run the command, at +72% cost.
+<!-- evidence: benchmark/h2h_claude/results/agentic_r2_bulky.json#arms.squeez class=exploratory -->
+- **No compressor beat noise on small-output tasks.** ponytail again cost
+  more.
+
+### Round-2 threats
+
+- **token-optimizer escaped the sandbox.** In the round-2 smoke test its
+  Claude Code hooks wrote the real `~/.claude/settings.json`: a
+  UserPromptSubmit hook, a statusLine and `cleanupPeriodDays`. It also
+  created `~/.claude/token-optimizer` and `~/.cache/token-optimizer`. This
+  happened although `HOME`, `USERPROFILE` and `CLAUDE_CONFIG_DIR` were set
+  per cell. The file was restored from a hash-verified copy and the folders
+  were removed. Its agentic arm was dropped, so it was scored only through
+  its Bash compressor. That leaves out its other layers: read cache,
+  checkpoints and compaction help.
+- **squeez's PreToolUse hook returns `permissionDecision: allow`.** Its
+  rewrites therefore skip Claude Code's permission prompt. This run used
+  `bypassPermissions` anyway.
+- **The bulky family is small (exploratory).** It has 4 tasks with k = 3.
+  caveman and ponytail, which compress nothing, moved as much as -27% on
+  one task.
+<!-- evidence: benchmark/h2h_claude/results/agentic_r2_bulky.json#arms.caveman.vs_baseline_cost_usd_pct.per_task class=exploratory -->
+
+---
+
+# Round 1
 
 The comparison has three parts:
 
@@ -80,8 +296,11 @@ What the sessions show (exploratory):
 
 ## 2. Real commands, neutral facts (exploratory)
 
-These are 33 commands under 200k tokens (one 1.6M-token diff is excluded:
-Claude Code would spill it to a file). Exploratory. Each command was run live:
+These are 34 read-only commands, rerun live after the `git log --stat` fix
+in TokenMe (every changed path now survives at both levels). The
+repositories had moved on since the first run, so the item set differs
+slightly; no output exceeded 200k tokens this time. Exploratory. Each
+command was run three ways:
 <!-- evidence: benchmark/h2h_claude/results/offline_rtk_vs_tokenme.json#summary.excluded_over_cap class=exploratory -->
 
 - **raw:** the command as typed;
@@ -102,32 +321,32 @@ kept. Exploratory, one machine.
 
 | scope | arm | saved | core recall | fact-safe saved | lossy items |
 |---|---|---:|---:|---:|---:|
-| all 33 | rtk | 52.1% | 22.2% | 6.4% | 12 |
-| all 33 | tokenme safe | 11.1% | 88.5% | 1.4% | 4 |
-| all 33 | tokenme digest | 14.7% | 91.2% | 6.1% | 3 |
-| 28 under 20k tokens | rtk | 53.5% | 52.6% | 29.9% | 8 |
-| 28 under 20k tokens | tokenme safe | 23.7% | 81.2% | 6.4% | 3 |
-| 28 under 20k tokens | tokenme digest | 40.0% | 87.4% | 28.4% | 2 |
+| all 34 | rtk | 61.8% | 23.2% | 4.4% | 15 |
+| all 34 | tokenme safe | 3.0% | 99.2% | 1.9% | 1 |
+| all 34 | tokenme digest | 8.9% | 100.0% | 8.9% | 0 |
+| 26 under 20k tokens | rtk | 54.7% | 53.2% | 28.0% | 8 |
+| 26 under 20k tokens | tokenme safe | 18.9% | 97.3% | 12.0% | 1 |
+| 26 under 20k tokens | tokenme digest | 42.1% | 100.0% | 42.1% | 0 |
 
 Per command family (exploratory):
 <!-- evidence: benchmark/h2h_claude/results/offline_rtk_vs_tokenme.json#summary.by_program class=exploratory -->
 
-- **rg (7 items, exploratory).** RTK saved 57.6% with 0% core recall, lossy on all 7.
-  On this Windows machine, `rtk rg -n PATTERN` printed `line:text` with
-  **no file paths at all**. In one checked case, 47 of 47 lines had no path.
-  TokenMe compressed one of the 7 rg outputs (38% saved, recallable) and
-  passed the other six through raw.
-- **git log (8 items).** RTK passed `--stat` logs through (0% saved) and
-  saved 59 to 70% on plain logs with every fact kept. TokenMe saved more
-  (65 to 75%) but dropped stat file lists: core recall was 43% safe and 53%
-  digest, recallable but not kept.
-- **ls (6), pytest (3), git diff (3), git status (4), cargo (2).**
+- **rg (7 items, exploratory).** RTK saved 62.7% with 0% core recall,
+  lossy on all 7. On this Windows machine, `rtk rg -n PATTERN` printed
+  `line:text` with **no file paths at all**. In one checked case, 47 of 47
+  lines had no path. TokenMe compressed one of the 7 rg outputs and passed
+  the other six through raw (1.8% saved).
+- **git log (8 items).** All three arms kept every core and full fact.
+  Digest saved 44.1%, RTK 13.1% (it passes `--stat` logs through) and the
+  safe level 12.0% (it now keeps every stat line verbatim).
+- **ls (6), pytest (3), git diff (4), git status (4), cargo (2).**
   - ls: digest kept every fact at 76.6%; RTK saved 83.6% but dropped names
-    (47% core recall).
-  - pytest: both kept every fact; RTK 90.7%, digest 83.9%.
-  - git diff: RTK kept the paths but dropped most changed lines (36% full
-    recall).
-  - git status and cargo: RTK only, small outputs.
+    (46.9% core recall).
+  - pytest: every arm kept every fact; RTK 90.9%, digest 84.1%.
+  - git diff: RTK saved 82.6% but kept only 18.0% of the full facts (most
+    changed lines); TokenMe passed diffs through.
+  - git status: RTK only (51.0%), every fact kept. cargo: RTK saved 93.4%
+    but lost a fact on both items; TokenMe saved 55.3% with all kept.
 <!-- evidence: benchmark/h2h_claude/results/offline_rtk_vs_tokenme.json#summary.by_program class=exploratory -->
 
 ## 3. h2h seed, original facts (exploratory, in-sample)
@@ -139,7 +358,7 @@ pipe mode through the existing adapter. It is in-sample for TokenMe.
 | arm | saved (all 14) | fact-safe (all 14) | saved (7 reachable) | fact-safe (reachable) |
 |---|---:|---:|---:|---:|
 | rtk (pipe) | 67.8% | 41.8% | 26.6% | 26.6% |
-| tokenme safe | 8.9% | 8.9% | 33.9% | 33.9% |
+| tokenme safe | 8.5% | 8.5% | 31.8% | 31.8% |
 | tokenme digest | 20.8% | 20.8% | 54.6% | 54.6% |
 
 On the seed, RTK covers kinds TokenMe passes through, such as a service log
@@ -152,8 +371,8 @@ item, a git diff where 2 of 9 facts were kept.
 - **On the tool-output layer, which is what TokenMe competes on:**
   - RTK saves more raw tokens;
   - TokenMe's digest keeps far more facts;
-  - on fact-safe saving below 20k tokens the two are level: 28.4% for
-    TokenMe, 29.9% for RTK;
+  - on fact-safe saving below 20k tokens TokenMe's digest leads: 42.1%
+    against 28.0% for RTK, with no lossy item;
   - TokenMe never returns a lossy result that it cannot restore;
   - RTK's path-less rg output on Windows is a correctness problem, not a
     saving.
@@ -173,8 +392,13 @@ item, a git diff where 2 of 9 facts were kept.
 ## Threats
 
 - **Not blind.** The tasks and the neutral fact extractor were written by
-  the TokenMe side. The fact tiers decide part of the ranking: TokenMe drops
-  stat file lists, and RTK drops rg paths.
+  the TokenMe side, and TokenMe's `git log --stat` handling was fixed after
+  the first scoring showed it dropped stat paths. Section 2 is therefore
+  partly post-hoc for TokenMe. The fact tiers decide part of the ranking
+  (RTK drops rg paths).
+- **Agentic run predates the fix.** The 144 sessions used TokenMe before
+  the stat-path fix. Its hook never rewrote an output there, so the result
+  is unaffected.
 - **Benchmark-only setup for TokenMe.**
   - The compress hook ran from a copy whose offline gate was forced to
     pass. The shipped hook stays off.
@@ -186,6 +410,8 @@ item, a git diff where 2 of 9 facts were kept.
   run's cells are discarded.
 - **Narrow conditions.** One model (`sonnet`), k = 3, one Windows machine.
   RTK's Windows rg behaviour may not occur on Linux or macOS.
-- **Performance finding.** TokenMe's `compress()` took 176 s on a 5.8 MB
-  diff. The hook never sees such input: it skips anything over the inline
-  cap and has a deadline. The library call has no size guard.
+- **Corrected: no `compress()` performance problem.** An earlier version
+  of this report said `compress()` took 176 s on a 5.8 MB diff. That time
+  was spent in this benchmark's own fact matcher. Measured directly,
+  `compress()` handles that diff in under 0.1 s and a 4.6 MB marker-free
+  diff in 1 to 5 s, and inputs over 16 MiB are already refused.

@@ -70,7 +70,7 @@ class DigestLevelTest(HomeMixin, unittest.TestCase):
                 self.assertIsNotNone(res.recall_id)
                 if not res.kind.startswith("digest:"):
                     # the safe rendering was shorter (best-of rule)
-                    self.assertEqual(res.text, self.run_c(raw, command, code).text)
+                    self.assertEqual(res.text, self.run_c(raw, command, code, level="safe").text)
                     continue
                 ctx = _ctx(raw, command, code)
                 for fact in digest._DIGESTS[kind][1](ctx):
@@ -86,7 +86,7 @@ class DigestLevelTest(HomeMixin, unittest.TestCase):
     def test_digest_saves_more_than_safe_on_each_fixture(self):
         for kind, raw, command, code in CASES:
             with self.subTest(kind=kind, command=command):
-                safe = self.run_c(raw, command, code)
+                safe = self.run_c(raw, command, code, level="safe")
                 dig = self._digest(raw, command, code)
                 safe_out = safe.out_tokens if safe.applied else safe.raw_tokens or 10 ** 9
                 self.assertTrue(dig.applied)
@@ -108,21 +108,31 @@ class DigestLevelTest(HomeMixin, unittest.TestCase):
                 self.assertFalse(again.applied)
                 self.assertEqual(again.reason, "already_compressed")
 
-    def test_off_by_default(self):
+    def test_digest_is_the_default(self):
         with mock.patch.dict(os.environ, {digest.LEVEL_ENV: ""}):
             res = self.run_c(ls_output(), "ls -la src", 0)
-        self.assertFalse(res.applied)
-        self.assertEqual(res.reason, "kind:listing")
-        res = self.run_c(git_log_output(20), "git log -20", 0)
-        self.assertFalse(res.kind.startswith("digest:"))
-        self.assertEqual(digest.level(None), "safe")
-        self.assertEqual(digest.level("bogus"), "safe")
+            self.assertTrue(res.applied, res.reason)
+            self.assertEqual(res.kind, "digest:listing")
+            self.assertEqual(digest.level(None), "digest")
+        self.assertEqual(digest.level("bogus"), "digest")
 
-    def test_env_enables_the_digest_level(self):
-        with mock.patch.dict(os.environ, {digest.LEVEL_ENV: "digest"}):
+    def test_default_never_digests_a_git_diff(self):
+        raw = diff_output(80)
+        with mock.patch.dict(os.environ, {digest.LEVEL_ENV: ""}):
+            res = self.run_c(raw, "git diff", 0)
+        self.assertFalse(res.kind.startswith("digest:"), res.kind)
+        self.assertEqual(res.text, self.run_c(raw, "git diff", 0, level="safe").text)
+        self.assertTrue(self.run_c(raw, "git diff", 0, level="digest").kind.startswith("digest:"))
+
+    def test_env_selects_the_safe_level(self):
+        with mock.patch.dict(os.environ, {digest.LEVEL_ENV: "safe"}):
             res = self.run_c(ls_output(), "ls -la src", 0)
-        self.assertTrue(res.applied)
-        self.assertEqual(res.kind, "digest:listing")
+            self.assertFalse(res.applied)
+            self.assertEqual(res.reason, "kind:listing")
+            res = self.run_c(git_log_output(20), "git log -20", 0)
+            self.assertFalse(res.kind.startswith("digest:"))
+        res = self.run_c(git_log_output(20), "git log -20", 0, level="safe")
+        self.assertFalse(res.kind.startswith("digest:"))
 
     def test_listing_digest_only_for_ls_long_format(self):
         res = self._digest("a.py\nb.py\nc.py\n" * 40, "ls src", 0)
@@ -145,13 +155,56 @@ class DigestLevelTest(HomeMixin, unittest.TestCase):
         self.assertIn("src/app.py (+2 -2)", res.text)
         self.assertNotIn(" ctx line 40", res.text)
 
+    def test_git_log_stat_keeps_every_changed_path(self):
+        raw = git_log_stat_output(6).replace(
+            "    Longer body text explaining the change number",
+            "    First body line.\n    Second body line.\n    Third body line.\n"
+            "    Longer body text explaining the change number").replace(
+            " 4 files changed, 20 insertions(+), 4 deletions(-)",
+            "\n".join(" src/wide/extra_%02d.py | 1 +" % k for k in range(30))
+            + "\n 34 files changed, 50 insertions(+), 4 deletions(-)", 1)
+        paths = [l.split("|")[0].strip() for l in raw.split("\n") if "|" in l]
+        self.assertGreater(len(paths), 50)
+        stat_lines = [l for l in raw.split("\n") if "|" in l]
+        for lvl in ("safe", "digest"):
+            with self.subTest(level=lvl):
+                res = self.run_c(raw, "git log --stat -6", 0, level=lvl)
+                # safe may pass raw through (net-win); either way no path is lost
+                self.assertTrue(res.applied or lvl == "safe", res.reason)
+                for p in paths:
+                    self.assertIn(p, res.text)
+                if lvl == "safe":
+                    for l in stat_lines:
+                        self.assertIn(l, res.text.split("\n"))
+                if res.applied:
+                    self.assertNotIn("Longer body text", res.text)
+        self.assertIn("src/wide/extra_29.py", digest._facts_git_log(raw.split("\n")))
+
+    def test_safe_level_keeps_stat_lines_verbatim(self):
+        L = []
+        for i in range(8):
+            L += ["commit %040x" % (i + 1), "Author: A <a@example.com>",
+                  "Date:   Tue Nov 3 10:00:00 2026 +0000", "", "    subject %d" % i, ""]
+            L += ["    body line %d of a long message about nothing in particular" % k
+                  for k in range(12)]
+            L += [""] + [" src/p%d/f%d.py | 3 ++-" % (i, f) for f in range(5)]
+            L += [" 5 files changed, 10 insertions(+), 5 deletions(-)", ""]
+        raw = "\n".join(L[:-1]) + "\n"
+        res = self.run_c(raw, "git log --stat", 0, level="safe")
+        self.assertTrue(res.applied, res.reason)
+        out = res.text.split("\n")
+        for l in raw.split("\n"):
+            if "|" in l:
+                self.assertIn(l, out)
+        self.assertNotIn("body line 5 of", res.text)
+
     def test_missing_fact_falls_back_to_safe(self):
         raw, command = git_log_output(20), "git log -20"
         with mock.patch.dict(digest._DIGESTS, {"git_log": (
                 lambda c: "nothing useful", digest._DIGESTS["git_log"][1], "git log")}):
             res = self._digest(raw, command, 0)
         self.assertFalse(res.kind.startswith("digest:"))
-        self.assertEqual(res.text, self.run_c(raw, command, 0).text)
+        self.assertEqual(res.text, self.run_c(raw, command, 0, level="safe").text)
 
     def test_secret_is_never_digested(self):
         raw = ls_output().replace("module_05.rs", "AKIAIOSFODNN7EXAMPLE")

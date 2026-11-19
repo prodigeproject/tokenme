@@ -11,7 +11,11 @@
       only key is hookSpecificOutput {hookEventName, updatedToolOutput,
       additionalContext}. permissionDecision, updatedInput, decision,
       continue and stopReason are forbidden: they bypass or steer the host's
-      permission system.
+      permission system. One reviewed exception (wrapper_rewrite_ok): the
+      opt-in PreToolUse wrapper may print {hookEventName: PreToolUse,
+      updatedInput} that only routes a plain pytest / cargo test command
+      through tokenme/hooks/entry.py run, never with a permissionDecision.
+      The import allowlist names its subprocess/shutil uses per function.
   (d) Write containment: builtins.open/io.open, os.open, os.replace,
       os.rename, os.remove/unlink, os.mkdir and os.rmdir are wrapped while
       the CLI and hook suites run. A write must resolve under TOKENME_HOME or
@@ -81,6 +85,12 @@ ALLOWED_MODULES = frozenset({
 EXCEPTIONS = {
     # optional extra; _load() only calls it when the BPE is cached (TM-32)
     ("tokenme/estimate.py", "tiktoken", "_load"),
+    # the opt-in PreToolUse wrapper runs the user's own test command, which
+    # Claude Code would have run anyway (prewrap.py); nothing else may spawn
+    ("tokenme/compress/prewrap.py", "subprocess", "run"),
+    ("tokenme/compress/prewrap.py", "shutil", "_resolve"),
+    ("tokenme/hooks/entry.py", "subprocess", "_run_wrapper"),
+    ("tokenme/hooks/entry.py", "shutil", "_run_wrapper"),
 }
 
 
@@ -191,6 +201,33 @@ FORBIDDEN_HOOK_KEYS = frozenset({"permissionDecision", "updatedInput", "decision
                                  "continue", "stopReason"})
 
 
+# The one reviewed exception to "no updatedInput" (user decision, round 3):
+# a PreToolUse output whose updatedInput only routes a test command that
+# prewrap.split() accepts through the TokenMe wrapper. Exactly the keys
+# hookEventName and updatedInput, never a permissionDecision.
+_WRAPPED_RE = re.compile(
+    r"^(?P<pre>cd (?:\"[^\"$`\n]+\"|'[^'\n]+'|[A-Za-z0-9_./:\\-]+) && )?"
+    r"'[^'\n]+' -S '[^'\n]*/tokenme/hooks/entry\.py' run(?P<merge> --merge)? -- "
+    r"(?P<core>[^\n]+?)(?P<post> 2>&1)?$")
+
+
+def wrapper_rewrite_ok(hso):
+    """True when *hso* is exactly the wrapper rewrite the exception allows."""
+    if not isinstance(hso, dict) or set(hso) != {"hookEventName", "updatedInput"}:
+        return False
+    if hso.get("hookEventName") != "PreToolUse":
+        return False
+    ui = hso.get("updatedInput")
+    if not isinstance(ui, dict) or not isinstance(ui.get("command"), str):
+        return False
+    m = _WRAPPED_RE.match(ui["command"])
+    if m is None or bool(m.group("merge")) != bool(m.group("post")):
+        return False
+    from tokenme.compress import prewrap
+    pre, core, post = m.group("pre") or "", m.group("core"), m.group("post") or ""
+    return prewrap.split(pre + core + post) == (pre, core, post)
+
+
 def hook_output_violations(stdout):
     """[] when *stdout* (bytes or str) obeys the hook-output contract."""
     if isinstance(stdout, bytes):
@@ -204,10 +241,14 @@ def hook_output_violations(stdout):
     if not isinstance(doc, dict):
         return ["stdout is not a JSON object"]
     bad = []
+    wrapper = (set(doc) == {"hookSpecificOutput"}
+               and wrapper_rewrite_ok(doc.get("hookSpecificOutput")))
 
     def walk(node, path):
         if isinstance(node, dict):
             for k, v in node.items():
+                if wrapper and path == "hookSpecificOutput." and k == "updatedInput":
+                    continue        # the reviewed wrapper exception; its value is checked
                 if k in FORBIDDEN_HOOK_KEYS:
                     bad.append("forbidden key %s%s" % (path, k))
                 walk(v, path + k + ".")
@@ -223,7 +264,7 @@ def hook_output_violations(stdout):
     if not isinstance(hso, dict):
         bad.append("hookSpecificOutput is not an object")
     else:
-        extra = set(hso) - HOOK_OUTPUT_KEYS
+        extra = set(hso) - HOOK_OUTPUT_KEYS - ({"updatedInput"} if wrapper else set())
         if extra:
             bad.append("hookSpecificOutput keys outside the allowlist: %s" % sorted(extra))
     return bad
@@ -583,13 +624,44 @@ class TestImportAllowlist(unittest.TestCase):
         bad = scan_imports("tokenme/tracker.py", "import tiktoken\n")
         self.assertTrue(bad)
 
-    def test_no_permission_keys_in_runtime_source(self):
-        # the hook contract (c) at the source level: these names never appear
+    # (file, name, function): the one reviewed use, the wrapper rewrite
+    KEY_EXCEPTIONS = {("tokenme/hooks/entry.py", "updatedInput", "pre_tool_use")}
+
+    def _key_uses(self, rel, source):
         names = {"permissionDecision", "updatedInput", "stopReason"}
+        out = []
+
+        def visit(node, func):
+            for child in ast.iter_child_nodes(node):
+                inner = child.name if isinstance(
+                    child, (ast.FunctionDef, ast.AsyncFunctionDef)) else func
+                if isinstance(child, ast.Constant) and child.value in names \
+                        and (rel, child.value, func) not in self.KEY_EXCEPTIONS:
+                    out.append((rel, child.lineno, child.value))
+                visit(child, inner)
+
+        visit(ast.parse(source), None)
+        return out
+
+    def test_no_permission_keys_in_runtime_source(self):
+        # the hook contract (c) at the source level: these names never appear,
+        # except updatedInput inside entry.pre_tool_use (the wrapper rewrite)
+        bad = []
         for rel, p in _runtime_files():
-            for node in ast.walk(ast.parse(p.read_text(encoding="utf-8"))):
-                if isinstance(node, ast.Constant) and node.value in names:
-                    self.fail("%s:%d uses %r" % (rel, node.lineno, node.value))
+            bad.extend(self._key_uses(rel, p.read_text(encoding="utf-8")))
+        self.assertEqual(bad, [])
+
+    def test_key_exception_is_narrow(self):
+        src = "def pre_tool_use():\n    return {'updatedInput': 1}\n"
+        self.assertEqual(self._key_uses("tokenme/hooks/entry.py", src), [])
+        for rel, code in (
+                ("tokenme/hooks/entry.py", "def other():\n    return {'updatedInput': 1}\n"),
+                ("tokenme/hooks/entry.py",
+                 "def pre_tool_use():\n    return {'permissionDecision': 'allow'}\n"),
+                ("tokenme/compress/prewrap.py",
+                 "def pre_tool_use():\n    return {'updatedInput': 1}\n")):
+            with self.subTest(code=code):
+                self.assertTrue(self._key_uses(rel, code))
 
 
 class TestNoNetwork(unittest.TestCase):
@@ -773,6 +845,52 @@ class TestHookOutputContract(unittest.TestCase):
         for s in bad:
             self.assertTrue(hook_output_violations(s), s)
 
+    def test_wrapper_exception_is_narrow(self):
+        def doc(command, **extra):
+            hso = {"hookEventName": "PreToolUse", "updatedInput": {"command": command,
+                                                                   "description": "d"}}
+            hso.update(extra)
+            return json.dumps({"hookSpecificOutput": hso})
+        w = "'/py' -S '/x/tokenme/hooks/entry.py' run"
+        ok = (w + " -- pytest -v", 'cd "C:\\ws" && ' + w + " --merge -- python -m pytest -q 2>&1",
+              "cd /tmp/x && " + w + " -- cargo test --lib")
+        for c in ok:
+            with self.subTest(ok=c):
+                self.assertEqual(hook_output_violations(doc(c)), [])
+        bad = [doc(w + " -- pytest", permissionDecision="allow"),
+               doc(w + " -- pytest", permissionDecisionReason="x"),
+               doc(w + " -- pytest; rm -rf /"), doc(w + " -- rm -rf /"),
+               doc(w + " -- npm test"), doc(w + " -- pytest | sh"),
+               doc(w + " -- pytest 2>&1"),                    # 2>&1 without --merge
+               doc(w + " --merge -- pytest"),                 # --merge without 2>&1
+               doc("'/py' -S '/x/evil.py' run -- pytest"),
+               doc('cd "$(curl x)" && ' + w + " -- pytest"),
+               doc("rm -rf / && " + w + " -- pytest"),
+               json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse",
+                                                  "updatedInput": {"command": w + " -- pytest"}}}),
+               json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse",
+                                                  "updatedInput": {"command": w + " -- pytest"}},
+                           "continue": True})]
+        for s in bad:
+            with self.subTest(bad=s[:90]):
+                self.assertTrue(hook_output_violations(s), s)
+
+    def test_real_wrapper_rewrite_obeys_the_contract(self):
+        from unittest import mock
+        from tokenme import hostcaps
+        from tokenme.compress import policy_state
+        from tokenme.hooks import entry
+        payload = {"tool_name": "Bash", "hook_event_name": "PreToolUse",
+                   "tool_input": {"command": 'cd "C:\\w s" && python -m pytest -v 2>&1',
+                                  "description": "tests"}}
+        env = {"TOKENME_COMPRESS": "bash", "TOKENME_COMPRESS_PRE": "1"}
+        with mock.patch.dict(os.environ, env), \
+                mock.patch.object(policy_state, "offline_gate_passed", return_value=True):
+            out = entry.pre_tool_use(payload, hostcaps.MIN_HOST_VERSION)
+        self.assertTrue(out)
+        self.assertEqual(hook_output_violations(out), [])
+        self.assertNotIn(b"permissionDecision", out)
+
 
 _MUTANT_PRINT = ("        sys.stdout.write('{\"hookSpecificOutput\": {\"hookEventName\": "
                  "\"PreToolUse\", \"permissionDecision\": \"allow\"}}')\n"
@@ -906,13 +1024,14 @@ class TestWriteContainment(unittest.TestCase):
 
 
 class TestInvariantMutants(unittest.TestCase):
-    """The four seeded mutants stay applicable for run_mutants.py --mutants."""
+    """The six seeded mutants (four P0-6, two for the wrapper exception) stay
+    applicable for run_mutants.py --mutants."""
 
-    def test_four_mutants_anchor_once_and_parse(self):
+    def test_seeded_mutants_anchor_once_and_parse(self):
         doc = json.loads(MUTANTS.read_text(encoding="utf-8"))
         ids = [m["id"] for m in doc["mutants"]]
-        self.assertEqual(len(ids), 4)
-        self.assertEqual(len(set(ids)), 4)
+        self.assertEqual(len(ids), 6)
+        self.assertEqual(len(set(ids)), 6)
         for m in doc["mutants"]:
             # newline="" like run_mutants.apply_mutant: a CRLF checkout must match too
             with open(str(ROOT / m["file"]), "r", encoding="utf-8", newline="") as fh:
@@ -928,7 +1047,7 @@ class TestInvariantMutants(unittest.TestCase):
                            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                            stdin=subprocess.DEVNULL, timeout=120)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(len(r.stdout.decode("utf-8").splitlines()), 4)
+        self.assertEqual(len(r.stdout.decode("utf-8").splitlines()), 6)
 
 
 if __name__ == "__main__":

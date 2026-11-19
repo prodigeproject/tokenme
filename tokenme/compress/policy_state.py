@@ -272,6 +272,13 @@ def _sync_restores(st: dict, settings: dict) -> None:
             k.update(events=0, harms=0, demoted=False)
 
 
+def base_kind(kind: str) -> str:
+    """The kind harm, demotion and the kind switches are keyed on: a digest
+    result ('digest:pytest') counts against its kind ('pytest'), so a harmful
+    digest demotes the kind at both levels."""
+    return kind[len("digest:"):] if kind.startswith("digest:") else kind
+
+
 def harm_rate(kind: str, home=None) -> Optional[float]:
     k = load_state(home)["kinds"].get(kind) or {}
     ev = int(k.get("events") or 0)

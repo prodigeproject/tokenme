@@ -35,6 +35,24 @@ SOURCES = sorted(PKG.rglob("*.py")) + [ROOT / "tokenme" / "redact.py"]
 
 # ---------------------------------------------------------------- dispatch
 
+
+# These tests pin the safe level's contracts (verbatim headers and source
+# context, atomic failure blocks, `git apply` on compressed diffs, gates that
+# fail closed). The default level is digest (tests/compress/test_digest.py),
+# so the whole module runs at the safe level.
+_LEVEL_PATCH = None
+
+
+def setUpModule():
+    global _LEVEL_PATCH
+    from unittest import mock as _mock
+    _LEVEL_PATCH = _mock.patch.dict(os.environ, {"TOKENME_COMPRESS_LEVEL": "safe"})
+    _LEVEL_PATCH.start()
+
+
+def tearDownModule():
+    _LEVEL_PATCH.stop()
+
 class TestDispatch(unittest.TestCase):
     TABLE = [
         # command, kind, masked
@@ -691,6 +709,8 @@ class TestCompat(unittest.TestCase):
     def test_stdlib_only_imports(self):
         allowed = {"__future__", "argparse", "hashlib", "json", "math", "os", "re", "shlex", "sys",
                    "tempfile", "time", "dataclasses", "pathlib", "typing", "tokenme"}
+        # the reviewed wrapper exception (tests/test_invariants.py EXCEPTIONS)
+        extra = {"prewrap.py": {"subprocess", "shutil"}}
         for path in SOURCES:
             mods = set()
             for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
@@ -698,7 +718,7 @@ class TestCompat(unittest.TestCase):
                     mods.update(a.name.split(".")[0] for a in node.names)
                 elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
                     mods.add(node.module.split(".")[0])
-            self.assertLessEqual(mods, allowed, path.name)
+            self.assertLessEqual(mods, allowed | extra.get(path.name, set()), path.name)
 
     def test_cli_passthrough_is_byte_exact(self):
         raw = b"plain \xff output\r\nwith crlf\r\n"
