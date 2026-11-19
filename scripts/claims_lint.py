@@ -26,6 +26,19 @@ from a pre-registered run). In README.md, a block with a cost or token number
 README cost and token statements come from the confirmatory run only, through
 the block `bench/report.py --sync` generates.
 
+One reviewed exception (owner-approved): README.md may hold one section
+between
+
+  <!-- tokenme:exploratory-results BEGIN -->
+  <!-- tokenme:exploratory-results END -->
+
+whose first line is a heading containing "exploratory". Inside it, a block
+with a cost or token number needs a `class=exploratory` anchor (not a
+confirmatory one) and the usual "exploratory" qualifier. Every other rule
+still applies there, and nothing outside the markers is exempt. A second
+section, a missing or misordered marker, or a heading without "exploratory"
+is a finding.
+
 docs/claims_allowlist.txt exempts host limits and constants (``10,000
 characters``). One entry per line: a literal substring, or ``re:<regex>``;
 ``#`` starts a comment. Matching text is removed before the number scan.
@@ -59,6 +72,8 @@ CONFIRMATORY_ONLY = ("README.md",)
 COST_OR_TOKENS = re.compile(
     r"\$|\b(?:costs?|cheaper|USD|spend|spent|savings?|saved|saves|tokens?)\b", re.I)
 SHA256_HEX = re.compile(r"^[0-9a-f]{64}$")
+EXPLORATORY_BEGIN = "<!-- tokenme:exploratory-results BEGIN -->"
+EXPLORATORY_END = "<!-- tokenme:exploratory-results END -->"
 
 ANCHOR = re.compile(r"<!--\s*evidence:\s*(?P<body>.*?)\s*-->", re.S)
 ANCHOR_BODY = re.compile(r"^(?P<path>[^#\s]+)#(?P<key>[^\s]+)\s+class=(?P<cls>[\w-]+)$")
@@ -218,10 +233,38 @@ class Linter:
                           "pre-registered report.json is confirmatory)" % m.group("path"))
         return cls, None
 
+    @staticmethod
+    def exploratory_section(rel, text):
+        """((first, last) line range or None, findings) for the README's one
+        exploratory-results section."""
+        lines = text.splitlines()
+        begins = [i + 1 for i, ln in enumerate(lines) if ln.strip() == EXPLORATORY_BEGIN]
+        ends = [i + 1 for i, ln in enumerate(lines) if ln.strip() == EXPLORATORY_END]
+        if not begins and not ends:
+            return None, []
+        problem = None
+        if len(begins) != 1 or len(ends) != 1:
+            problem = "exactly one exploratory-results section is allowed (BEGIN/END markers)"
+        elif ends[0] < begins[0]:
+            problem = "exploratory-results END marker before BEGIN"
+        else:
+            body = [ln for ln in lines[begins[0]:ends[0] - 1] if ln.strip()]
+            head = body[0] if body else ""
+            if not (head.startswith("#") and "exploratory" in head.lower()):
+                problem = ("exploratory-results section must start with a heading "
+                           "that says 'exploratory'")
+        if problem:
+            return None, [{"file": rel, "line": (begins or ends)[0], "problem": problem}]
+        return (begins[0], ends[0]), []
+
     def lint_text(self, rel, text):
         findings = []
+        section = None
+        if self._confirmatory_only(rel):
+            section, findings = self.exploratory_section(rel, text)
         prev_classes, prev_text = [], ""
         for line_no, block in blocks(text):
+            in_section = section is not None and section[0] < line_no < section[1]
             classes, errors = [], []
             # an anchor quoted in inline code is documentation, not an anchor
             for am in ANCHOR.finditer(INLINE_CODE.sub(" ", block)):
@@ -245,7 +288,15 @@ class Linter:
                 shown = ", ".join(sorted({n for _, n in nums})[:6])
                 findings.append({"file": rel, "line": line_no,
                                  "problem": "unanchored number(s): %s" % shown})
-            elif (nums and self._confirmatory_only(rel) and "confirmatory" not in classes
+            elif (nums and in_section and "exploratory" not in classes
+                  and COST_OR_TOKENS.search(COMMENT.sub(" ", context))):
+                shown = ", ".join(sorted({n for _, n in nums})[:6])
+                findings.append({"file": rel, "line": line_no,
+                                 "problem": "cost or token statement in the exploratory "
+                                            "section without a class=exploratory "
+                                            "anchor: %s" % shown})
+            elif (nums and not in_section and self._confirmatory_only(rel)
+                  and "confirmatory" not in classes
                   and COST_OR_TOKENS.search(COMMENT.sub(" ", context))):
                 shown = ", ".join(sorted({n for _, n in nums})[:6])
                 findings.append({"file": rel, "line": line_no,

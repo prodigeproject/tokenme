@@ -126,6 +126,35 @@ class ClaimsLintTest(unittest.TestCase):
         self.assertTrue(any("12%" in p for p in problems))
         self.assertTrue(any("unknown class" in p for p in problems))
 
+    def _readme(self, body, begin=True, end=True, head="## Head-to-head (exploratory)"):
+        linter = self.lint.Linter(str(FIXTURES), self.lint.load_allowlist(self.allow))
+        parts = ["# Title", ""]
+        if begin:
+            parts += [self.lint.EXPLORATORY_BEGIN, ""]
+        parts += [head, "", body, ""]
+        if end:
+            parts += [self.lint.EXPLORATORY_END, ""]
+        return [f["problem"] for f in linter.lint_text("README.md", "\n".join(parts))]
+
+    EXPL = ("Exploratory: TokenMe saved 12% tokens.\n"
+            "<!-- evidence: evidence.json#runs.demo class=exploratory -->")
+
+    def test_readme_exploratory_section_allows_exploratory_cost(self):
+        self.assertEqual(self._readme(self.EXPL), [])
+
+    def test_readme_cost_outside_section_still_needs_confirmatory(self):
+        problems = self._readme(self.EXPL, begin=False, end=False)
+        self.assertTrue(any("confirmatory" in p for p in problems), problems)
+
+    def test_readme_exploratory_section_rules(self):
+        # unqualified text, a non-exploratory anchor, broken markers, bad heading
+        self.assertTrue(self._readme(self.EXPL.replace("Exploratory: ", "")))
+        offline = self.EXPL.replace("class=exploratory", "class=offline")
+        self.assertTrue(any("class=exploratory" in p for p in self._readme(offline)))
+        self.assertTrue(self._readme(self.EXPL, end=False))
+        self.assertTrue(self._readme(self.EXPL, head="## Head-to-head"))
+        self.assertTrue(self._readme(self.EXPL + "\n\n" + self.lint.EXPLORATORY_BEGIN))
+
     def test_cli_exit_codes(self):
         proc = subprocess.run(
             [sys.executable, str(ROOT / "scripts" / "claims_lint.py"), "--root", str(FIXTURES),

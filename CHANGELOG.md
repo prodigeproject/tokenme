@@ -45,6 +45,15 @@
 
 ### Changed
 
+- **README shows the exploratory head-to-head (owner-approved exception).**
+  - **What:** one section between `tokenme:exploratory-results` markers
+    reports session cost and fact-keeping against RTK, squeez,
+    token-optimizer, ponytail and caveman, with the quality checks.
+  - **Lint rule:** `scripts/claims_lint.py` lets cost and token numbers in
+    that one section use `class=exploratory` anchors. Outside it, README
+    numbers still need a confirmatory anchor. A second section, a broken
+    marker or a heading without "exploratory" is a finding.
+  - **Tests:** `tests/test_claims.py`.
 - **The secret gate's `key_value` class is narrower.**
   - **Before:** `tiktoken`, `tokenme`, `TOKENME_HOME` and `tokenizer`
     matched as a "token" key, as did a grep line `app/tokens.py:12:...` and
