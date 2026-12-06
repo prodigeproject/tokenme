@@ -196,3 +196,21 @@ for TokenMe on these 4 tasks. Only a fresh, sealed task set can confirm it.
 - **Replicates:** k = 3, so 6 × 5 × 3 = 90 sessions.
 - **Metrics and decision rule:** as in round 1.
 - **CI:** over 5 tasks, so it is exploratory.
+
+## Round 4b (fixed before round 4b ran, post-hoc)
+
+Round 4b reruns the two round-4 tasks on which TokenMe never acted. It is
+post-hoc by design: the pytest fix was made after looking at round 4.
+
+- **What changed in TokenMe since round 4:** a failing `pytest -q` run is
+  now recognised. Nothing else in the compressor changed.
+- **Tasks (2):** r4_pytest_fail and r4_diff_big, from the same sealed pack
+  (sha256 unchanged).
+- **Arms:** baseline and tokenme_r4, with the same setup as round 4.
+- **Replicates:** k = 3, so 2 × 2 × 3 = 12 sessions.
+- **What is recorded:**
+  - for r4_pytest_fail, whether the wrapper now compresses the output, and
+    Δ cost;
+  - for r4_diff_big, whether the model ever runs a bare `git diff`. If it
+    pipes into `grep` or `awk` again, the output stays untouched by design.
+- **Status:** exploratory and post-hoc. It replaces no round-4 number.

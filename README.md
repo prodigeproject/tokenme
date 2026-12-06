@@ -325,7 +325,11 @@ call them; none of them runs inside an agent session on its own.
    must-keep anchors (failing test ids, `file:line`, panics, headers),
    secrets, and a net token win that counts every byte it adds. A masked or
    unknown exit status (`|| true`, a pipe without pipefail, `set +e`) keeps
-   failure blocks and the tail. Elided lines come back byte-exact with
+   failure blocks and the tail. Output piped through a display filter
+   (`| head`, `| tail`, `| tee`) is still compressed; output piped into a
+   content filter such as `grep`, `awk` or `sed` is passed through
+   untouched. Compressing the left side first would change what the filter
+   sees, and so its answer. Elided lines come back byte-exact with
    `tokenme recall <id> [--lines A:B]` from a local store. A line in which
    `tokenme.redact` finds a secret shape is always shown, never elided, and
    stored only as a placeholder; a private key refuses the whole output.

@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Added (after round 4)
+
+- **`bench/offline/AUTHOR_BRIEF.md`.** A standalone brief for the
+  independent author of the P3-4 batch. It covers who qualifies, what to
+  deliver, and each step from capture to sealed commit.
+- **Round 4b pre-registered in `benchmark/h2h_claude/PROTOCOL.md`.** It
+  reruns r4_pytest_fail and r4_diff_big with baseline and tokenme_r4,
+  post-hoc. It has not run yet.
+
+### Changed (after round 4)
+
+- **Docs: output piped into a content filter stays raw, by design.** Output
+  piped into `grep`, `awk` or `sed` is passed through untouched.
+  Compressing the left side first would change what the filter sees and so
+  its answer. This is why TokenMe never acted on the round-4 diff task.
+  Display pipes (`| head`, `| tail`, `| tee`) are still compressed.
+
 ### Added (round 4)
 
 - **Diff overview for diffs over the host cap.** A `git diff` longer than
