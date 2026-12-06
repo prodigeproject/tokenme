@@ -1,0 +1,900 @@
+2026-11-03T10:00:00.331Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:00:01.404Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:00:02.074Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:00:03.374Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:00:04.931Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:00:05.038Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:00:06.444Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:00:07.071Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:00:08.092Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:00:09.060Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:00:10.970Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:00:11.645Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:00:12.590Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:00:13.050Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:00:14.047Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:00:15.296Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:00:16.147Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:00:17.584Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:00:18.573Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:00:19.105Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:00:20.381Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:00:21.560Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:00:22.577Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:00:23.633Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:00:24.508Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:00:25.795Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:00:26.476Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:00:27.370Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:00:28.254Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:00:29.715Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:00:30.083Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:00:31.537Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:00:32.896Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:00:33.746Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:00:34.294Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:00:35.120Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:00:36.168Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:00:37.155Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:00:38.431Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:00:39.985Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:00:40.782Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:00:41.348Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:00:42.608Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:00:43.593Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:00:44.070Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:00:45.967Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:00:46.485Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:00:47.062Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:00:48.662Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:00:49.291Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:00:50.908Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:00:51.023Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:00:52.363Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:00:53.625Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:00:54.505Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:00:55.223Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:00:56.132Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:00:57.407Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:00:58.938Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:00:59.082Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:01:00.459Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:01:01.562Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:01:02.904Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:01:03.838Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:01:04.884Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:01:05.723Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:01:06.367Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:01:07.980Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:01:08.154Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:01:09.180Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:01:10.237Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:01:11.012Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:01:12.851Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:01:13.269Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:01:14.004Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:01:15.429Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:01:16.624Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:01:17.975Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:01:18.707Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:01:19.467Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:01:20.407Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:01:21.403Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:01:22.493Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:01:23.063Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:01:24.068Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:01:25.451Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:01:26.112Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:01:27.615Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:01:28.104Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:01:29.580Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:01:30.549Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:01:31.971Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:01:32.628Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:01:33.072Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:01:34.628Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:01:35.152Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:01:36.978Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:01:37.616Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:01:38.485Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:01:39.118Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:01:40.477Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:01:41.495Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:01:42.087Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:01:43.104Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:01:44.758Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:01:45.490Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:01:46.528Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:01:47.210Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:01:48.150Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:01:49.776Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:01:50.658Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:01:51.712Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:01:52.530Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:01:53.930Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:01:54.364Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:01:55.545Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:01:56.651Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:01:57.627Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:01:58.825Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:01:59.837Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:02:00.757Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:02:01.204Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:02:02.364Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:02:03.028Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:02:04.483Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:02:05.198Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:02:06.457Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:02:07.977Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:02:08.082Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:02:09.104Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:02:10.481Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:02:11.345Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:02:12.494Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:02:13.490Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:02:14.818Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:02:15.854Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:02:16.931Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:02:17.801Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:02:18.489Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:02:19.444Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:02:20.088Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:02:21.474Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:02:22.761Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:02:23.742Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:02:24.174Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:02:25.028Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:02:26.604Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:02:27.825Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:02:28.626Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:02:29.673Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:02:30.159Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:02:31.021Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:02:32.818Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:02:33.539Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:02:34.444Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:02:35.845Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:02:36.028Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:02:37.217Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:02:38.513Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:02:39.782Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:02:40.265Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:02:41.854Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:02:42.062Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:02:43.919Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:02:44.678Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:02:45.846Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:02:46.544Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:02:47.536Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:02:48.893Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:02:49.795Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:02:50.623Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:02:51.794Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:02:52.176Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:02:53.484Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:02:54.569Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:02:55.333Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:02:56.803Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:02:57.904Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:02:58.254Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:02:59.283Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:03:00.790Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:03:01.519Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:03:02.575Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:03:03.778Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:03:04.453Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:03:05.627Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:03:06.709Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:03:07.463Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:03:08.519Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:03:09.715Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:03:10.944Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:03:11.860Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:03:12.140Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:03:13.124Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:03:14.452Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:03:15.074Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:03:16.438Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:03:17.217Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:03:18.802Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:03:19.918Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:03:20.962Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:03:21.146Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:03:22.904Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:03:23.990Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:03:24.224Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:03:25.407Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:03:26.166Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:03:27.165Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:03:28.527Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:03:29.347Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:03:30.200Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:03:31.326Z ERROR db.pool: connection refused host=10.0.3.17:5432 retry=3
+2026-11-03T10:03:32.094Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:03:33.019Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:03:34.567Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:03:35.451Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:03:36.393Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:03:37.529Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:03:38.524Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:03:39.115Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:03:40.995Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:03:41.086Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:03:42.278Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:03:43.927Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:03:44.276Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:03:45.839Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:03:46.869Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:03:47.415Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:03:48.549Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:03:49.717Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:03:50.091Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:03:51.058Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:03:52.435Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:03:53.275Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:03:54.649Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:03:55.820Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:03:56.085Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:03:57.068Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:03:58.883Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:03:59.464Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:04:00.347Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:04:01.948Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:04:02.636Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:04:03.044Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:04:04.960Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:04:05.992Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:04:06.268Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:04:07.185Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:04:08.954Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:04:09.643Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:04:10.543Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:04:11.296Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:04:12.512Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:04:13.277Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:04:14.822Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:04:15.256Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:04:16.015Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:04:17.750Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:04:18.526Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:04:19.251Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:04:20.108Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:04:21.672Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:04:22.559Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:04:23.993Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:04:24.704Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:04:25.235Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:04:26.203Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:04:27.414Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:04:28.055Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:04:29.014Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:04:30.640Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:04:31.441Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:04:32.056Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:04:33.681Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:04:34.891Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:04:35.613Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:04:36.709Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:04:37.046Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:04:38.189Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:04:39.275Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:04:40.003Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:04:41.372Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:04:42.995Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:04:43.250Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:04:44.988Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:04:45.223Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:04:46.187Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:04:47.343Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:04:48.085Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:04:49.285Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:04:50.254Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:04:51.093Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:04:52.836Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:04:53.147Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:04:54.600Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:04:55.403Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:04:56.306Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:04:57.644Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:04:58.086Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:04:59.673Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:05:00.782Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:05:01.737Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:05:02.153Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:05:03.741Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:05:04.044Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:05:05.751Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:05:06.931Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:05:07.846Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:05:08.087Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:05:09.042Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:05:10.652Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:05:11.982Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:05:12.385Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:05:13.571Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:05:14.642Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:05:15.641Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:05:16.501Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:05:17.003Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:05:18.816Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:05:19.766Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:05:20.675Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:05:21.763Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:05:22.258Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:05:23.866Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:05:24.240Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:05:25.236Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:05:26.505Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:05:27.078Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:05:28.932Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:05:29.785Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:05:30.631Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:05:31.079Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:05:32.339Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:05:33.667Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:05:34.636Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:05:35.012Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:05:36.062Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:05:37.275Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:05:38.708Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:05:39.691Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:05:40.297Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:05:41.475Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:05:42.477Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:05:43.915Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:05:44.319Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:05:45.958Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:05:46.017Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:05:47.469Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:05:48.839Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:05:49.275Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:05:50.214Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:05:51.076Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:05:52.145Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:05:53.975Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:05:54.135Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:05:55.908Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:05:56.720Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:05:57.236Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:05:58.919Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:05:59.403Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:06:00.162Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:06:01.972Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:06:02.697Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:06:03.415Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:06:04.744Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:06:05.426Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:06:06.385Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:06:07.123Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:06:08.001Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:06:09.768Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:06:10.859Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:06:11.122Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:06:12.730Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:06:13.923Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:06:14.259Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:06:15.066Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:06:16.399Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:06:17.369Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:06:18.773Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:06:19.874Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:06:20.287Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:06:21.052Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:06:22.650Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:06:23.255Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:06:24.446Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:06:25.194Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:06:26.803Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:06:27.905Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:06:28.831Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:06:29.935Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:06:30.736Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:06:31.050Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:06:32.461Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:06:33.659Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:06:34.497Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:06:35.933Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:06:36.174Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:06:37.424Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:06:38.288Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:06:39.261Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:06:40.415Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:06:41.308Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:06:42.570Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:06:43.122Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:06:44.658Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:06:45.076Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:06:46.512Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:06:47.563Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:06:48.463Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:06:49.777Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:06:50.437Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:06:51.560Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:06:52.249Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:06:53.178Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:06:54.569Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:06:55.326Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:06:56.377Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:06:57.828Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:06:58.908Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:06:59.767Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:07:00.392Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:07:01.763Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:07:02.385Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:07:03.346Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:07:04.510Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:07:05.588Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:07:06.128Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:07:07.094Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:07:08.918Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:07:09.393Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:07:10.661Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:07:11.442Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:07:12.869Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:07:13.130Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:07:14.435Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:07:15.991Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:07:16.000Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:07:17.400Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:07:18.995Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:07:19.254Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:07:20.229Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:07:21.155Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:07:22.964Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:07:23.087Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:07:24.001Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:07:25.238Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:07:26.660Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:07:27.985Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:07:28.641Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:07:29.540Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:07:30.715Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:07:31.101Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:07:32.307Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:07:33.397Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:07:34.228Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:07:35.010Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:07:36.471Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:07:37.981Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:07:38.660Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:07:39.486Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:07:40.560Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:07:41.029Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:07:42.721Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:07:43.056Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:07:44.198Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:07:45.906Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:07:46.083Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:07:47.233Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:07:48.947Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:07:49.232Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:07:50.034Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:07:51.735Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:07:52.371Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:07:53.202Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:07:54.816Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:07:55.756Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:07:56.210Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:07:57.993Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:07:58.319Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:07:59.236Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:08:00.226Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:08:01.778Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:08:02.111Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:08:03.624Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:08:04.917Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:08:05.496Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:08:06.932Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:08:07.971Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:08:08.944Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:08:09.055Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:08:10.024Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:08:11.425Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:08:12.726Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:08:13.188Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:08:14.460Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:08:15.750Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:08:16.081Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:08:17.337Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:08:18.189Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:08:19.032Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:08:20.680Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:08:21.859Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:08:22.339Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:08:23.173Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:08:24.002Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:08:25.286Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:08:26.359Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:08:27.978Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:08:28.574Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:08:29.389Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:08:30.787Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:08:31.841Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:08:32.089Z ERROR api.orders: OrderTotalMismatch order_id=88412 expected=129.90 got=119.90
+2026-11-03T10:08:33.050Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:08:34.200Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:08:35.554Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:08:36.197Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:08:37.372Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:08:38.031Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:08:39.253Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:08:40.041Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:08:41.035Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:08:42.064Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:08:43.263Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:08:44.765Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:08:45.920Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:08:46.371Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:08:47.343Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:08:48.268Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:08:49.946Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:08:50.304Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:08:51.738Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:08:52.024Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:08:53.109Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:08:54.732Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:08:55.976Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:08:56.808Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:08:57.935Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:08:58.834Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:08:59.135Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:09:00.187Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:09:01.821Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:09:02.842Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:09:03.621Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:09:04.335Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:09:05.471Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:09:06.802Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:09:07.524Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:09:08.401Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:09:09.253Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:09:10.066Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:09:11.493Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:09:12.164Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:09:13.904Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:09:14.073Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:09:15.639Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:09:16.213Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:09:17.431Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:09:18.726Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:09:19.177Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:09:20.136Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:09:21.471Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:09:22.765Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:09:23.798Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:09:24.300Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:09:25.580Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:09:26.381Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:09:27.755Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:09:28.203Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:09:29.253Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:09:30.251Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:09:31.157Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:09:32.905Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:09:33.334Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:09:34.405Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:09:35.251Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:09:36.665Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:09:37.669Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:09:38.037Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:09:39.004Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:09:40.904Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:09:41.860Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:09:42.936Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:09:43.041Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:09:44.238Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:09:45.051Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:09:46.614Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:09:47.952Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:09:48.381Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:09:49.459Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:09:50.793Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:09:51.108Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:09:52.222Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:09:53.377Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:09:54.144Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:09:55.208Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:09:56.039Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:09:57.834Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:09:58.838Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:09:59.418Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:10:00.189Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:10:01.079Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:10:02.032Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:10:03.561Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:10:04.064Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:10:05.103Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:10:06.679Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:10:07.654Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:10:08.668Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:10:09.407Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:10:10.419Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:10:11.683Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:10:12.427Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:10:13.319Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:10:14.424Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:10:15.018Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:10:16.659Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:10:17.400Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:10:18.208Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:10:19.444Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:10:20.433Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:10:21.840Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:10:22.415Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:10:23.471Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:10:24.133Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:10:25.052Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:10:26.656Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:10:27.091Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:10:28.754Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:10:29.149Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:10:30.290Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:10:31.533Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:10:32.947Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:10:33.111Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:10:34.502Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:10:35.308Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:10:36.857Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:10:37.998Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:10:38.322Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:10:39.622Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:10:40.088Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:10:41.655Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:10:42.635Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:10:43.629Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:10:44.849Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:10:45.187Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:10:46.042Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:10:47.961Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:10:48.392Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:10:49.126Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:10:50.252Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:10:51.042Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:10:52.683Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:10:53.120Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:10:54.613Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:10:55.563Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:10:56.664Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:10:57.315Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:10:58.435Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:10:59.674Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:11:00.457Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:11:01.183Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:11:02.003Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:11:03.476Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:11:04.457Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:11:05.856Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:11:06.829Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:11:07.409Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:11:08.068Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:11:09.367Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:11:10.374Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:11:11.821Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:11:12.516Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:11:13.041Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:11:14.084Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:11:15.796Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:11:16.055Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:11:17.668Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:11:18.026Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:11:19.628Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:11:20.198Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:11:21.906Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:11:22.294Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:11:23.702Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:11:24.067Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:11:25.625Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:11:26.162Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:11:27.918Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:11:28.926Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:11:29.147Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:11:30.514Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:11:31.213Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:11:32.630Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:11:33.326Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:11:34.037Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:11:35.186Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:11:36.165Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:11:37.695Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:11:38.916Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:11:39.172Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:11:40.117Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:11:41.651Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:11:42.989Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:11:43.568Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:11:44.258Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:11:45.755Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:11:46.271Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:11:47.377Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:11:48.368Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:11:49.782Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:11:50.452Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:11:51.180Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:11:52.303Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:11:53.317Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:11:54.750Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:11:55.765Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:11:56.226Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:11:57.297Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:11:58.427Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:11:59.917Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:12:00.135Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:12:01.232Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:12:02.022Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:12:03.002Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:12:04.311Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:12:05.535Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:12:06.546Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:12:07.423Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:12:08.603Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:12:09.209Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:12:10.638Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:12:11.162Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:12:12.014Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:12:13.724Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:12:14.461Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:12:15.065Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:12:16.892Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:12:17.411Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:12:18.990Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:12:19.057Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:12:20.608Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:12:21.616Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:12:22.254Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:12:23.925Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:12:24.045Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:12:25.544Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:12:26.415Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:12:27.243Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:12:28.059Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:12:29.012Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:12:30.145Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:12:31.204Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:12:32.832Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:12:33.520Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:12:34.065Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:12:35.640Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:12:36.910Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:12:37.732Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:12:38.384Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:12:39.763Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:12:40.082Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:12:41.179Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:12:42.107Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:12:43.237Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:12:44.126Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:12:45.912Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:12:46.728Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:12:47.272Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:12:48.702Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:12:49.302Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:12:50.087Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:12:51.173Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:12:52.926Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:12:53.861Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:12:54.967Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:12:55.764Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:12:56.196Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:12:57.336Z WARN  auth.jwt: token expired kid=k-2026-10 sub=user_5521
+2026-11-03T10:12:58.615Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:12:59.388Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:13:00.483Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:13:01.878Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:13:02.447Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:13:03.584Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:13:04.808Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:13:05.400Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:13:06.578Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:13:07.148Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:13:08.027Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:13:09.109Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:13:10.353Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:13:11.717Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:13:12.031Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:13:13.141Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:13:14.713Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:13:15.754Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:13:16.067Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:13:17.204Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:13:18.900Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:13:19.109Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:13:20.210Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:13:21.114Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:13:22.035Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:13:23.844Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:13:24.488Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:13:25.135Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:13:26.810Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:13:27.301Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:13:28.344Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:13:29.267Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:13:30.359Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:13:31.952Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:13:32.049Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:13:33.932Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:13:34.787Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:13:35.871Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:13:36.633Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:13:37.807Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:13:38.031Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:13:39.531Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:13:40.355Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:13:41.721Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:13:42.550Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:13:43.731Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:13:44.588Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:13:45.174Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:13:46.001Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:13:47.295Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:13:48.004Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:13:49.502Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:13:50.503Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:13:51.990Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:13:52.606Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:13:53.980Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:13:54.591Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:13:55.290Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:13:56.960Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:13:57.510Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:13:58.112Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:13:59.502Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:14:00.643Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:14:01.364Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:14:02.410Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:14:03.913Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:14:04.432Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:14:05.380Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:14:06.310Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:14:07.438Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:14:08.388Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:14:09.966Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:14:10.129Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:14:11.356Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:14:12.534Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:14:13.888Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:14:14.677Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:14:15.173Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:14:16.449Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:14:17.593Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:14:18.129Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:14:19.473Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:14:20.519Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:14:21.273Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:14:22.772Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:14:23.740Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:14:24.998Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:14:25.740Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:14:26.617Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:14:27.164Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:14:28.335Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:14:29.264Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:14:30.168Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:14:31.200Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:14:32.154Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:14:33.813Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:14:34.750Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:14:35.445Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:14:36.200Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:14:37.653Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:14:38.287Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:14:39.906Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:14:40.475Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:14:41.012Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:14:42.874Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:14:43.710Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:14:44.512Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:14:45.474Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:14:46.145Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:14:47.618Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:14:48.005Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:14:49.929Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:14:50.717Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:14:51.866Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:14:52.683Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:14:53.695Z INFO  http: GET /api/v1/items 200 14ms
+2026-11-03T10:14:54.656Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:14:55.464Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:14:56.320Z DEBUG cache: hit key=items:page:1
+2026-11-03T10:14:57.643Z INFO  http: GET /healthz 200 1ms
+2026-11-03T10:14:58.916Z INFO  worker: heartbeat ok queue=default depth=0
+2026-11-03T10:14:59.248Z INFO  worker: heartbeat ok queue=default depth=0

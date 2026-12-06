@@ -1,6 +1,13 @@
 """Run paired Codex usage benchmarks with preserved JSONL and quality artifacts.
 
-Each invocation is a fresh ``codex exec --ephemeral`` session. The default task
+SUPERSEDED by bench/runner.py (P2-1). This script no longer launches
+sessions: it overwrote cells on rerun, discarded earlier attempts' tokens and
+recorded no binary hash or pre-registration. Use bench/runner.py, which keeps
+a hash-chained attempts ledger, write-once artifacts and a budget stop.
+--summary-only (with or without --rescore) and --dry-run still work on the
+historic result roots under this directory.
+
+Each invocation was a fresh ``codex exec --ephemeral`` session. The default task
 pack is the five-case wiring pilot; the mechanism pack supplies thirty
 stratified tasks through ``--tasks``.
 """
@@ -557,6 +564,11 @@ def main() -> int:
     parser.add_argument("--only", default="",
                         help="comma-separated task ids for a bounded smoke run")
     args = parser.parse_args()
+    if not (args.summary_only or args.dry_run):
+        # P2-1: new sessions go through bench/runner.py (ledger, prereg, budget stop)
+        print("refused: benchmark/provider_total/run.py no longer launches sessions; "
+              "use bench/runner.py (see bench/README.md)", file=sys.stderr)
+        return 2
 
     data = load_task_pack(Path(args.tasks).resolve())
     tasks = list(data["tasks"])
@@ -567,6 +579,19 @@ def main() -> int:
         missing = wanted - {task["id"] for task in tasks}
         if missing:
             raise SystemExit(f"unknown task ids: {sorted(missing)}")
+    if args.dry_run:
+        # prints the plan only: writes nothing, and an arm whose instruction
+        # source is a sibling checkout that is absent here is reported as such
+        for task in tasks:
+            print(task["id"])
+            for arm in ARMS:
+                try:
+                    _, meta = build_instructions(arm, task["ticket"])
+                except OSError as exc:
+                    print(f"  {arm}: unavailable ({exc.filename or exc} not found)")
+                    continue
+                print(f"  {arm}: {meta.get('modules', [])}")
+        return 0
     result_root = Path(args.result_root).resolve()
     manifest = {
         "suite": data["suite"],
@@ -610,13 +635,6 @@ def main() -> int:
         (result_root / "RESULTS.md").write_text(markdown, encoding="utf-8")
         print(f"WROTE {result_root / 'RESULTS.json'}", flush=True)
         print(f"WROTE {result_root / 'RESULTS.md'}", flush=True)
-        return 0
-    if args.dry_run:
-        for task in tasks:
-            print(task["id"])
-            for arm in ARMS:
-                _, meta = build_instructions(arm, task["ticket"])
-                print(f"  {arm}: {meta.get('modules', [])}")
         return 0
     if not Path(args.codex).is_file():
         raise SystemExit(f"Codex CLI not found: {args.codex}")

@@ -1,0 +1,7 @@
+# P2-8 held-out quality corpus seal (opened only at P3-8).
+# Format: <sha256>  <path relative to bench/quality/heldout/>, one file per line.
+# STATUS: EMPTY. No held-out corpus has been authored yet. The independent author
+# (IA) writes at least 80 diffs (at least 50 risky: 8+ categories, 5+ languages,
+# removed-safeguard and added-weakening; at least 30 benign), lists their hashes
+# here and commits this file on its own, before any further guard rule work.
+# Until then no held-out quality number may be quoted.

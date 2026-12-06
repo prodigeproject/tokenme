@@ -1,5 +1,15 @@
 # TokenMe v2 vs v3: latest six-arm head-to-head benchmark
 
+> **Status: exploratory, in-sample. Restated on 2026-11-03.** One batch, n=10
+> cases, k=1 session per cell, on the tickets the TokenMe policy was tuned on.
+> The competitor arms were prompt-text imitations (older SKILL.md text added to
+> the user prompt, `--ignore-user-config`, no hooks or proxy), not the shipped
+> products. RTK filtering never engaged: `rtk gain` reported 0 tokens saved in
+> 10/10 cells and 24 of 51 RTK-arm commands exited non-zero. The cost interval
+> below was printed on the wrong scale and is corrected. See
+> [CLAIMS.md](../../CLAIMS.md), C05, C06, C14 to C16.
+> <!-- evidence: benchmark/evidence/claims_audit.json#stats.six_arm class=exploratory -->
+
 This is the newest head-to-head run that executes TokenMe v2 and TokenMe v3 on
 the same cases. Adding v2 to the previous five-arm suite makes **60 cells**:
 ten cases x six arms. The result root is
@@ -15,13 +25,18 @@ prompt, stderr, final response, workspace, and deterministic score.
 - TokenMe v2 loads the pre-four-recommendation router/prompt from commit
   `d947148`; v3 uses the current adaptive route and summary policy.
 - Caveman uses the local skill. Ponytail and RTK treatment text is preserved
-  from the checked-in audit prompt artifacts; RTK command activation uses the
-  real local `rtk.exe` in all ten RTK cells.
+  from the checked-in audit prompt artifacts. ~~RTK command activation uses the
+  real local `rtk.exe` in all ten RTK cells.~~ Withdrawn: the agent prefixed
+  commands with `rtk` by hand, and no RTK filter engaged in any cell.
 - All 60 provider sessions completed and all six arms passed 10/10 deterministic
   fixture checks. The scorer is functional/mechanism-based, not a human
   semantic-quality grader.
 
 ## Provider ledger
+
+Raw provider totals for this one in-sample batch, recomputed from the JSONL.
+TokenMe v2 was +19.70% and v3 +13.64% versus this batch's Normal.
+<!-- evidence: benchmark/evidence/claims_audit.json#runs.runs_latest_six_v3 class=recomputed-historic -->
 
 ```text
 total_tokens = input_tokens + output_tokens
@@ -45,6 +60,9 @@ it does not prove that an arm caused the hit.
 
 ## Head-to-head: TokenMe v3 versus TokenMe v2
 
+In-sample point estimates from one batch:
+<!-- evidence: benchmark/evidence/claims_audit.json#stats.six_arm.v3_vs_v2_pct class=recomputed-historic -->
+
 | Metric | v3 vs v2 |
 |---|---:|
 | Total tokens | **-5.06%** |
@@ -58,9 +76,15 @@ it does not prove that an arm caused the hit.
 V3 used fewer total and output tokens than v2 in this run, but its fresh input
 was higher and its cache-read component lower. Under the published rate
 assumption, v3 therefore cost 2.53% more than v2. This is exactly why total
-tokens and cost must be reported separately.
+tokens and cost must be reported separately. (In-sample, one batch.)
+<!-- evidence: benchmark/evidence/claims_audit.json#stats.six_arm.v3_vs_v2_pct class=recomputed-historic -->
 
 ## Deltas versus the same-run Normal baseline
+
+Single-batch, in-sample deltas. The same competitor text re-run in other
+batches gave Caveman +7.3% and Ponytail +8.4% on average, so any one of these
+rows carries roughly 12 to 16 points of batch noise.
+<!-- evidence: benchmark/evidence/claims_audit.json#stats.noise class=exploratory -->
 
 | Arm | Total | Input | Output | Reasoning | Estimated cost |
 |---|---:|---:|---:|---:|---:|
@@ -73,15 +97,20 @@ tokens and cost must be reported separately.
 Negative means fewer tokens/cost than the same-run Normal baseline. These
 figures differ from the earlier five-arm run because each run uses fresh
 provider sessions; cache state and agent tool trajectories are not fixed by the
-local prompt alone.
+local prompt alone. These are exploratory figures, not a ranking.
+<!-- evidence: benchmark/evidence/claims_audit.json#stats.noise class=exploratory -->
 
 ## Paired uncertainty
 
 For the ten paired cases, v3 minus v2 total-token delta had mean **-4,610**
 tokens, median **-6,996**, and a bootstrap 95% interval of **[-22,036,
 14,479]** tokens. The interval crosses zero. The aggregate price-sheet cost
-delta was **+$0.001416** (2.53%); its paired bootstrap 95% interval was
-approximately **[-$0.000546, +$0.001100]**.
+delta was **+$0.001416** (2.53%); its paired bootstrap 95% interval is
+**[-$0.00546, +$0.01100]**, which also crosses zero. (Corrected on 2026-11-03:
+the interval printed here before, [-$0.000546, +$0.001100], is the interval of
+the per-case mean delta, whose point estimate is $0.000142.) In-sample, one
+batch.
+<!-- evidence: benchmark/evidence/claims_audit.json#stats.six_arm.cost_delta_usd class=recomputed-historic -->
 
 ## Interpretation and limits
 

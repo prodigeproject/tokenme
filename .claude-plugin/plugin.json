@@ -1,0 +1,16 @@
+{
+  "name": "tokenme",
+  "version": "0.1.0",
+  "description": "Local token tracking for Claude Code: records tool-output, response and code-edit sizes and a per-session ledger of the transcript's provider usage to ~/.tokenme; opt-in SessionStart/SubagentStart policy injection (off unless TOKENME_POLICY is set). Hooks need bash and TOKENME_PYTHON. No network, no MCP servers.",
+  "author": {
+    "name": "TokenMe maintainers"
+  },
+  "license": "MIT",
+  "keywords": [
+    "tokens",
+    "tracking",
+    "hooks",
+    "local"
+  ],
+  "repository": "https://github.com/prodigeproject/tokenme"
+}

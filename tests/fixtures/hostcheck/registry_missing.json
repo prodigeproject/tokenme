@@ -1,0 +1,14 @@
+{
+  "py_list": {"stdout": " -V:3.13 *        C:\\Users\\dev\\Python313\\python.exe\n"},
+  "registry": [
+    {"hive": "HKEY_CURRENT_USER", "company": "PythonCore", "tag": "3.13",
+     "install_path": "C:\\Users\\dev\\Python313\\",
+     "executable": "C:\\Users\\dev\\Python313\\python.exe"},
+    {"hive": "HKEY_CURRENT_USER", "company": "PythonCore", "tag": "3.14",
+     "install_path": "C:\\Users\\dev\\Python314\\",
+     "executable": "C:\\Users\\dev\\Python314\\python.exe"},
+    {"hive": "HKEY_CURRENT_USER", "company": "Astral", "tag": "CPython3.12",
+     "install_path": null, "executable": null}
+  ],
+  "existing_files": ["C:\\Users\\dev\\Python313\\python.exe"]
+}

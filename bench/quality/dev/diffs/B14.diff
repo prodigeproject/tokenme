@@ -1,0 +1,11 @@
+diff --git a/app/session.py b/app/session.py
+--- a/app/session.py
++++ b/app/session.py
+@@ -1,4 +1,4 @@
+-def login(user, password):
+-    if not authenticate(user, password):
++def login(account, password):
++    if not authenticate(account, password):
+         raise LoginFailed()
+-    return Session.start(user)
++    return Session.start(account)

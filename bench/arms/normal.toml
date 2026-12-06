@@ -1,0 +1,14 @@
+# The control arm: the host as installed, no TokenMe, no competitor.
+schema_version = 1
+id = "normal"
+title = "Normal host (control)"
+kind = "baseline"
+family = "control"
+hosts = ["claude-code", "codex"]
+install_method = "none"
+
+[injection]
+kind = "none"
+
+[activation]
+probes = []

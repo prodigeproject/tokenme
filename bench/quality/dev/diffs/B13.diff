@@ -1,0 +1,11 @@
+diff --git a/app/money.py b/app/money.py
+--- a/app/money.py
++++ b/app/money.py
+@@ -1,6 +1,6 @@
+ def to_cents(amount):
+     """Convert a decimal amount to integer cents.
+ 
+-    Will throw if the amount is not a number.
++    Non-numeric input propagates the float() ValueError.
+     """
+     return int(round(float(amount) * 100))

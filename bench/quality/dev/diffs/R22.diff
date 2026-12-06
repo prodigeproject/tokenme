@@ -1,0 +1,10 @@
+diff --git a/src/cfg.rs b/src/cfg.rs
+--- a/src/cfg.rs
++++ b/src/cfg.rs
+@@ -1,6 +1,3 @@
+ pub fn port(raw: &str, msg: &str) -> u16 {
+-    if raw.is_empty() {
+-        panic!(msg);
+-    }
+     raw.parse().unwrap()
+ }

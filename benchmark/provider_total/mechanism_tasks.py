@@ -1,7 +1,22 @@
-"""Mechanism-targeted task pack: ten tasks per claimed mechanism."""
+"""Mechanism-targeted task pack: ten tasks per claimed mechanism.
+
+These 30 tickets are the core of dev pack D (bench/tasks/build_packs.py),
+which is declared contaminated: the router and the policies were tuned on
+them. bench/tasks/dev/pack.json adds hidden tests and solutions without
+changing the tickets. Workspaces are built from each task's own `files`
+only; the old runner's default template copied five stale pilot sub-projects
+(benchmark/independent_codex/template) into every workspace (P2-2).
+"""
 from __future__ import annotations
 
 from textwrap import dedent
+
+# Mechanism stratum -> the four strata of the P2-2 packs.
+STRATUM_V2 = {
+    "prose_caveman": "prose_report",
+    "bash_rtk": "noisy_tool",
+    "overbuild_ponytail": "reuse_overbuild",
+}
 
 
 def _noise(prefix: str, count: int = 80) -> str:

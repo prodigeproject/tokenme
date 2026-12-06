@@ -1,0 +1,8 @@
+# Sealed confirmatory pack C: sha256 manifest (bench/tasks/packlib.py seal_manifest).
+#
+# STATUS: NOT SEALED. No pack C has been delivered. The independent author
+# (bench/charter.json, bench/attestations/IA_ATTESTATION.md) writes the 48
+# tasks outside this repository and commits only the manifest lines below,
+# one "<sha256>  <relpath>" per file of the unsealed pack directory, at
+# Phase 2 start. Until then bench/runner.py refuses every run on a sealed
+# pack C ("records no pack").

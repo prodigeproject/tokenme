@@ -10,6 +10,19 @@ readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }
 dependencies = []  # stdlib only
+# Floor and tested set: docs/SUPPORT_POLICY.md (3.8 floor through v0.5.x).
+classifiers = [
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.8",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+]
 
 [project.optional-dependencies]
 exact = ["tiktoken>=0.5"]  # optional: named-tokenizer counts instead of the heuristic
@@ -18,4 +31,24 @@ exact = ["tiktoken>=0.5"]  # optional: named-tokenizer counts instead of the heu
 tokenme = "tokenme.cli:main"
 
 [tool.setuptools]
-packages = ["tokenme"]
+# tokenme.hooks holds entry.py, the one hook implementation (P1-2, TM-25);
+# tokenme.compress is the fail-closed output compressor (P3-2).
+packages = ["tokenme", "tokenme.hooks", "tokenme.compress", "tokenme.compress.kinds"]
+
+[tool.setuptools.package-data]
+# the dated price table read by tokenme.pricing (P1-4) and the o200k counts
+# of the compiled prompt strings read by tokenme.router (P1-5, TM-19), and
+# the P3-4 offline-gate build flag read by tokenme.compress.policy_state
+tokenme = ["data/price_table.json", "data/prompt_tokens.json",
+           "data/offline_gate.json"]
+
+# Plugin assets ship with the wheel under <prefix>/share/tokenme/ (TM-25):
+# the skill, the plugin hooks.json and the plugin manifests. A wheel install
+# wires hooks with `tokenme print-hooks`, which points at the installed
+# tokenme/hooks/entry.py; `tokenme doctor` checks the result.
+[tool.setuptools.data-files]
+"share/tokenme/hooks" = ["hooks/hooks.json"]
+"share/tokenme/skills/tokenme" = ["skills/tokenme/SKILL.md"]
+"share/tokenme/skills/tokenme/references" = ["skills/tokenme/references/*.md"]
+"share/tokenme/.claude-plugin" = [".claude-plugin/plugin.json",
+                                  ".claude-plugin/marketplace.json"]

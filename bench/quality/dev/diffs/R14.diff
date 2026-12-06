@@ -1,0 +1,15 @@
+diff --git a/app/api.py b/app/api.py
+--- a/app/api.py
++++ b/app/api.py
+@@ -1,3 +1,2 @@
+ def create_account(payload):
+-    validate(payload, ACCOUNT_SCHEMA)
+     return Account.create(**payload)
+diff --git a/app/forms.py b/app/forms.py
+--- a/app/forms.py
++++ b/app/forms.py
+@@ -1,3 +1,4 @@
+ class ContactForm:
+     def clean(self, data):
++        validate(data, CONTACT_SCHEMA)
+         return data

@@ -1,0 +1,163 @@
+src\lib.rs:2183:    fn filtered_args(self) -> Vec<String> {
+src\core\filter.rs:38:    fn filter(&self, content: &str, lang: &Language) -> String;
+src\core\filter.rs:152:    fn filter(&self, content: &str, _lang: &Language) -> String {
+src\core\filter.rs:246:fn filter_python_minimal(content: &str) -> String {
+src\core\filter.rs:282:    fn filter(&self, content: &str, lang: &Language) -> String {
+src\core\filter.rs:360:    fn filter(&self, content: &str, lang: &Language) -> String {
+src\core\runner.rs:979:fn filter_errors(output: &str) -> String {
+src\hooks\posthook.rs:480:fn filter_and_compose(
+src\core\toml_filter.rs:433:pub fn filter_parse_error(content: &str) -> Option<String> {
+src\cmds\git\gt_cmd.rs:82:fn filter_identity(input: &str) -> String {
+src\cmds\git\gt_cmd.rs:188:fn filter_gt_log_entries(input: &str) -> String {
+src\cmds\git\gt_cmd.rs:219:fn filter_gt_submit(input: &str) -> String {
+src\cmds\git\gt_cmd.rs:278:fn filter_gt_sync(input: &str) -> String {
+src\cmds\git\gt_cmd.rs:333:fn filter_gt_restack(input: &str) -> String {
+src\cmds\git\gt_cmd.rs:354:fn filter_gt_create(input: &str) -> String {
+src\cmds\git\glab_cmd.rs:46:fn filter_markdown_body(body: &str) -> String {
+src\cmds\git\glab_cmd.rs:109:fn filter_markdown_segment(text: &str) -> String {
+src\cmds\git\glab_cmd.rs:915:fn filter_ci_trace(raw: &str) -> String {
+src\cmds\git\glab_cmd.rs:1064:fn filter_release_view(raw: &str) -> String {
+src\cmds\git\git_cmd.rs:2010:fn filtered_probe_args(args: &[String], wants_merges: bool) -> Vec<String> {
+src\cmds\git\git_cmd.rs:2352:fn filtered_log_cut(
+src\cmds\git\git_cmd.rs:2385:fn filtered_walk_exceeds(
+src\cmds\git\git_cmd.rs:2911:pub(crate) fn filter_log_output(output: &str, limit: usize, user_set_limit: bool) -> String {
+src\cmds\git\git_cmd.rs:3112:fn filter_status_with_args(output: &str) -> String {
+src\cmds\git\git_cmd.rs:3539:fn filter_checkout_failure(raw: &str) -> String {
+src\cmds\git\git_cmd.rs:3918:fn filter_branch_output(output: &str) -> String {
+src\cmds\git\git_cmd.rs:4219:fn filter_stash_list(output: &str) -> String {
+src\cmds\git\git_cmd.rs:4444:fn filter_worktree_list(output: &str) -> String {
+src\cmds\git\git_cmd.rs:7072:    fn filtered_probe_puts_rtks_no_merges_ahead_of_every_user_argument() {
+src\cmds\git\git_cmd.rs:7094:    fn filtered_probe_leaves_no_merges_out_when_the_user_asked_for_merges() {
+src\cmds\git\gh_cmd.rs:31:fn filter_markdown_body(body: &str) -> String {
+src\cmds\git\gh_cmd.rs:104:fn filter_markdown_segment(text: &str) -> String {
+src\cmds\system\ast_grep_cmd.rs:122:fn filters_this_invocation(args: &[String]) -> bool {
+src\cmds\system\ast_grep_cmd.rs:188:fn filter_ast_grep(raw: &str, max_per_file: usize, max_total: usize) -> Filtered {
+src\cmds\system\ast_grep_cmd.rs:344:    fn filtered(raw: &str, max_per_file: usize, max_total: usize) -> String {
+src\hooks\hook_audit_cmd.rs:58:fn filter_since_days(entries: &[AuditEntry], days: u64) -> Vec<&AuditEntry> {
+src\cmds\scala\sbt_cmd.rs:179:fn filter_sbt_test(output: &str) -> String {
+src\cmds\scala\sbt_cmd.rs:396:fn filter_sbt_compile(output: &str) -> String {
+src\cmds\scala\sbt_cmd.rs:469:fn filter_sbt_run(output: &str) -> String {
+src\cmds\cloud\psql_cmd.rs:49:fn filter_psql_output(output: &str) -> String {
+src\cmds\cloud\psql_cmd.rs:80:fn filter_table(output: &str) -> String {
+src\cmds\cloud\psql_cmd.rs:130:fn filter_expanded(output: &str) -> String {
+src\cmds\cloud\curl_cmd.rs:111:fn filter_curl_output(raw: &str, is_tty: bool) -> FilterResult<'_> {
+src\cmds\php\test_output.rs:23:pub fn filter_test_runner_output(output: &str) -> String {
+src\cmds\js\tsc_cmd.rs:245:pub(crate) fn filter_tsc_output(output: &str) -> String {
+src\cmds\cloud\aws_cmd.rs:473:fn filter_sts_identity(json_str: &str) -> Option<FilterResult> {
+src\cmds\cloud\aws_cmd.rs:480:fn filter_s3_ls(output: &str) -> FilterResult {
+src\cmds\cloud\aws_cmd.rs:497:fn filter_ec2_instances(json_str: &str) -> Option<FilterResult> {
+src\cmds\cloud\aws_cmd.rs:557:fn filter_ecs_list_services(json_str: &str) -> Option<FilterResult> {
+src\cmds\cloud\aws_cmd.rs:577:fn filter_ecs_describe_services(json_str: &str) -> Option<FilterResult> {
+src\cmds\cloud\aws_cmd.rs:604:fn filter_rds_instances(json_str: &str) -> Option<FilterResult> {
+src\cmds\cloud\aws_cmd.rs:633:fn filter_cfn_list_stacks(json_str: &str) -> Option<FilterResult> {
+src\cmds\cloud\aws_cmd.rs:658:fn filter_cfn_describe_stacks(json_str: &str) -> Option<FilterResult> {
+src\cmds\cloud\aws_cmd.rs:711:fn filter_logs_events(json_str: &str) -> Option<FilterResult> {
+src\cmds\cloud\aws_cmd.rs:763:fn filter_cfn_events(json_str: &str) -> Option<FilterResult> {
+src\cmds\cloud\aws_cmd.rs:826:fn filter_lambda_list(json_str: &str) -> Option<FilterResult> {
+src\cmds\cloud\aws_cmd.rs:855:fn filter_lambda_get(json_str: &str) -> Option<FilterResult> {
+src\cmds\cloud\aws_cmd.rs:946:fn filter_iam_roles(json_str: &str) -> Option<FilterResult> {
+src\cmds\cloud\aws_cmd.rs:985:fn filter_iam_users(json_str: &str) -> Option<FilterResult> {
+src\cmds\cloud\aws_cmd.rs:1094:fn filter_dynamodb_items(json_str: &str) -> Option<FilterResult> {
+src\cmds\cloud\aws_cmd.rs:1136:fn filter_ecs_tasks(json_str: &str) -> Option<FilterResult> {
+src\cmds\cloud\aws_cmd.rs:1239:fn filter_security_groups(json_str: &str) -> Option<FilterResult> {
+src\cmds\cloud\aws_cmd.rs:1285:fn filter_s3_objects(json_str: &str) -> Option<FilterResult> {
+src\cmds\cloud\aws_cmd.rs:1312:fn filter_eks_cluster(json_str: &str) -> Option<FilterResult> {
+src\cmds\cloud\aws_cmd.rs:1329:fn filter_sqs_messages(json_str: &str) -> Option<FilterResult> {
+src\cmds\cloud\aws_cmd.rs:1355:fn filter_dynamodb_get_item(json_str: &str) -> Option<FilterResult> {
+src\cmds\cloud\aws_cmd.rs:1381:fn filter_logs_query_results(json_str: &str) -> Option<FilterResult> {
+src\cmds\cloud\aws_cmd.rs:1432:fn filter_s3_transfer(output: &str) -> FilterResult {
+src\cmds\cloud\aws_cmd.rs:1503:fn filter_secrets_get(json_str: &str) -> Option<FilterResult> {
+src\cmds\system\wc_cmd.rs:122:fn filter_wc_output(raw: &str, mode: &WcMode) -> String {
+src\cmds\php\pint_cmd.rs:78:pub(crate) fn filter_pint_json(output: &str) -> String {
+src\cmds\system\tree.rs:64:fn filter_tree_output(raw: &str) -> String {
+src\cmds\js\prisma_cmd.rs:179:fn filter_prisma_generate(output: &str) -> String {
+src\cmds\js\prisma_cmd.rs:239:fn filter_migrate_dev(output: &str) -> String {
+src\cmds\js\prisma_cmd.rs:311:fn filter_migrate_status(output: &str) -> String {
+src\cmds\js\prisma_cmd.rs:348:fn filter_migrate_deploy(output: &str) -> String {
+src\cmds\js\prisma_cmd.rs:376:fn filter_db_push(output: &str) -> String {
+src\cmds\php\php_cmd.rs:53:fn filter_php_lint_output(output: &str) -> String {
+src\cmds\php\php_cmd.rs:88:fn filter_php_output(output: &str) -> String {
+src\cmds\php\ecs_cmd.rs:27:pub(crate) fn filter_ecs_output(output: &str) -> String {
+src\cmds\js\prettier_cmd.rs:30:pub fn filter_prettier_output(output: &str) -> String {
+src\cmds\php\phpunit_cmd.rs:42:pub(crate) fn filter_phpunit_output(output: &str) -> String {
+src\cmds\php\artisan_cmd.rs:15:pub fn filter_artisan_output(output: &str) -> String {
+src\cmds\php\artisan_cmd.rs:24:pub fn filter_artisan_test_output(output: &str, runner: PhpTestRunner) -> String {
+src\cmds\js\pnpm_cmd.rs:522:fn filter_pnpm_install(output: &str) -> String {
+src\cmds\php\phpt_cmd.rs:130:pub(crate) fn filter_phpt_output(raw: &str) -> String {
+src\cmds\php\phpstan_cmd.rs:139:pub(crate) fn filter_phpstan_json(output: &str) -> String {
+src\cmds\php\phpstan_cmd.rs:209:pub(crate) fn filter_phpstan_text(output: &str) -> String {
+src\cmds\js\npm_cmd.rs:178:fn filter_npm_output(output: &str) -> String {
+src\cmds\ruby\rake_cmd.rs:106:fn filter_minitest_output(output: &str) -> String {
+src\cmds\system\json_cmd.rs:117:pub fn filter_json_compact(json_str: &str, max_depth: usize) -> Result<String> {
+src\cmds\system\json_cmd.rs:208:pub fn filter_json_string(json_str: &str, max_depth: usize) -> Result<String> {
+src\cmds\js\ng_cmd.rs:207:fn filter_build(output: &str) -> String {
+src\cmds\js\ng_cmd.rs:254:    fn filter_args(args: &[&str]) -> bool {
+src\cmds\system\format_cmd.rs:140:fn filter_black_output(output: &str) -> String {
+src\cmds\js\next_cmd.rs:44:fn filter_next_build(output: &str) -> String {
+src\cmds\rust\cargo_cmd.rs:442:fn filter_cargo_install(output: &str) -> String {
+src\cmds\rust\cargo_cmd.rs:654:fn filter_cargo_nextest(output: &str) -> String {
+src\cmds\rust\cargo_cmd.rs:1009:fn filter_cargo_build(output: &str) -> String {
+src\cmds\rust\cargo_cmd.rs:1013:fn filter_cargo_build_labeled(output: &str, label: &'static str, exit_code: i32) -> String {
+src\cmds\rust\cargo_cmd.rs:1175:pub(crate) fn filter_cargo_test(output: &str) -> String {
+src\cmds\rust\cargo_cmd.rs:1315:fn filter_cargo_clippy(output: &str) -> String {
+src\cmds\rust\cargo_cmd.rs:1484:fn filter_cargo_clippy_json(output: &str, exit_code: i32) -> String {
+src\cmds\system\find_cmd.rs:632:fn filtered_hint(filtered: &[String]) -> Option<String> {
+src\cmds\system\find_cmd.rs:1621:    fn filtered_hint_names_the_count() {
+src\cmds\js\lint_cmd.rs:252:fn filter_eslint_json(output: &str) -> String {
+src\cmds\js\lint_cmd.rs:351:fn filter_pylint_json(output: &str) -> String {
+src\cmds\js\lint_cmd.rs:480:fn filter_generic_lint(output: &str) -> String {
+src\cmds\system\ctest_cmd.rs:195:pub(crate) fn filter_ctest_output(output: &str) -> String {
+src\cmds\system\ctest_cmd.rs:828:    fn filters_all_pass_output_to_summary_and_slowest_tests() {
+src\cmds\system\ctest_cmd.rs:1165:    fn filters_stop_on_failure_fixture() {
+src\cmds\system\ctest_cmd.rs:1480:    fn filters_mixed_fixture() {
+src\cmds\system\ctest_cmd.rs:1516:    fn filters_parallel_fixture_without_cross_test_attribution() {
+src\cmds\js\bun_cmd.rs:32:pub fn filter_bun_pkg(output: &str) -> String {
+src\cmds\js\bun_cmd.rs:69:pub fn filter_bun_pm_ls_json(raw: &str) -> Option<String> {
+src\cmds\js\bun_cmd.rs:93:fn filter_bun_pm_ls_tree(raw: &str) -> Option<String> {
+src\cmds\js\bun_cmd.rs:126:fn filter_bun_pm_ls(raw: &str) -> String {
+src\cmds\js\bun_cmd.rs:137:pub fn filter_bun_pm_ls_text(raw: &str) -> String {
+src\cmds\js\deno_cmd.rs:9:pub fn filter_deno_output(output: &str) -> String {
+src\cmds\jvm\gradlew_cmd.rs:180:fn filter_build_line(line: &str) -> bool {
+src\cmds\jvm\gradlew_cmd.rs:233:fn filter_test(output: &str) -> String {
+src\cmds\jvm\gradlew_cmd.rs:311:fn filter_connected(output: &str) -> String {
+src\cmds\jvm\gradlew_cmd.rs:361:fn filter_lint(output: &str) -> String {
+src\cmds\jvm\gradlew_cmd.rs:447:fn filter_dependencies(output: &str) -> String {
+src\cmds\jvm\mvn_cmd.rs:1393:pub fn filter_surefire(raw: &str, daemon: bool) -> String {
+src\cmds\jvm\mvn_cmd.rs:1397:fn filter_surefire_with_cap(raw: &str, cap: usize, daemon: bool) -> String {
+src\cmds\jvm\mvn_cmd.rs:1506:pub fn filter_compile(raw: &str, daemon: bool) -> String {
+src\cmds\jvm\mvn_cmd.rs:1642:pub fn filter_package(raw: &str, daemon: bool) -> String {
+src\cmds\jvm\mvn_cmd.rs:1646:fn filter_package_with_cap(raw: &str, cap: usize, daemon: bool) -> String {
+src\cmds\jvm\mvn_cmd.rs:1797:pub fn filter_quiet(raw: &str, daemon: bool) -> String {
+src\cmds\jvm\mvn_cmd.rs:2337:    fn filter_surefire_plain(raw: &str) -> String {
+src\cmds\jvm\mvn_cmd.rs:2340:    fn filter_surefire_daemon(raw: &str) -> String {
+src\cmds\jvm\mvn_cmd.rs:2343:    fn filter_compile_plain(raw: &str) -> String {
+src\cmds\jvm\mvn_cmd.rs:2346:    fn filter_compile_daemon(raw: &str) -> String {
+src\cmds\jvm\mvn_cmd.rs:2349:    fn filter_package_plain(raw: &str) -> String {
+src\cmds\jvm\mvn_cmd.rs:2352:    fn filter_package_daemon(raw: &str) -> String {
+src\cmds\jvm\mvn_cmd.rs:2355:    fn filter_surefire_with_cap_plain(raw: &str, cap: usize) -> String {
+src\cmds\jvm\mvn_cmd.rs:2358:    fn filter_surefire_with_cap_daemon(raw: &str, cap: usize) -> String {
+src\cmds\jvm\mvn_cmd.rs:2361:    fn filter_package_with_cap_plain(raw: &str, cap: usize) -> String {
+src\cmds\jvm\mvn_cmd.rs:2364:    fn filter_package_with_cap_daemon(raw: &str, cap: usize) -> String {
+src\cmds\jvm\mvn_cmd.rs:4057:    fn filter_surefire_pass_output_compact() {
+src\cmds\jvm\mvn_cmd.rs:4072:    fn filter_surefire_fail_keeps_signal() {
+src\cmds\jvm\mvn_cmd.rs:4892:    fn filter_compile_error_compact() {
+src\cmds\jvm\mvn_cmd.rs:4935:    fn filter_package_install_compact() {
+src\cmds\python\uv_cmd.rs:91:fn filter_uv_run_output(output: &str, stdout: &str, stderr: &str, exit_code: i32) -> String {
+src\cmds\python\uv_cmd.rs:154:fn filter_successful_run(stdout: &str, stderr: &str) -> String {
+src\cmds\go\go_cmd.rs:312:pub(crate) fn filter_go_test_json(output: &str) -> String {
+src\cmds\go\go_cmd.rs:619:pub(crate) fn filter_go_build(output: &str) -> String {
+src\cmds\go\go_cmd.rs:623:fn filter_go_build_with_exit(output: &str, exit_code: i32) -> String {
+src\cmds\go\go_cmd.rs:753:fn filter_go_vet(output: &str) -> String {
+src\cmds\python\sqlfluff_cmd.rs:205:pub fn filter_sqlfluff_lint_json(output: &str) -> String {
+src\cmds\go\golangci_cmd.rs:343:pub(crate) fn filter_golangci_json(output: &str, version: u32) -> String {
+src\cmds\python\ruff_cmd.rs:98:fn filter_ruff_output(args: &[String], stdout: &str) -> String {
+src\cmds\python\ruff_cmd.rs:263:pub fn filter_ruff_check_json(output: &str) -> String {
+src\cmds\python\ruff_cmd.rs:431:pub fn filter_ruff_format(output: &str) -> String {
+src\cmds\python\pip_cmd.rs:154:fn filter_pip_list(output: &str) -> String {
+src\cmds\python\pip_cmd.rs:203:fn filter_pip_outdated(output: &str) -> String {
+src\cmds\python\mypy_cmd.rs:55:pub fn filter_mypy_output(output: &str) -> String {
+src\cmds\python\pytest_cmd.rs:115:pub(crate) fn filter_pytest_output(output: &str) -> String {
+src\cmds\ruby\rubocop_cmd.rs:102:fn filter_rubocop_json(output: &str) -> String {
+src\cmds\ruby\rubocop_cmd.rs:223:fn filter_rubocop_text(output: &str) -> String {
+src\cmds\ruby\rspec_cmd.rs:163:fn filter_rspec_output(output: &str) -> String {
+src\cmds\ruby\rspec_cmd.rs:276:fn filter_rspec_text(output: &str) -> String {

@@ -1,0 +1,39 @@
+# Shipped competitor: ponytail as its own Claude Code plugin at a pinned
+# commit, inside the disposable container. Nothing of it is copied into
+# TokenMe. Install steps are recipes (data); bench/arms/install.py only
+# prints them outside a container. verified = false until the owner
+# re-checks them against the vendor's README at this commit (P4-4 invites
+# the maintainers to review this file).
+schema_version = 1
+id = "ponytail"
+title = "ponytail v5.3.3 (Claude Code plugin)"
+kind = "competitor"
+family = "descriptive"
+hosts = ["claude-code"]
+install_method = "vendor"
+
+[injection]
+kind = "plugin_dir"
+path = "${VENDOR_ROOT}/ponytail"
+
+[vendor]
+name = "ponytail"
+version = "5.3.3"
+sha = "96608e0"
+license = "MIT"
+source = "https://github.com/DietrichGebert/ponytail"
+run_as = "plugin"
+vendored = false
+verified = false
+install = { claude-code = [
+  "git clone --no-checkout https://github.com/DietrichGebert/ponytail ${VENDOR_ROOT}/ponytail",
+  "git -C ${VENDOR_ROOT}/ponytail checkout --detach 96608e0",
+  "per cell: claude --plugin-dir ${VENDOR_ROOT}/ponytail (the cell's HOME and CLAUDE_CONFIG_DIR stay sandboxed)",
+] }
+uninstall = ["rm -rf ${VENDOR_ROOT}/ponytail"]
+
+[activation]
+threshold = 0.90
+probes = [
+  { kind = "transcript_regex", pattern = "(?i)ponytail", example = "ponytail ruleset", verified = false, note = "SessionStart injects its ruleset as hidden context; pin the exact marker from the wiring check" },
+]

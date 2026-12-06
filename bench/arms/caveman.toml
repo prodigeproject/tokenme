@@ -1,0 +1,35 @@
+# Stretch competitor: caveman as its Claude Code plugin at a pinned commit.
+schema_version = 1
+id = "caveman"
+title = "caveman v4.0.1 (Claude Code plugin, stretch)"
+kind = "competitor"
+family = "descriptive"
+hosts = ["claude-code"]
+install_method = "vendor"
+stretch = true
+
+[injection]
+kind = "plugin_dir"
+path = "${VENDOR_ROOT}/caveman"
+
+[vendor]
+name = "caveman"
+version = "4.0.1"
+sha = "2e068f7"
+license = "MIT for the skill/CLI parts (caveman/LICENSE-MIT); re-check the engine terms at this commit"
+source = "OWNER: canonical caveman repository URL at 2e068f7"
+run_as = "plugin"
+vendored = false
+verified = false
+install = { claude-code = [
+  "git clone --no-checkout ${SOURCE} ${VENDOR_ROOT}/caveman",
+  "git -C ${VENDOR_ROOT}/caveman checkout --detach 2e068f7",
+  "per cell: claude --plugin-dir ${VENDOR_ROOT}/caveman (the cell's HOME and CLAUDE_CONFIG_DIR stay sandboxed)",
+] }
+uninstall = ["rm -rf ${VENDOR_ROOT}/caveman"]
+
+[activation]
+threshold = 0.90
+probes = [
+  { kind = "transcript_regex", pattern = "(?i)caveman", example = "caveman mode", verified = false, note = "SessionStart injects the active SKILL.md; pin the marker from the wiring check" },
+]

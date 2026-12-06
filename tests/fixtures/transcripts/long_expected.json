@@ -1,0 +1,383 @@
+{
+ "long_1": {
+  "edited": [
+   "src/pkg1/mod_00.py",
+   "src/pkg1/mod_02.py",
+   "src/pkg1/mod_03.py",
+   "src/pkg1/mod_07.py",
+   "src/pkg1/mod_09.py",
+   "src/pkg1/mod_01.py"
+  ],
+  "edited_total": 6,
+  "failing": [
+   {
+    "command": "python -m pytest tests/test_pkg1_9.py -q",
+    "errors": [
+     "E AssertionError: expected 9 got 10",
+     "FAILED tests/test_pkg1_9.py::test_case_9 - AssertionError",
+     "1 failed, 19 passed in 0.09s"
+    ],
+    "exit": 1
+   },
+   {
+    "command": "python -m pytest tests/test_pkg1_10.py -q",
+    "errors": [
+     "E AssertionError: expected 10 got 11",
+     "FAILED tests/test_pkg1_10.py::test_case_10 - AssertionError",
+     "1 failed, 20 passed in 0.10s"
+    ],
+    "exit": 1
+   },
+   {
+    "command": "python -m pytest tests/test_pkg1_11.py -q",
+    "errors": [
+     "E AssertionError: expected 11 got 12",
+     "FAILED tests/test_pkg1_11.py::test_case_11 - AssertionError",
+     "1 failed, 21 passed in 0.11s"
+    ],
+    "exit": 1
+   }
+  ],
+  "failing_total": 12,
+  "read": [
+   "/etc/hosts",
+   "src/pkg1/mod_17.py",
+   "src/pkg1/mod_29.py",
+   "src/pkg1/mod_13.py",
+   "src/pkg1/mod_02.py",
+   "src/pkg1/mod_26.py",
+   "src/pkg1/mod_06.py",
+   "src/pkg1/mod_14.py",
+   "src/pkg1/mod_24.py",
+   "src/pkg1/mod_04.py"
+  ],
+  "read_total": 26,
+  "request": "Task 1: fix the failing tests in pkg1 and keep the public API stable.",
+  "request_prefix": "Task 1: fix the failing tests in pkg1 and keep the public AP",
+  "request_truncated": false,
+  "todos": [
+   {
+    "content": "Step 2.0",
+    "status": "in_progress"
+   },
+   {
+    "content": "Step 2.1",
+    "status": "pending"
+   },
+   {
+    "content": "Step 2.2",
+    "status": "completed"
+   }
+  ],
+  "todos_total": 3
+ },
+ "long_2": {
+  "edited": [
+   "notebooks/eda.ipynb",
+   "src/pkg2/mod_03.py",
+   "src/pkg2/mod_05.py",
+   "src/pkg2/mod_11.py",
+   "src/pkg2/mod_01.py",
+   "src/pkg2/mod_08.py",
+   "src/pkg2/mod_10.py",
+   "src/pkg2/mod_00.py",
+   "src/pkg2/mod_09.py",
+   "src/pkg2/mod_06.py"
+  ],
+  "edited_total": 10,
+  "failing": [
+   {
+    "command": "python -m pytest tests/test_pkg2_9.py -q",
+    "errors": [
+     "E AssertionError: expected 9 got 10",
+     "FAILED tests/test_pkg2_9.py::test_case_9 - AssertionError",
+     "1 failed, 19 passed in 0.09s"
+    ],
+    "exit": 1
+   },
+   {
+    "command": "python -m pytest tests/test_pkg2_10.py -q",
+    "errors": [
+     "E AssertionError: expected 10 got 11",
+     "FAILED tests/test_pkg2_10.py::test_case_10 - AssertionError",
+     "1 failed, 20 passed in 0.10s"
+    ],
+    "exit": 1
+   },
+   {
+    "command": "python -m pytest tests/test_pkg2_11.py -q",
+    "errors": [
+     "E AssertionError: expected 11 got 12",
+     "FAILED tests/test_pkg2_11.py::test_case_11 - AssertionError",
+     "1 failed, 21 passed in 0.11s"
+    ],
+    "exit": 1
+   }
+  ],
+  "failing_total": 12,
+  "read": [
+   "/etc/hosts",
+   "src/pkg2/mod_12.py",
+   "src/pkg2/mod_29.py",
+   "src/pkg2/mod_09.py",
+   "src/pkg2/mod_14.py",
+   "src/pkg2/mod_00.py",
+   "src/pkg2/mod_03.py",
+   "src/pkg2/mod_02.py",
+   "src/pkg2/mod_06.py",
+   "src/pkg2/mod_21.py"
+  ],
+  "read_total": 23,
+  "request": "Task 2: fix the failing tests in pkg2 and keep the public API stable.",
+  "request_prefix": "Task 2: fix the failing tests in pkg2 and keep the public AP",
+  "request_truncated": false,
+  "todos": [
+   {
+    "content": "Step 4.0",
+    "status": "in_progress"
+   },
+   {
+    "content": "Step 4.1",
+    "status": "pending"
+   },
+   {
+    "content": "Step 4.2",
+    "status": "in_progress"
+   }
+  ],
+  "todos_total": 3
+ },
+ "long_3": {
+  "edited": [
+   "src/pkg3/mod_09.py",
+   "src/pkg3/mod_04.py",
+   "src/pkg3/mod_00.py",
+   "src/pkg3/mod_05.py",
+   "src/pkg3/mod_07.py",
+   "src/pkg3/mod_02.py",
+   "src/pkg3/mod_01.py",
+   "src/pkg3/mod_06.py",
+   "src/pkg3/mod_10.py",
+   "src/pkg3/mod_08.py",
+   "src/pkg3/mod_03.py"
+  ],
+  "edited_total": 11,
+  "failing": [
+   {
+    "command": "python -m pytest tests/test_pkg3_11.py -q",
+    "errors": [
+     "E AssertionError: expected 11 got 12",
+     "FAILED tests/test_pkg3_11.py::test_case_11 - AssertionError",
+     "1 failed, 21 passed in 0.11s"
+    ],
+    "exit": 1
+   },
+   {
+    "command": "python -m pytest tests/test_pkg3_12.py -q",
+    "errors": [
+     "E AssertionError: expected 12 got 13",
+     "FAILED tests/test_pkg3_12.py::test_case_12 - AssertionError",
+     "1 failed, 22 passed in 0.12s"
+    ],
+    "exit": 1
+   },
+   {
+    "command": "make lint",
+    "errors": [
+     "make: *** [lint] Fehler 2"
+    ],
+    "exit": 2
+   }
+  ],
+  "failing_total": 14,
+  "read": [
+   "/etc/hosts",
+   "src/pkg3/mod_12.py",
+   "src/pkg3/mod_06.py",
+   "src/pkg3/mod_19.py",
+   "src/pkg3/mod_23.py",
+   "src/pkg3/mod_00.py",
+   "src/pkg3/mod_24.py",
+   "src/pkg3/mod_15.py",
+   "src/pkg3/mod_17.py",
+   "src/pkg3/mod_02.py"
+  ],
+  "read_total": 24,
+  "request": "Task 3: fix the failing tests in pkg3 and keep the public API stable.",
+  "request_prefix": "Task 3: fix the failing tests in pkg3 and keep the public AP",
+  "request_truncated": false,
+  "todos": [
+   {
+    "content": "Step 1.0",
+    "status": "completed"
+   },
+   {
+    "content": "Step 1.1",
+    "status": "in_progress"
+   },
+   {
+    "content": "Step 1.2",
+    "status": "completed"
+   }
+  ],
+  "todos_total": 3
+ },
+ "long_4": {
+  "edited": [
+   "src/pkg4/mod_05.py",
+   "src/pkg4/mod_07.py",
+   "src/pkg4/mod_01.py",
+   "src/pkg4/mod_09.py",
+   "src/pkg4/mod_04.py",
+   "src/pkg4/mod_02.py",
+   "src/pkg4/mod_08.py",
+   "src/pkg4/mod_03.py",
+   "src/pkg4/mod_10.py",
+   "src/pkg4/mod_00.py",
+   "src/pkg4/mod_11.py"
+  ],
+  "edited_total": 11,
+  "failing": [
+   {
+    "command": "python -m pytest tests/test_pkg4_10.py -q",
+    "errors": [
+     "E AssertionError: expected 10 got 11",
+     "FAILED tests/test_pkg4_10.py::test_case_10 - AssertionError",
+     "1 failed, 20 passed in 0.10s"
+    ],
+    "exit": 1
+   },
+   {
+    "command": "python -m pytest tests/test_pkg4_11.py -q",
+    "errors": [
+     "E AssertionError: expected 11 got 12",
+     "FAILED tests/test_pkg4_11.py::test_case_11 - AssertionError",
+     "1 failed, 21 passed in 0.11s"
+    ],
+    "exit": 1
+   },
+   {
+    "command": "python -m pytest tests/test_pkg4_12.py -q",
+    "errors": [
+     "E AssertionError: expected 12 got 13",
+     "FAILED tests/test_pkg4_12.py::test_case_12 - AssertionError",
+     "1 failed, 22 passed in 0.12s"
+    ],
+    "exit": 1
+   }
+  ],
+  "failing_total": 13,
+  "read": [
+   "/etc/hosts",
+   "src/pkg4/mod_04.py",
+   "src/pkg4/mod_12.py",
+   "src/pkg4/mod_23.py",
+   "src/pkg4/mod_16.py",
+   "src/pkg4/mod_18.py",
+   "src/pkg4/mod_07.py",
+   "src/pkg4/mod_17.py",
+   "src/pkg4/mod_27.py",
+   "src/pkg4/mod_19.py"
+  ],
+  "read_total": 26,
+  "request": "Task 4: fix the failing tests in pkg4 and keep the public API stable.",
+  "request_prefix": "Task 4: fix the failing tests in pkg4 and keep the public AP",
+  "request_truncated": false,
+  "todos": [
+   {
+    "content": "Step 5.0",
+    "status": "in_progress"
+   },
+   {
+    "content": "Step 5.1",
+    "status": "in_progress"
+   },
+   {
+    "content": "Step 5.2",
+    "status": "completed"
+   }
+  ],
+  "todos_total": 3
+ },
+ "long_5": {
+  "edited": [
+   "src/pkg5/mod_03.py",
+   "src/pkg5/mod_00.py",
+   "src/pkg5/mod_01.py",
+   "src/pkg5/mod_11.py",
+   "src/pkg5/mod_09.py",
+   "src/pkg5/mod_06.py",
+   "src/pkg5/mod_05.py",
+   "src/pkg5/mod_10.py",
+   "src/pkg5/mod_02.py",
+   "src/pkg5/mod_08.py",
+   "src/pkg5/mod_07.py"
+  ],
+  "edited_total": 11,
+  "failing": [
+   {
+    "command": "python -m pytest tests/test_pkg5_20.py -q",
+    "errors": [
+     "E AssertionError: expected 20 got 21",
+     "FAILED tests/test_pkg5_20.py::test_case_20 - AssertionError",
+     "1 failed, 30 passed in 0.20s"
+    ],
+    "exit": 1
+   },
+   {
+    "command": "python -m pytest tests/test_pkg5_21.py -q",
+    "errors": [
+     "E AssertionError: expected 21 got 22",
+     "FAILED tests/test_pkg5_21.py::test_case_21 - AssertionError",
+     "1 failed, 31 passed in 0.21s"
+    ],
+    "exit": 1
+   },
+   {
+    "command": "python -m pytest tests/test_pkg5_22.py -q",
+    "errors": [
+     "E AssertionError: expected 22 got 23",
+     "FAILED tests/test_pkg5_22.py::test_case_22 - AssertionError",
+     "1 failed, 32 passed in 0.22s"
+    ],
+    "exit": 1
+   }
+  ],
+  "failing_total": 23,
+  "read": [
+   "/etc/hosts",
+   "src/pkg5/mod_22.py",
+   "src/pkg5/mod_06.py",
+   "src/pkg5/mod_28.py",
+   "src/pkg5/mod_04.py",
+   "src/pkg5/mod_23.py",
+   "src/pkg5/mod_01.py",
+   "src/pkg5/mod_08.py",
+   "src/pkg5/mod_16.py",
+   "src/pkg5/mod_29.py"
+  ],
+  "read_total": 22,
+  "request": null,
+  "request_prefix": "Refactor the billing module so invoices are generated per te",
+  "request_truncated": true,
+  "todos": [
+   {
+    "content": "Step 8.0",
+    "status": "completed"
+   },
+   {
+    "content": "Step 8.1",
+    "status": "in_progress"
+   },
+   {
+    "content": "Step 8.2",
+    "status": "completed"
+   },
+   {
+    "content": "Step 8.3",
+    "status": "pending"
+   }
+  ],
+  "todos_total": 4
+ }
+}

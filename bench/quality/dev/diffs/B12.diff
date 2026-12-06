@@ -1,0 +1,11 @@
+diff --git a/web/boot.js b/web/boot.js
+--- a/web/boot.js
++++ b/web/boot.js
+@@ -1,5 +1,5 @@
+-export function boot(isReady) {
+-  if (!isReady) {
++export function boot(ready) {
++  if (!ready) {
+     return;
+   }
+   start();

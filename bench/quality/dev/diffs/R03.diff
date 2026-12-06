@@ -1,0 +1,14 @@
+diff --git a/app/parse.py b/app/parse.py
+--- a/app/parse.py
++++ b/app/parse.py
+@@ -2,9 +2,5 @@
+ 
+ 
+ def load_config(raw):
+-    try:
+-        cfg = json.loads(raw)
+-    except ValueError as exc:
+-        log.warning("bad config: %s", exc)
+-        cfg = {}
++    cfg = json.loads(raw)
+     return cfg

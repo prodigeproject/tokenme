@@ -1,0 +1,9 @@
+{
+  "session_id": "00000000-0000-0000-0000-000000000000",
+  "transcript_path": "/home/user/.claude/projects/x/00000000.jsonl",
+  "cwd": "/home/user/project",
+  "permission_mode": "default",
+  "hook_event_name": "SessionStart",
+  "source": "compact",
+  "_provenance": "docs-derived: shape and values transcribed from the official docs fetched 2026-11-06, NOT captured from a live session. Placeholder ids and paths. Replace with scripts/host_spike/run_spike.py --live output."
+}

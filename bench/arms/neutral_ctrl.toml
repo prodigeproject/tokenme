@@ -1,0 +1,20 @@
+# Attribution control: the TokenMe plugin record-only plus the length-matched
+# NEUTRAL_TEXT (tokenme/policy.py N1-N3) on the same SessionStart channel as
+# the candidate. The neutral is picked to match the design's one candidate.
+schema_version = 1
+id = "neutral_ctrl"
+title = "TokenMe record-only + length-matched neutral text"
+kind = "tokenme"
+family = "attribution"
+hosts = ["claude-code", "codex"]
+install_method = "repo_plugin"
+
+[injection]
+kind = "neutral_policy"
+matched = { C1 = "N1", C2 = "N2", C3 = "N3" }
+
+[activation]
+threshold = 0.99
+probes = [
+  { kind = "policy_marker", min_count = 1, note = "Claude Code: the marker in the transcript; Codex: the AGENTS.md block in the workspace (delivery evidence only)" },
+]

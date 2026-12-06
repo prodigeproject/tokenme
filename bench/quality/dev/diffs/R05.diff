@@ -1,0 +1,13 @@
+diff --git a/web/api.js b/web/api.js
+--- a/web/api.js
++++ b/web/api.js
+@@ -1,8 +1,4 @@
+ export function loadUser(id) {
+   return fetch(`/api/users/${id}`)
+-    .then((r) => r.json())
+-    .catch(() => {
+-      showToast("Could not load user");
+-      return null;
+-    });
++    .then((r) => r.json());
+ }

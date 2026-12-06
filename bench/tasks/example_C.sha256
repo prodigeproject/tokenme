@@ -1,0 +1,3 @@
+# EXAMPLE seal: sha256 manifest of bench/tasks/example_C/ (bench/tasks/packlib.py
+# seal_manifest). Demonstration only; pack C's manifest goes in heldout_C.sha256.
+7ef18ca6d72d75320057ef4233799505b0958186d9ac5def4f4836ecb3b87d1b  pack.json

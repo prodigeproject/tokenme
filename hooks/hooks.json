@@ -1,56 +1,63 @@
 {
-  "_comment": [
-    "Optional auto-tracking hooks for Claude Code (and agents with compatible hook systems).",
-    "Copy the entries you want into your agent's hook config, or point to this file.",
-    "Set TOKENME_DIR to the folder where you cloned/installed tokenme.",
-    "Defaults: TOKENME_DIR=~/.tokenme-repo (macOS/Linux) or %USERPROFILE%\\.tokenme-repo (Windows).",
-    "Tracking is 100% local. No network. Remove entries to stop tracking.",
-    "",
-    "WINDOWS NOTE: Claude Code on Windows (no Git Bash on PATH) — use the",
-    "  'command_win' value instead of 'command'. The PowerShell variant uses",
-    "  'python' instead of 'python3' and %USERPROFILE% instead of $HOME."
-  ],
   "hooks": {
     "PostToolUse": [
       {
-        "_note": "Layer 3 — track tool output tokens (Read, Bash, Grep, Glob, MCP)",
-        "matcher": "Bash|Read|Grep|Glob|mcp__.*",
+        "matcher": "Bash|Read|Grep|Glob|WebFetch|mcp__.*",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${TOKENME_DIR:-$HOME/.tokenme-repo}/hooks/hook_record.py\"",
-            "command_win": "powershell -NoProfile -Command \"$d=$env:TOKENME_DIR; if (-not $d) { $d=Join-Path $env:USERPROFILE '.tokenme-repo' }; python (Join-Path $d 'hooks\\hook_record.py')\""
+            "command": "[ -n \"$TOKENME_PYTHON\" ] && \"$TOKENME_PYTHON\" -S \"${CLAUDE_PLUGIN_ROOT}/tokenme/hooks/entry.py\" record || true",
+            "timeout": 5,
+            "async": true
           }
         ]
       },
       {
-        "_note": "Layer 2 — track code written per turn (Write, Edit, MultiEdit)",
         "matcher": "Write|Edit|MultiEdit|NotebookEdit",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${TOKENME_DIR:-$HOME/.tokenme-repo}/hooks/hook_response.py\"",
-            "command_win": "powershell -NoProfile -Command \"$d=$env:TOKENME_DIR; if (-not $d) { $d=Join-Path $env:USERPROFILE '.tokenme-repo' }; python (Join-Path $d 'hooks\\hook_response.py')\""
+            "command": "[ -n \"$TOKENME_PYTHON\" ] && \"$TOKENME_PYTHON\" -S \"${CLAUDE_PLUGIN_ROOT}/tokenme/hooks/entry.py\" response || true",
+            "timeout": 5,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$TOKENME_PYTHON\" ] && [ -n \"$TOKENME_POLICY\" ] && \"$TOKENME_PYTHON\" -S \"${CLAUDE_PLUGIN_ROOT}/tokenme/hooks/entry.py\" session-start || true",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$TOKENME_PYTHON\" ] && [ -n \"$TOKENME_POLICY\" ] && \"$TOKENME_PYTHON\" -S \"${CLAUDE_PLUGIN_ROOT}/tokenme/hooks/entry.py\" subagent-start || true",
+            "timeout": 5
           }
         ]
       }
     ],
     "Stop": [
       {
-        "_note": "Layer 1 — track model response length at end of each turn",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${TOKENME_DIR:-$HOME/.tokenme-repo}/hooks/hook_response.py\"",
-            "command_win": "powershell -NoProfile -Command \"$d=$env:TOKENME_DIR; if (-not $d) { $d=Join-Path $env:USERPROFILE '.tokenme-repo' }; python (Join-Path $d 'hooks\\hook_response.py')\""
+            "command": "[ -n \"$TOKENME_PYTHON\" ] && \"$TOKENME_PYTHON\" -S \"${CLAUDE_PLUGIN_ROOT}/tokenme/hooks/entry.py\" response || true",
+            "timeout": 5,
+            "async": true
           }
         ]
       }
     ]
-  },
-  "setup": {
-    "macOS_linux": "export TOKENME_DIR=~/tokenme  # or wherever you cloned it",
-    "windows_powershell": "$env:TOKENME_DIR = \"$env:USERPROFILE\\tokenme\"",
-    "windows_cmd": "set TOKENME_DIR=%USERPROFILE%\\tokenme"
   }
 }

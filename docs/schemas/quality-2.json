@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tokenme.quality/2",
+  "title": "tokenme quality --json (schema 2)",
+  "description": "Output of `tokenme quality --json` (the default --schema 2). Advisory heuristic lint: risk is the highest finding severity, never a sum. `--schema 1` prints the v0.x shape for one release.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "advisory", "ok", "risk", "language", "engines", "notes",
+               "skipped_files", "counts", "findings"],
+  "properties": {
+    "schema": {"const": "tokenme.quality/2"},
+    "advisory": {"const": true},
+    "ok": {"type": "boolean"},
+    "risk": {"enum": ["clean", "info", "low", "medium", "high"]},
+    "language": {"type": ["string", "null"]},
+    "engines": {
+      "type": "array",
+      "items": {"enum": ["regex", "ast"]}
+    },
+    "notes": {
+      "type": "array",
+      "items": {"enum": ["ast_unavailable"]}
+    },
+    "skipped_files": {
+      "type": "array",
+      "items": {"type": ["string", "null"]}
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["info", "low", "medium", "high"],
+      "properties": {
+        "info": {"type": "integer", "minimum": 0},
+        "low": {"type": "integer", "minimum": 0},
+        "medium": {"type": "integer", "minimum": 0},
+        "high": {"type": "integer", "minimum": 0}
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rule_id", "category", "severity", "file", "line", "side",
+                     "text", "engine"],
+        "properties": {
+          "rule_id": {"type": "string", "pattern": "^(removed|logic|ast)\\.[a-z_]+(\\.[a-z_]+)?$"},
+          "category": {"enum": ["validation", "error_handling", "auth", "security",
+                                "accessibility", "tests", "weakened_logic"]},
+          "severity": {"enum": ["info", "low", "medium", "high"]},
+          "file": {"type": ["string", "null"]},
+          "line": {"type": "integer", "minimum": 1},
+          "side": {"const": "removed"},
+          "text": {"type": "string"},
+          "engine": {"enum": ["regex", "ast"]},
+          "escalated": {"enum": ["guards_raise", "guards_resource"]}
+        }
+      }
+    }
+  }
+}

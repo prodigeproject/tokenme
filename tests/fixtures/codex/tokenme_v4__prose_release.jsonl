@@ -1,0 +1,9 @@
+{"type":"thread.started"}
+{"type":"turn.started"}
+{"type":"item.completed"}
+{"type":"item.started"}
+{"type":"item.completed"}
+{"type":"item.started"}
+{"type":"item.completed"}
+{"type":"item.completed"}
+{"type":"turn.completed","usage":{"input_tokens":37522,"cached_input_tokens":32000,"cache_write_input_tokens":0,"output_tokens":1228,"reasoning_output_tokens":341}}

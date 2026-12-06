@@ -1,0 +1,15 @@
+# In-run A/A arm: identical to normal, scheduled as its own arm in every
+# block. The run is valid only if the 99% CI of normal_b/normal contains 1.00.
+schema_version = 1
+id = "normal_b"
+title = "Normal host, second copy (in-run A/A)"
+kind = "baseline"
+family = "aa"
+hosts = ["claude-code", "codex"]
+install_method = "none"
+
+[injection]
+kind = "none"
+
+[activation]
+probes = []
