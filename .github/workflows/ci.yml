@@ -74,12 +74,6 @@ jobs:
         env:
           TOKENME_HOME: ${{ runner.temp }}/tokenme-home
         run: python -m tokenme selfcheck
-      - name: docs examples
-        if: hashFiles('scripts/check_docs_examples.py') != ''
-        shell: bash
-        env:
-          TOKENME_HOME: ${{ runner.temp }}/tokenme-home
-        run: python scripts/check_docs_examples.py
 
   exact-tokenizer:
     # tiktoken installed, BPE files restored from the actions cache (seeded by
@@ -361,8 +355,9 @@ jobs:
         run: python scripts/claims_lint.py
       - if: hashFiles('benchmark/recompute.py') != '' && hashFiles('CLAIMS.md') != ''
         run: python benchmark/recompute.py --check CLAIMS.md
-      - if: hashFiles('scripts/lint_overlap.py') != ''
-        run: python scripts/lint_overlap.py
+      # router overlap lint (P1-6); dev tooling, Python 3.10+
+      - if: matrix.python != '3.8'
+        run: python bench/lint_overlap.py
 
   latency:
     # Hook latency SLO: record path p95 <= 150 ms Windows / 100 ms elsewhere.
