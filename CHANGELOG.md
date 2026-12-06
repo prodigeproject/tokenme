@@ -7,9 +7,14 @@
 - **`bench/offline/AUTHOR_BRIEF.md`.** A standalone brief for the
   independent author of the P3-4 batch. It covers who qualifies, what to
   deliver, and each step from capture to sealed commit.
-- **Round 4b pre-registered in `benchmark/h2h_claude/PROTOCOL.md`.** It
-  reruns r4_pytest_fail and r4_diff_big with baseline and tokenme_r4,
-  post-hoc. It has not run yet.
+- **Round 4b: post-hoc rerun of r4_pytest_fail and r4_diff_big** (12
+  sessions, exploratory). It was pre-registered in
+  `benchmark/h2h_claude/PROTOCOL.md`, and all checks passed.
+  - On failing `pytest -q`, the wrapper cut the output from 8,435 to 2,073
+    chars, and cost fell 15.7%.
+  - On the diff task the model again always piped `git diff` into `grep`,
+    so TokenMe did not act (+23.9%, noise).
+  - Results are in `benchmark/h2h_claude/results/agentic_r4b.json`.
 
 ### Changed (after round 4)
 

@@ -6,7 +6,35 @@
 > before the full run (`PROTOCOL.md`); every deviation is listed under
 > "Threats".
 
-## Round 4 (latest, sealed fresh pack, exploratory)
+## Round 4b (post-hoc rerun, exploratory)
+
+Round 4b reruns the two round-4 tasks on which TokenMe never acted, after
+the pytest `-q` fix. It is pre-registered in `PROTOCOL.md` and post-hoc by
+design. The setup was baseline and tokenme_r4 × 2 tasks × k = 3, so 12
+sessions. All 12 passed their checks. Exploratory.
+<!-- evidence: benchmark/h2h_claude/results/agentic_r4b.json#arms class=exploratory -->
+<!-- evidence: benchmark/h2h_claude/results/agentic_r4b.json#arms.tokenme_r4.vs_baseline_cost_usd_pct.per_task class=exploratory -->
+
+| task | baseline cost | tokenme cost | Δ cost | what TokenMe did |
+|---|---:|---:|---:|---|
+| r4_pytest_fail | $0.0460 | $0.0387 | **-15.7%** | the wrapper compressed 8,435 to 2,073 chars in all 3 sessions |
+| r4_diff_big | $0.0432 | $0.0535 | +23.9% | nothing: every `git diff` was piped into `grep` |
+
+- **pytest -q:** the fix works in real sessions. The model needed the same
+  number of turns, and each session got the failing ids from the shorter
+  output.
+- **git diff:** in all 6 sessions, baseline and TokenMe alike, the model
+  ran `git diff | grep ...`. Output piped into a content filter stays raw by
+  design, so the diff overview was again not exercised. The +23.9% comes
+  from extra turns in 2 of 3 TokenMe sessions, not from anything TokenMe
+  did.
+- **Status:** the overall CI over 2 tasks is -15.7% to +23.9%, so there is
+  no detectable difference. It replaces no round-4 number. Exploratory.
+<!-- evidence: benchmark/h2h_claude/results/agentic_r4b.json#arms.tokenme_r4.vs_baseline_cost_usd_pct class=exploratory -->
+
+---
+
+## Round 4 (sealed fresh pack, exploratory)
 
 Round 4 is pre-registered in `PROTOCOL.md`. It measures the TokenMe changes
 listed there: per-line secret gate, diff overview, diagnostics kind, wider

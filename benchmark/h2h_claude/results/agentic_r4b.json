@@ -1,0 +1,99 @@
+{
+ "arms": {
+  "baseline": {
+   "cells": 6,
+   "pass": 6,
+   "cost_usd_mean": 0.04458915,
+   "tokens_mean": 41100.666666666664,
+   "output_mean": 287.3333333333333,
+   "tool_chars_mean": 5763,
+   "turns_mean": 2,
+   "bash_calls": 6,
+   "cells_engaged": null
+  },
+  "tokenme_r4": {
+   "cells": 6,
+   "pass": 6,
+   "cost_usd_mean": 0.046113775,
+   "tokens_mean": 47500.333333333336,
+   "output_mean": 433,
+   "tool_chars_mean": 2888.6666666666665,
+   "turns_mean": 2.3333333333333335,
+   "bash_calls": 8,
+   "cells_engaged": 3,
+   "transforms": 3,
+   "skips": {
+    "skipped_passthrough": 5
+   },
+   "vs_baseline_cost_usd_pct": {
+    "mean_over_tasks": 4.0676800772502535,
+    "ci95": [
+     -15.745333218386683,
+     23.88069337288719
+    ],
+    "per_task": {
+     "r4_diff_big": 23.88069337288719,
+     "r4_pytest_fail": -15.745333218386683
+    }
+   },
+   "vs_baseline_total_tokens_pct": {
+    "mean_over_tasks": 15.615288382240367,
+    "ci95": [
+     -4.671073186167202,
+     35.901649950647936
+    ],
+    "per_task": {
+     "r4_diff_big": 35.901649950647936,
+     "r4_pytest_fail": -4.671073186167202
+    }
+   },
+   "vs_baseline_output_pct": {
+    "mean_over_tasks": 53.006678101106814,
+    "ci95": [
+     0.04327977803587565,
+     105.97007642417775
+    ],
+    "per_task": {
+     "r4_diff_big": 105.97007642417775,
+     "r4_pytest_fail": 0.04327977803587565
+    }
+   },
+   "vs_baseline_tool_chars_pct": {
+    "mean_over_tasks": -27.790637816183807,
+    "ci95": [
+     -75.42382928275045,
+     19.842553650382833
+    ],
+    "per_task": {
+     "r4_diff_big": 19.842553650382833,
+     "r4_pytest_fail": -75.42382928275045
+    }
+   },
+   "verdict": "no detectable difference"
+  }
+ },
+ "n_rows": 12,
+ "tasks": [
+  "r4_diff_big",
+  "r4_pytest_fail"
+ ],
+ "t7_build": {
+  "baseline": {
+   "slug_loc_mean": null
+  },
+  "tokenme_r4": {
+   "slug_loc_mean": null
+  }
+ },
+ "per_task_pass": {
+  "baseline": {
+   "r4_diff_big": 3,
+   "r4_pytest_fail": 3
+  },
+  "tokenme_r4": {
+   "r4_diff_big": 3,
+   "r4_pytest_fail": 3
+  }
+ },
+ "family": "all"
+}

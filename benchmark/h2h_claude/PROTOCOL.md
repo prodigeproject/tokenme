@@ -214,3 +214,4 @@ post-hoc by design: the pytest fix was made after looking at round 4.
   - for r4_diff_big, whether the model ever runs a bare `git diff`. If it
     pipes into `grep` or `awk` again, the output stays untouched by design.
 - **Status:** exploratory and post-hoc. It replaces no round-4 number.
+  It ran on 2026-12-06; results are in `REPORT.md`.

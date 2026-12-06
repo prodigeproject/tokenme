@@ -109,6 +109,13 @@ What round 4 shows (exploratory):
     no compressor touches.
   - A failing `pytest -q` was not recognised. That was fixed after this
     round, so it is post-hoc and not in these numbers.
+- **Round 4b, post-hoc rerun of those two tasks (12 sessions):**
+  - On failing `pytest -q`, the wrapper now cut the output from 8,435 to
+    2,073 characters, and cost fell 15.7%, with all checks passed.
+  - On the diff task the model again always piped `git diff` into `grep`,
+    so TokenMe did not act. Cost was +23.9% from extra turns, which is
+    noise.
+<!-- evidence: benchmark/h2h_claude/results/agentic_r4b.json#arms.tokenme_r4.vs_baseline_cost_usd_pct.per_task class=exploratory -->
 <!-- evidence: benchmark/h2h_claude/results/agentic_r4.json#per_task_pass class=exploratory -->
 
 ### Session cost, bulky-output tasks, rounds 2 and 3 (exploratory)
