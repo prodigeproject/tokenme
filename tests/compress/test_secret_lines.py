@@ -22,6 +22,7 @@ from ._compsupport import HomeMixin, diff_output
 
 from tokenme import compress as tc  # noqa: E402
 from tokenme.compress import gates, recall  # noqa: E402
+from tokenme import redact  # noqa: E402
 
 # Fake keys, built at runtime so the literal never sits in the source
 # (GitHub push protection scans for it).
@@ -117,6 +118,27 @@ class SecretLinesTest(HomeMixin, unittest.TestCase):
             res = self.run_c(_grep(), "rg -n token", 0)
         self.assertFalse(res.applied)
         self.assertEqual(res.reason, "secret")
+        self.assertEqual(self.stored(), [])
+
+    def _scans(self, raw, command):
+        with mock.patch.object(redact, "find", side_effect=redact.find) as find:
+            res = self.run_c(raw, command, 0, level="digest")
+        self.assertTrue(res.applied, res.reason)
+        self.assertTrue(res.recall_id)      # the store ran too
+        return find.call_count
+
+    def test_one_secret_scan_per_text(self):
+        # The scan is the slowest gate: the digest level, the safe level and
+        # the recall store must share it, or a large diff misses the hook's
+        # deadline. With a secret the masked text needs a scan of its own.
+        self.assertEqual(self._scans(_grep().replace(LIVE, "x"), "rg -n token"), 1)
+        self.assertEqual(self._scans(_grep(), "rg -n token"), 2)
+
+    def test_store_skips_the_scan_only_for_the_exact_clean_text(self):
+        bad = "key %s here" % AWS
+        for clean in (None, "", "key here", bad + "\n"):
+            self.assertEqual(recall.store(bad.encode(), self.home, clean_text=clean),
+                             (None, "secret"), clean)
         self.assertEqual(self.stored(), [])
 
     def test_no_secret_means_no_protection(self):

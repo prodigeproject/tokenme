@@ -81,7 +81,7 @@ def compress(raw, command: str = "", exit_code: Optional[int] = None, *,
     """
     kw = dict(host_event=host_event, host_cap_chars=host_cap_chars,
               token_counter=token_counter, stream=stream, kinds=kinds, kind=kind,
-              persist=persist, home=home)
+              persist=persist, home=home, scan={})   # both levels share one secret scan
     if _digest.level(level) != "digest":
         return _compress_level(raw, command, exit_code, level="safe", **kw)
     d = _compress_level(raw, command, exit_code, level="digest",
@@ -99,7 +99,7 @@ def _compress_level(raw, command: str = "", exit_code: Optional[int] = None, *,
                     token_counter: Optional[Callable] = None, stream: str = "stdout",
                     kinds: Optional[Iterable[str]] = None, kind: Optional[str] = None,
                     persist: bool = True, home=None, level: str = "safe",
-                    digest_explicit: bool = True) -> Result:
+                    digest_explicit: bool = True, scan: Optional[dict] = None) -> Result:
     """Compress one command output. Never raises; on any doubt returns raw.
 
     raw is str or bytes (invalid UTF-8 survives via surrogateescape).
@@ -111,6 +111,8 @@ def _compress_level(raw, command: str = "", exit_code: Optional[int] = None, *,
     the recall store (lossy candidates then stay raw). home overrides
     TOKENME_HOME for the recall store. level is 'safe' (default) or
     'digest' (digest.py); unset means TOKENME_COMPRESS_LEVEL, else digest.
+    scan: a dict shared by the calls compress() makes for the SAME raw; it
+    carries the secret scan, the slowest gate on a large output.
     """
     t0 = time.perf_counter()
     raw_bytes, text = _decode(raw)
@@ -155,7 +157,10 @@ def _compress_level(raw, command: str = "", exit_code: Optional[int] = None, *,
         # output must show every such string, and the recall store gets raw
         # with those lines replaced (gates.secret_protection). A private key
         # block, or too many such lines, refuses the whole output.
-        protect = gates.secret_protection(text, raw_lines)
+        scan = {} if scan is None else scan
+        if "protect" not in scan:
+            scan["protect"] = gates.secret_protection(text, raw_lines)
+        protect = scan["protect"]
         if protect is False:
             return passthrough("secret", k)
         lines = [norm_line(l) for l in raw_lines]
@@ -210,6 +215,7 @@ def _finisher(text, raw_bytes, trailing_nl, host_cap_chars, token_counter, persi
     cap, net win (gate 4) and the recall store, for a safe candidate or a
     digest. With *protect* the store gets the masked raw, never raw."""
     store_bytes = protect.masked_bytes if protect else raw_bytes
+    clean_text = protect.masked_text if protect else text   # what gate 3 scanned clean
 
     def finish(body: str, lossy: bool, k: str, kept: int, total: int) -> Result:
         if protect and not protect.shown_in(body):
@@ -233,7 +239,7 @@ def _finisher(text, raw_bytes, trailing_nl, host_cap_chars, token_counter, persi
         if lossy:
             if not persist:
                 return passthrough("no_persist", k, (), kept, total)
-            stored, why = recall.store(store_bytes, home)
+            stored, why = recall.store(store_bytes, home, clean_text=clean_text)
             if stored is None:
                 return passthrough(why, k, (), kept, total)
         return Result(out, k, True, "ok", raw_tok, out_tok, method, rid, kept, total, lossy,

@@ -58,7 +58,7 @@ def _mini_corpus(tmp):
     ]
     man = {"corpus": "mini", "status": "test", "prereg_seed": 1, "items": []}
     for iid, cmd, code, text, facts in items:
-        (d / (iid + ".txt")).write_text(text, encoding="utf-8", newline="\n")
+        (d / (iid + ".txt")).write_bytes(text.encode("utf-8"))
         it = {"id": iid, "file": iid + ".txt", "command": cmd, "kind": "test", "tool": "Bash",
               "shell": "bash", "exit": code, "source_repo": "x", "facts": facts}
         it.update(corpus.labels(it, text))

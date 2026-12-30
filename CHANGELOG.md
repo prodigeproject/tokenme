@@ -16,6 +16,17 @@
     so TokenMe did not act (+23.9%, noise).
   - Results are in `benchmark/h2h_claude/results/agentic_r4b.json`.
 
+### Fixed (after round 4)
+
+- **Large diffs could miss the hook's 200 ms deadline.** compress() ran the
+  secret scan up to three times on the same text (digest level, safe level,
+  recall store). It now runs once, plus once on the masked text when a
+  secret is found. The store still scans anything that is not exactly the
+  text already found clean. A miss was always safe: the raw output passed
+  through.
+- **Benchmark tests failed on Python 3.8.** Tests of the 3.10+ and 3.11+
+  bench tooling now skip on older versions.
+
 ### Changed (after round 4)
 
 - **Docs: output piped into a content filter stays raw, by design.** Output

@@ -14,8 +14,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from ._benchsupport import (ARMS4, BENCH, GIT, ROOT, call, design, git, make_repo, pack,
-                            sandbox_env, sandboxed, write_json)
+from ._benchsupport import (ARMS4, BENCH, GIT, ROOT, call, design, git, make_repo, needs_py310,
+                            needs_toml, pack, sandbox_env, sandboxed, write_json)
 
 import analyze  # noqa: E402
 import ledger  # noqa: E402
@@ -183,6 +183,7 @@ class BudgetTest(_Tmp):
         stop = [e for e in self.events() if e["kind"] == "budget_stop"]
         self.assertTrue(stop and stop[0]["partial_block"])
 
+    @needs_py310
     def test_p2_review_capped_real_run_needs_estimate(self):
         pk = packlib.load(packlib.EXAMPLE_PACK)
         pk["sealed"] = False                  # the seal gates are tested elsewhere
@@ -243,6 +244,7 @@ class PackGateTest(unittest.TestCase):
 class ArmSpecTest(unittest.TestCase):
     """P2-4 review: the prereg pins each arm's TOML spec."""
 
+    @needs_toml
     def test_p2_review_prereg_pins_arm_toml(self):
         with tempfile.TemporaryDirectory() as tmp:
             pk = write_json(pathlib.Path(tmp) / "pack.json", pack(3))
@@ -344,6 +346,7 @@ class ConfirmatoryReviewTest(unittest.TestCase):
 class ActivationGateReportTest(_Tmp):
     """P2-4 review: a non-activating competitor is not ranked in REPORT.md."""
 
+    @needs_toml
     def test_p2_review_not_functional_competitor_unranked(self):
         d = design(self.pack, arms=["normal", "normal_b", "tm_c2", "squeez"], k=2)
         rc, out, err = self.run_design(d, "--mock-inactive", "squeez")

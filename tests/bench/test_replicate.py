@@ -14,7 +14,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from ._benchsupport import GIT, ROOT, call, make_repo, sandboxed, write_json
+from ._benchsupport import GIT, ROOT, call, make_repo, needs_py310, sandboxed, write_json
 
 import analyze  # noqa: E402
 import ledger  # noqa: E402
@@ -321,6 +321,7 @@ class ReplicateTest(unittest.TestCase):
         env["PYTHON"] = python
         return env
 
+    @needs_py310
     def test_p4_4_powershell_wrapper(self):
         ps = shutil.which("powershell") or shutil.which("pwsh")
         if not ps:
@@ -341,6 +342,7 @@ class ReplicateTest(unittest.TestCase):
                            timeout=120)
         self.assertEqual(r.returncode, 2)
 
+    @needs_py310
     def test_p4_4_sh_wrapper(self):
         bash = find_bash()
         if not bash:

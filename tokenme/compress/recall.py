@@ -215,11 +215,15 @@ def _evict(d: str, need: int, total_max: int, ttl_days: float, now: float) -> in
     return removed
 
 
-def store(raw: bytes, home=None, now: Optional[float] = None) -> Tuple[Optional[str], str]:
+def store(raw: bytes, home=None, now: Optional[float] = None,
+          clean_text: Optional[str] = None) -> Tuple[Optional[str], str]:
     """Persist *raw*; returns (handle, 'ok') or (None, reason). Fails closed:
     nothing is written for a secret, an item over the cap, a handle
-    collision or a lock that cannot be taken."""
-    if redact.has_secret(raw.decode("utf-8", "replace")):
+    collision or a lock that cannot be taken. *clean_text* is a text the
+    caller already scanned and found free of secrets: the scan is skipped
+    only when *raw* is exactly that text, and runs in every other case."""
+    decoded = raw.decode("utf-8", "replace")
+    if decoded != clean_text and redact.has_secret(decoded):
         return None, "secret"
     item_max, total_max, ttl_days = limits()
     if len(raw) > item_max:

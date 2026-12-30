@@ -15,6 +15,7 @@ import pathlib
 import shutil
 import subprocess
 import sys
+import unittest
 from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -27,6 +28,13 @@ if str(ROOT / "tests") not in sys.path:
 from _support import sandbox_env  # noqa: E402
 
 GIT = shutil.which("git")
+
+# bench/ is Python 3.10+ dev tooling, but the unit job runs these tests on
+# every supported runtime version. A test that needs more says so here.
+needs_py310 = unittest.skipUnless(sys.version_info >= (3, 10),
+                                  "bench tooling needs Python 3.10+")
+needs_toml = unittest.skipUnless(sys.version_info >= (3, 11),
+                                 "tomllib (Python 3.11+) needed to read arm files")
 BENCH_FILES = ("analyze.py", "stats.py", "power.py", "report.py", "runner.py", "ledger.py",
                "prereg.py", "prereg.schema.json", "hosts/__init__.py",
                "hosts/claude_code.py", "hosts/codex.py", "hosts/mock.py")

@@ -314,15 +314,16 @@ class SecretProtection:
 
     * lines: raw line indexes that hold (part of) a secret-shaped span;
     * secrets: the span strings, every one of which the output must show;
-    * masked_bytes: raw with each protected line replaced by a placeholder.
-      Only this is ever written to the recall store, so `tokenme recall`
+    * masked_text, masked_bytes: raw with each protected line replaced by a
+      placeholder, scanned clean. Only this is ever written to the recall store, so `tokenme recall`
       restores every elided line byte-exact and never returns a secret.
     """
 
-    def __init__(self, lines, secrets, masked_bytes):
+    def __init__(self, lines, secrets, masked_text):
         self.lines = frozenset(lines)
         self.secrets = tuple(secrets)
-        self.masked_bytes = masked_bytes
+        self.masked_text = masked_text
+        self.masked_bytes = masked_text.encode("utf-8", "surrogateescape")
 
     def shown_in(self, body: str) -> bool:
         return all(s in body for s in self.secrets)
@@ -367,7 +368,7 @@ def secret_protection(text: str, raw_lines: Sequence[str]):
     mtext = "\n".join(masked) + ("\n" if text.endswith("\n") else "")
     if redact.find(mtext):
         return False
-    return SecretProtection(protected, secrets, mtext.encode("utf-8", "surrogateescape"))
+    return SecretProtection(protected, secrets, mtext)
 
 
 # --------------------------------------------------------------------------

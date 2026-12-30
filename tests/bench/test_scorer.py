@@ -17,7 +17,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from ._benchsupport import BENCH, ROOT, call, sandboxed, write_json
+from ._benchsupport import BENCH, ROOT, call, needs_py310, sandboxed, write_json
 
 for _sub in ("tasks", "score"):
     if str(BENCH / _sub) not in sys.path:
@@ -60,6 +60,7 @@ class _Workspace:
 
 class SelfTestTest(unittest.TestCase):
 
+    @needs_py310
     def test_selftest_dev_pack(self):
         """`selftest.py --pack dev`: every reference passes and every bad solution fails."""
         report = selftest.run_pack(_dev())
@@ -71,11 +72,13 @@ class SelfTestTest(unittest.TestCase):
         self.assertEqual(len(refs), 36)
         self.assertTrue(all(r["got"] == "solved" for r in refs))
 
+    @needs_py310
     def test_selftest_cli_example(self):
         rc, out, err = call(selftest.main, ["--pack", "example"])
         self.assertEqual(rc, 0, out + err)
         self.assertIn("4/4 task(s) pass", out)
 
+    @needs_py310
     def test_selftest_catches_a_broken_reference(self):
         pack = packlib.load(packlib.EXAMPLE_PACK)
         pack["tasks"][0]["reference_solution"] = {"files": {}, "message": "nothing"}
@@ -196,6 +199,7 @@ class ReturnedMessageTest(unittest.TestCase):
 
 class GateTest(unittest.TestCase):
 
+    @needs_py310
     def test_readonly_fixture(self):
         """A modified read-only fixture scores FAIL with reason fixture_modified."""
         t = _task(_dev(), "rtk_errors")
