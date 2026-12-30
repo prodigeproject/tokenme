@@ -1,0 +1,510 @@
+{
+ "status": "exploratory, in-sample seed; rtk in pipe mode",
+ "rtk": {
+  "sha256": "0e2d61d49cb9a26503d322bfc8c3bfa671f6a808898727c235a948f1955349d1"
+ },
+ "summary": {
+  "raw": {
+   "all": {
+    "items": 14,
+    "raw": 78957,
+    "out": 78957,
+    "fact_safe": 0,
+    "lossy_items": 0,
+    "saved_pct": 0.0,
+    "fact_safe_saved_pct": 0.0
+   },
+   "reachable": {
+    "items": 7,
+    "raw": 14878,
+    "out": 14878,
+    "fact_safe": 0,
+    "lossy_items": 0,
+    "saved_pct": 0.0,
+    "fact_safe_saved_pct": 0.0
+   }
+  },
+  "rtk": {
+   "all": {
+    "items": 14,
+    "raw": 78957,
+    "out": 25391,
+    "fact_safe": 32974,
+    "lossy_items": 1,
+    "saved_pct": 67.8,
+    "fact_safe_saved_pct": 41.8
+   },
+   "reachable": {
+    "items": 7,
+    "raw": 14878,
+    "out": 10922,
+    "fact_safe": 3956,
+    "lossy_items": 0,
+    "saved_pct": 26.6,
+    "fact_safe_saved_pct": 26.6
+   }
+  },
+  "tokenme": {
+   "all": {
+    "items": 14,
+    "raw": 78957,
+    "out": 68663,
+    "fact_safe": 10294,
+    "lossy_items": 0,
+    "saved_pct": 13.0,
+    "fact_safe_saved_pct": 13.0
+   },
+   "reachable": {
+    "items": 7,
+    "raw": 14878,
+    "out": 6748,
+    "fact_safe": 8130,
+    "lossy_items": 0,
+    "saved_pct": 54.6,
+    "fact_safe_saved_pct": 54.6
+   }
+  },
+  "tokenme-safe": {
+   "all": {
+    "items": 14,
+    "raw": 78957,
+    "out": 72252,
+    "fact_safe": 6705,
+    "lossy_items": 0,
+    "saved_pct": 8.5,
+    "fact_safe_saved_pct": 8.5
+   },
+   "reachable": {
+    "items": 7,
+    "raw": 14878,
+    "out": 10153,
+    "fact_safe": 4725,
+    "lossy_items": 0,
+    "saved_pct": 31.8,
+    "fact_safe_saved_pct": 31.8
+   }
+  }
+ },
+ "items": [
+  {
+   "arm": "rtk",
+   "id": "pytest_fail_verbose",
+   "kind": "test",
+   "reachable": false,
+   "saved_pct": 87.72,
+   "facts": 6,
+   "facts_kept": 6,
+   "status": "ok"
+  },
+  {
+   "arm": "tokenme",
+   "id": "pytest_fail_verbose",
+   "kind": "test",
+   "reachable": false,
+   "saved_pct": 85.02,
+   "facts": 6,
+   "facts_kept": 6,
+   "status": "ok"
+  },
+  {
+   "arm": "tokenme-safe",
+   "id": "pytest_fail_verbose",
+   "kind": "test",
+   "reachable": false,
+   "saved_pct": 79.89,
+   "facts": 6,
+   "facts_kept": 6,
+   "status": "ok"
+  },
+  {
+   "arm": "rtk",
+   "id": "pytest_fail_default",
+   "kind": "test",
+   "reachable": false,
+   "saved_pct": 50.53,
+   "facts": 6,
+   "facts_kept": 6,
+   "status": "ok"
+  },
+  {
+   "arm": "tokenme",
+   "id": "pytest_fail_default",
+   "kind": "test",
+   "reachable": false,
+   "saved_pct": 37.02,
+   "facts": 6,
+   "facts_kept": 6,
+   "status": "ok"
+  },
+  {
+   "arm": "tokenme-safe",
+   "id": "pytest_fail_default",
+   "kind": "test",
+   "reachable": false,
+   "saved_pct": 25.44,
+   "facts": 6,
+   "facts_kept": 6,
+   "status": "ok"
+  },
+  {
+   "arm": "rtk",
+   "id": "pytest_fail_masked",
+   "kind": "test",
+   "reachable": true,
+   "saved_pct": 87.72,
+   "facts": 6,
+   "facts_kept": 6,
+   "status": "ok"
+  },
+  {
+   "arm": "tokenme",
+   "id": "pytest_fail_masked",
+   "kind": "test",
+   "reachable": true,
+   "saved_pct": 85.02,
+   "facts": 6,
+   "facts_kept": 6,
+   "status": "ok"
+  },
+  {
+   "arm": "tokenme-safe",
+   "id": "pytest_fail_masked",
+   "kind": "test",
+   "reachable": true,
+   "saved_pct": 71.4,
+   "facts": 6,
+   "facts_kept": 6,
+   "status": "ok"
+  },
+  {
+   "arm": "rtk",
+   "id": "cargo_test_pass",
+   "kind": "test",
+   "reachable": true,
+   "saved_pct": 97.89,
+   "facts": 1,
+   "facts_kept": 1,
+   "status": "ok"
+  },
+  {
+   "arm": "tokenme",
+   "id": "cargo_test_pass",
+   "kind": "test",
+   "reachable": true,
+   "saved_pct": 78.9,
+   "facts": 1,
+   "facts_kept": 1,
+   "status": "ok"
+  },
+  {
+   "arm": "tokenme-safe",
+   "id": "cargo_test_pass",
+   "kind": "test",
+   "reachable": true,
+   "saved_pct": 62.31,
+   "facts": 1,
+   "facts_kept": 1,
+   "status": "ok"
+  },
+  {
+   "arm": "rtk",
+   "id": "git_log_stat",
+   "kind": "vcs",
+   "reachable": true,
+   "saved_pct": 0.0,
+   "facts": 6,
+   "facts_kept": 6,
+   "status": "passthrough"
+  },
+  {
+   "arm": "tokenme",
+   "id": "git_log_stat",
+   "kind": "vcs",
+   "reachable": true,
+   "saved_pct": 68.87,
+   "facts": 6,
+   "facts_kept": 6,
+   "status": "ok"
+  },
+  {
+   "arm": "tokenme-safe",
+   "id": "git_log_stat",
+   "kind": "vcs",
+   "reachable": true,
+   "saved_pct": 27.59,
+   "facts": 6,
+   "facts_kept": 6,
+   "status": "ok"
+  },
+  {
+   "arm": "rtk",
+   "id": "git_diff_rtk",
+   "kind": "vcs",
+   "reachable": false,
+   "saved_pct": 89.2,
+   "facts": 9,
+   "facts_kept": 2,
+   "status": "ok"
+  },
+  {
+   "arm": "tokenme",
+   "id": "git_diff_rtk",
+   "kind": "vcs",
+   "reachable": false,
+   "saved_pct": 0.0,
+   "facts": 9,
+   "facts_kept": 9,
+   "status": "passthrough:nothing_to_drop:git_diff"
+  },
+  {
+   "arm": "tokenme-safe",
+   "id": "git_diff_rtk",
+   "kind": "vcs",
+   "reachable": false,
+   "saved_pct": 0.0,
+   "facts": 9,
+   "facts_kept": 9,
+   "status": "passthrough:nothing_to_drop:git_diff"
+  },
+  {
+   "arm": "rtk",
+   "id": "git_status",
+   "kind": "vcs",
+   "reachable": true,
+   "saved_pct": 0.39,
+   "facts": 4,
+   "facts_kept": 4,
+   "status": "ok"
+  },
+  {
+   "arm": "tokenme",
+   "id": "git_status",
+   "kind": "vcs",
+   "reachable": true,
+   "saved_pct": 0.0,
+   "facts": 4,
+   "facts_kept": 4,
+   "status": "passthrough:net_win:18<26"
+  },
+  {
+   "arm": "tokenme-safe",
+   "id": "git_status",
+   "kind": "vcs",
+   "reachable": true,
+   "saved_pct": 0.0,
+   "facts": 4,
+   "facts_kept": 4,
+   "status": "passthrough:net_win:18<26"
+  },
+  {
+   "arm": "rtk",
+   "id": "rg_search",
+   "kind": "search",
+   "reachable": true,
+   "saved_pct": 25.12,
+   "facts": 8,
+   "facts_kept": 8,
+   "status": "ok"
+  },
+  {
+   "arm": "tokenme",
+   "id": "rg_search",
+   "kind": "search",
+   "reachable": true,
+   "saved_pct": 33.74,
+   "facts": 8,
+   "facts_kept": 8,
+   "status": "ok"
+  },
+  {
+   "arm": "tokenme-safe",
+   "id": "rg_search",
+   "kind": "search",
+   "reachable": true,
+   "saved_pct": 33.74,
+   "facts": 8,
+   "facts_kept": 8,
+   "status": "ok"
+  },
+  {
+   "arm": "rtk",
+   "id": "ls_listing",
+   "kind": "fs",
+   "reachable": true,
+   "saved_pct": 0.0,
+   "facts": 5,
+   "facts_kept": 5,
+   "status": "passthrough"
+  },
+  {
+   "arm": "tokenme",
+   "id": "ls_listing",
+   "kind": "fs",
+   "reachable": true,
+   "saved_pct": 77.34,
+   "facts": 5,
+   "facts_kept": 5,
+   "status": "ok"
+  },
+  {
+   "arm": "tokenme-safe",
+   "id": "ls_listing",
+   "kind": "fs",
+   "reachable": true,
+   "saved_pct": 0.0,
+   "facts": 5,
+   "facts_kept": 5,
+   "status": "passthrough:kind:listing"
+  },
+  {
+   "arm": "rtk",
+   "id": "python_traceback",
+   "kind": "error",
+   "reachable": false,
+   "saved_pct": 0.0,
+   "facts": 3,
+   "facts_kept": 3,
+   "status": "passthrough"
+  },
+  {
+   "arm": "tokenme",
+   "id": "python_traceback",
+   "kind": "error",
+   "reachable": false,
+   "saved_pct": 0.0,
+   "facts": 3,
+   "facts_kept": 3,
+   "status": "passthrough:kind_disabled:generic"
+  },
+  {
+   "arm": "tokenme-safe",
+   "id": "python_traceback",
+   "kind": "error",
+   "reachable": false,
+   "saved_pct": 0.0,
+   "facts": 3,
+   "facts_kept": 3,
+   "status": "passthrough:kind_disabled:generic"
+  },
+  {
+   "arm": "rtk",
+   "id": "service_log",
+   "kind": "log",
+   "reachable": false,
+   "saved_pct": 99.41,
+   "facts": 3,
+   "facts_kept": 3,
+   "status": "ok"
+  },
+  {
+   "arm": "tokenme",
+   "id": "service_log",
+   "kind": "log",
+   "reachable": false,
+   "saved_pct": 0.0,
+   "facts": 3,
+   "facts_kept": 3,
+   "status": "passthrough:kind_disabled:log"
+  },
+  {
+   "arm": "tokenme-safe",
+   "id": "service_log",
+   "kind": "log",
+   "reachable": false,
+   "saved_pct": 0.0,
+   "facts": 3,
+   "facts_kept": 3,
+   "status": "passthrough:kind_disabled:log"
+  },
+  {
+   "arm": "rtk",
+   "id": "read_runner_rs",
+   "kind": "read",
+   "reachable": false,
+   "saved_pct": 0.0,
+   "facts": 4,
+   "facts_kept": 4,
+   "status": "passthrough"
+  },
+  {
+   "arm": "tokenme",
+   "id": "read_runner_rs",
+   "kind": "read",
+   "reachable": false,
+   "saved_pct": 0.0,
+   "facts": 4,
+   "facts_kept": 4,
+   "status": "passthrough:kind:file_read"
+  },
+  {
+   "arm": "tokenme-safe",
+   "id": "read_runner_rs",
+   "kind": "read",
+   "reachable": false,
+   "saved_pct": 0.0,
+   "facts": 4,
+   "facts_kept": 4,
+   "status": "passthrough:kind:file_read"
+  },
+  {
+   "arm": "rtk",
+   "id": "git_diff_ts",
+   "kind": "vcs",
+   "reachable": true,
+   "saved_pct": 8.99,
+   "facts": 1,
+   "facts_kept": 1,
+   "status": "ok"
+  },
+  {
+   "arm": "tokenme",
+   "id": "git_diff_ts",
+   "kind": "vcs",
+   "reachable": true,
+   "saved_pct": 0.0,
+   "facts": 1,
+   "facts_kept": 1,
+   "status": "passthrough:format_mismatch:git_diff"
+  },
+  {
+   "arm": "tokenme-safe",
+   "id": "git_diff_ts",
+   "kind": "vcs",
+   "reachable": true,
+   "saved_pct": 0.0,
+   "facts": 1,
+   "facts_kept": 1,
+   "status": "passthrough:format_mismatch:git_diff"
+  },
+  {
+   "arm": "rtk",
+   "id": "verbose_prose",
+   "kind": "prose",
+   "reachable": false,
+   "saved_pct": 0.0,
+   "facts": 1,
+   "facts_kept": 1,
+   "status": "passthrough"
+  },
+  {
+   "arm": "tokenme",
+   "id": "verbose_prose",
+   "kind": "prose",
+   "reachable": false,
+   "saved_pct": 0.0,
+   "facts": 1,
+   "facts_kept": 1,
+   "status": "passthrough:kind_disabled:generic"
+  },
+  {
+   "arm": "tokenme-safe",
+   "id": "verbose_prose",
+   "kind": "prose",
+   "reachable": false,
+   "saved_pct": 0.0,
+   "facts": 1,
+   "facts_kept": 1,
+   "status": "passthrough:kind_disabled:generic"
+  }
+ ]
+}

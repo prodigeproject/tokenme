@@ -1,0 +1,47 @@
+{
+  "_about": "skill_sha256 of the tokenme_v4 arm per task, copied from benchmark/audit_10_case/runs_v4_luna_2/tokenme_v4/<id>/route.json (gitignored run data on the owner's machine). The arm rendered prompt.render_instructions(router.adaptive_route(ticket), header=True); tickets are from benchmark/audit_10_case/tasks.py. With TOKENME_EXPERIMENTAL_TASK_MODES=1 the current code must reproduce every hash (P1-6).",
+  "run": "benchmark/audit_10_case/runs_v4_luna_2",
+  "arm": "tokenme_v4",
+  "tasks": {
+    "prose_release": {
+      "skill_sha256": "aebc25d80b44aaa238b43488cdd824efbd4dd10a567fa7626df422463595c121",
+      "task_mode": "prose-only"
+    },
+    "prose_security": {
+      "skill_sha256": "aebc25d80b44aaa238b43488cdd824efbd4dd10a567fa7626df422463595c121",
+      "task_mode": "prose-only"
+    },
+    "prose_api": {
+      "skill_sha256": "aebc25d80b44aaa238b43488cdd824efbd4dd10a567fa7626df422463595c121",
+      "task_mode": "prose-only"
+    },
+    "prose_arch": {
+      "skill_sha256": "aebc25d80b44aaa238b43488cdd824efbd4dd10a567fa7626df422463595c121",
+      "task_mode": "prose-only"
+    },
+    "rtk_errors": {
+      "skill_sha256": "b831583ccb8bba672bb3fcf1afe4b8def52f399250342a8343ce892715be0c32",
+      "task_mode": "tool-heavy"
+    },
+    "rtk_redact": {
+      "skill_sha256": "b831583ccb8bba672bb3fcf1afe4b8def52f399250342a8343ce892715be0c32",
+      "task_mode": "tool-heavy"
+    },
+    "rtk_routes": {
+      "skill_sha256": "b831583ccb8bba672bb3fcf1afe4b8def52f399250342a8343ce892715be0c32",
+      "task_mode": "tool-heavy"
+    },
+    "pony_strip_version": {
+      "skill_sha256": "69f54b908333a762e125595b22c4be0c5b805cc7e154a8363fd54ef49b648662",
+      "task_mode": "minimal-code"
+    },
+    "pony_csv_column": {
+      "skill_sha256": "69f54b908333a762e125595b22c4be0c5b805cc7e154a8363fd54ef49b648662",
+      "task_mode": "minimal-code"
+    },
+    "pony_dedupe": {
+      "skill_sha256": "69f54b908333a762e125595b22c4be0c5b805cc7e154a8363fd54ef49b648662",
+      "task_mode": "minimal-code"
+    }
+  }
+}

@@ -1,0 +1,460 @@
+{
+ "source": "bench/_cleanroom/proto/dev_eval.py run of the clean-room prototype (o200k_base)",
+ "summary": {
+  "fixtures": 64,
+  "compressed": 39,
+  "raw_o200k": 591517,
+  "out_o200k": 191495,
+  "anchors": "4838/4838"
+ },
+ "rows": [
+  {
+   "id": "bench_cargo_test_ok",
+   "kind": "cargo_test",
+   "applied": true,
+   "raw_o200k": 751,
+   "out_o200k": 276
+  },
+  {
+   "id": "bench_git_diff_full",
+   "kind": "git_diff",
+   "applied": false,
+   "raw_o200k": 1391,
+   "out_o200k": 1391
+  },
+  {
+   "id": "bench_file_after",
+   "kind": "file_read",
+   "applied": false,
+   "raw_o200k": 914,
+   "out_o200k": 914
+  },
+  {
+   "id": "bench_file_before",
+   "kind": "file_read",
+   "applied": false,
+   "raw_o200k": 111,
+   "out_o200k": 111
+  },
+  {
+   "id": "bench_prose",
+   "kind": "file_read",
+   "applied": false,
+   "raw_o200k": 585,
+   "out_o200k": 585
+  },
+  {
+   "id": "rtk_cargo_failing",
+   "kind": "cargo_test",
+   "applied": true,
+   "raw_o200k": 610,
+   "out_o200k": 506
+  },
+  {
+   "id": "rtk_git_diff_head5",
+   "kind": "git_diff",
+   "applied": false,
+   "raw_o200k": 23160,
+   "out_o200k": 23160
+  },
+  {
+   "id": "rtk_git_diff_stat",
+   "kind": "git_diff",
+   "applied": false,
+   "raw_o200k": 285,
+   "out_o200k": 285
+  },
+  {
+   "id": "rtk_git_log_30",
+   "kind": "git_log",
+   "applied": true,
+   "raw_o200k": 4779,
+   "out_o200k": 3075
+  },
+  {
+   "id": "rtk_live_cargo",
+   "kind": "cargo_test",
+   "applied": true,
+   "raw_o200k": 476,
+   "out_o200k": 428
+  },
+  {
+   "id": "rtk_posthook_migrate",
+   "kind": "generic",
+   "applied": true,
+   "raw_o200k": 9287,
+   "out_o200k": 3034
+  },
+  {
+   "id": "rtk_posthook_event_json",
+   "kind": "json",
+   "applied": false,
+   "raw_o200k": 9556,
+   "out_o200k": 9556
+  },
+  {
+   "id": "rtk_pytest_failing",
+   "kind": "pytest",
+   "applied": true,
+   "raw_o200k": 373,
+   "out_o200k": 334
+  },
+  {
+   "id": "rtk_rg_fn",
+   "kind": "grep",
+   "applied": true,
+   "raw_o200k": 640,
+   "out_o200k": 482
+  },
+  {
+   "id": "rtk_rg_unwrap",
+   "kind": "grep",
+   "applied": true,
+   "raw_o200k": 7396,
+   "out_o200k": 1699
+  },
+  {
+   "id": "rtk_unit_tests_real",
+   "kind": "cargo_test",
+   "applied": true,
+   "raw_o200k": 98924,
+   "out_o200k": 629
+  },
+  {
+   "id": "sqz_raw_diff5",
+   "kind": "git_diff",
+   "applied": false,
+   "raw_o200k": 54530,
+   "out_o200k": 54530
+  },
+  {
+   "id": "sqz_raw_diffstat",
+   "kind": "git_diff",
+   "applied": false,
+   "raw_o200k": 156,
+   "out_o200k": 156
+  },
+  {
+   "id": "sqz_raw_gitlog30",
+   "kind": "git_log",
+   "applied": true,
+   "raw_o200k": 4194,
+   "out_o200k": 2968
+  },
+  {
+   "id": "sqz_raw_tm_status",
+   "kind": "git_status",
+   "applied": false,
+   "raw_o200k": 96,
+   "out_o200k": 96
+  },
+  {
+   "id": "sqz_cargo_test_fail",
+   "kind": "cargo_test",
+   "applied": true,
+   "raw_o200k": 694,
+   "out_o200k": 364
+  },
+  {
+   "id": "sqz_pytest_fail",
+   "kind": "pytest",
+   "applied": false,
+   "raw_o200k": 306,
+   "out_o200k": 306
+  },
+  {
+   "id": "sqz_generic_fail",
+   "kind": "test_generic",
+   "applied": false,
+   "raw_o200k": 67,
+   "out_o200k": 67
+  },
+  {
+   "id": "sqz_generic_fail_big",
+   "kind": "test_generic",
+   "applied": true,
+   "raw_o200k": 3340,
+   "out_o200k": 215
+  },
+  {
+   "id": "sqz_lint_a",
+   "kind": "generic",
+   "applied": false,
+   "raw_o200k": 921,
+   "out_o200k": 921
+  },
+  {
+   "id": "sqz_lint_b",
+   "kind": "generic",
+   "applied": false,
+   "raw_o200k": 920,
+   "out_o200k": 920
+  },
+  {
+   "id": "sqz_gh_json",
+   "kind": "json",
+   "applied": true,
+   "raw_o200k": 1216,
+   "out_o200k": 598
+  },
+  {
+   "id": "sqz_curl_json",
+   "kind": "json",
+   "applied": true,
+   "raw_o200k": 1400,
+   "out_o200k": 637
+  },
+  {
+   "id": "sqz_curl_json_big",
+   "kind": "json",
+   "applied": true,
+   "raw_o200k": 10217,
+   "out_o200k": 6037
+  },
+  {
+   "id": "sqz_rustc_err",
+   "kind": "generic",
+   "applied": false,
+   "raw_o200k": 355,
+   "out_o200k": 355
+  },
+  {
+   "id": "sqz_cargo_test_log",
+   "kind": "cargo_test",
+   "applied": true,
+   "raw_o200k": 26528,
+   "out_o200k": 7015
+  },
+  {
+   "id": "sqz_mcp_jsonl",
+   "kind": "json",
+   "applied": false,
+   "raw_o200k": 1494,
+   "out_o200k": 1494
+  },
+  {
+   "id": "sqz_prose_md",
+   "kind": "file_read",
+   "applied": false,
+   "raw_o200k": 585,
+   "out_o200k": 585
+  },
+  {
+   "id": "cave_app_log",
+   "kind": "log",
+   "applied": true,
+   "raw_o200k": 117108,
+   "out_o200k": 1015
+  },
+  {
+   "id": "cave_cargo_300",
+   "kind": "cargo_test",
+   "applied": true,
+   "raw_o200k": 4807,
+   "out_o200k": 390
+  },
+  {
+   "id": "cave_pytest_412",
+   "kind": "pytest",
+   "applied": true,
+   "raw_o200k": 414,
+   "out_o200k": 203
+  },
+  {
+   "id": "cave_users_json",
+   "kind": "json",
+   "applied": true,
+   "raw_o200k": 3783,
+   "out_o200k": 1769
+  },
+  {
+   "id": "cave_go_test_v",
+   "kind": "test_generic",
+   "applied": true,
+   "raw_o200k": 29391,
+   "out_o200k": 5318
+  },
+  {
+   "id": "cave_live_git_log30",
+   "kind": "git_log",
+   "applied": true,
+   "raw_o200k": 6665,
+   "out_o200k": 2957
+  },
+  {
+   "id": "gen_rtk_git_log_50",
+   "kind": "git_log",
+   "applied": true,
+   "raw_o200k": 8533,
+   "out_o200k": 5072
+  },
+  {
+   "id": "gen_rtk_git_log_stat_8",
+   "kind": "git_log",
+   "applied": true,
+   "raw_o200k": 1407,
+   "out_o200k": 893
+  },
+  {
+   "id": "gen_rtk_git_log_oneline",
+   "kind": "git_log",
+   "applied": false,
+   "raw_o200k": 1471,
+   "out_o200k": 1471
+  },
+  {
+   "id": "gen_sqz_git_log_fuller",
+   "kind": "git_log",
+   "applied": true,
+   "raw_o200k": 2373,
+   "out_o200k": 2106
+  },
+  {
+   "id": "gen_sqz_git_show",
+   "kind": "git_diff",
+   "applied": false,
+   "raw_o200k": 383,
+   "out_o200k": 383
+  },
+  {
+   "id": "gen_sqz_git_show_stat",
+   "kind": "git_diff",
+   "applied": false,
+   "raw_o200k": 146,
+   "out_o200k": 146
+  },
+  {
+   "id": "gen_sqz_git_diff_U25",
+   "kind": "git_diff",
+   "applied": true,
+   "raw_o200k": 5167,
+   "out_o200k": 2318
+  },
+  {
+   "id": "gen_sqz_git_diff_W",
+   "kind": "git_diff",
+   "applied": true,
+   "raw_o200k": 9108,
+   "out_o200k": 2047
+  },
+  {
+   "id": "gen_sqz_git_diff_head1",
+   "kind": "git_diff",
+   "applied": false,
+   "raw_o200k": 23517,
+   "out_o200k": 23517
+  },
+  {
+   "id": "gen_sqz_git_status_clean",
+   "kind": "git_status",
+   "applied": false,
+   "raw_o200k": 23,
+   "out_o200k": 23
+  },
+  {
+   "id": "gen_sqz_rg_unwrap",
+   "kind": "grep",
+   "applied": true,
+   "raw_o200k": 16976,
+   "out_o200k": 6008
+  },
+  {
+   "id": "gen_sqz_rg_heading",
+   "kind": "grep",
+   "applied": true,
+   "raw_o200k": 10747,
+   "out_o200k": 5230
+  },
+  {
+   "id": "gen_sqz_rg_nonum",
+   "kind": "grep",
+   "applied": true,
+   "raw_o200k": 2510,
+   "out_o200k": 1973
+  },
+  {
+   "id": "gen_sqz_grep_todo",
+   "kind": "grep",
+   "applied": false,
+   "raw_o200k": 191,
+   "out_o200k": 191
+  },
+  {
+   "id": "gen_sqz_rg_single",
+   "kind": "grep",
+   "applied": false,
+   "raw_o200k": 90,
+   "out_o200k": 90
+  },
+  {
+   "id": "gen_tm_pytest_v",
+   "kind": "pytest",
+   "applied": true,
+   "raw_o200k": 2075,
+   "out_o200k": 68
+  },
+  {
+   "id": "gen_tm_pytest_q",
+   "kind": "pytest",
+   "applied": false,
+   "raw_o200k": 22,
+   "out_o200k": 22
+  },
+  {
+   "id": "gen_tm_pytest_v_fail",
+   "kind": "pytest",
+   "applied": true,
+   "raw_o200k": 2294,
+   "out_o200k": 349
+  },
+  {
+   "id": "gen_tm_pytest_fail",
+   "kind": "pytest",
+   "applied": true,
+   "raw_o200k": 449,
+   "out_o200k": 292
+  },
+  {
+   "id": "gen_tm_pytest_tail_masked",
+   "kind": "pytest",
+   "applied": true,
+   "raw_o200k": 934,
+   "out_o200k": 286
+  },
+  {
+   "id": "gen_python_traceback",
+   "kind": "generic",
+   "applied": true,
+   "raw_o200k": 1799,
+   "out_o200k": 650
+  },
+  {
+   "id": "gen_synth_service_log",
+   "kind": "log",
+   "applied": true,
+   "raw_o200k": 65763,
+   "out_o200k": 1660
+  },
+  {
+   "id": "gen_synth_docker_build",
+   "kind": "generic",
+   "applied": true,
+   "raw_o200k": 4051,
+   "out_o200k": 302
+  },
+  {
+   "id": "gen_synth_jest",
+   "kind": "test_generic",
+   "applied": true,
+   "raw_o200k": 1320,
+   "out_o200k": 131
+  },
+  {
+   "id": "gen_synth_nested_json",
+   "kind": "json",
+   "applied": true,
+   "raw_o200k": 1743,
+   "out_o200k": 886
+  }
+ ]
+}

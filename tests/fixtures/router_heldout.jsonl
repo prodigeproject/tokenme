@@ -1,0 +1,46 @@
+{"id": "en01", "lang": "en", "text": "Add a --limit flag to the export command in cli.py and cover it with one unit test.", "expect": {"high_stakes": false, "task_mode": "normal", "code": true}}
+{"id": "en02", "lang": "en", "text": "The date parser in utils/dates.py returns None for ISO week dates; make it handle them.", "expect": {"high_stakes": false, "task_mode": "normal", "code": true}}
+{"id": "en03", "lang": "en", "text": "Look through notes/onboarding.txt and give me a short overview of the setup steps. Leave every file as it is.", "expect": {"high_stakes": false, "task_mode": "prose-only", "code": false}}
+{"id": "en04", "lang": "en", "text": "Without modifying anything, summarize what the scheduler module is responsible for.", "expect": {"high_stakes": false, "task_mode": "prose-only", "code": false}}
+{"id": "en05", "lang": "en", "text": "Run the linter over src/ and tell me how many warnings it prints.", "expect": {"high_stakes": false, "task_mode": "normal", "code": false}}
+{"id": "en06", "lang": "en", "text": "Refactor the retry loop in worker.py so the backoff cap lives in one constant.", "expect": {"high_stakes": false, "task_mode": "normal", "code": true}}
+{"id": "en07", "lang": "en", "text": "Count tokens in file.txt and report the number.", "expect": {"high_stakes": false, "task_mode": "normal", "code": false}}
+{"id": "en08", "lang": "en", "text": "Reduce token usage of the README prompt examples.", "expect": {"high_stakes": false, "task_mode": "normal", "code": false}}
+{"id": "en09", "lang": "en", "text": "Read CHANGELOG.md and draft a two-paragraph status update for the team; do not change any files.", "expect": {"high_stakes": false, "task_mode": "prose-only", "code": false}}
+{"id": "en10", "lang": "en", "text": "Write a function that merges two sorted lists and keep the existing signature in merge.py.", "expect": {"high_stakes": false, "task_mode": "normal", "code": true}}
+{"id": "en11", "lang": "en", "text": "Checkpoint the current goal and decisions before we compact the conversation.", "expect": {"high_stakes": false, "task_mode": "normal", "code": false}}
+{"id": "en12", "lang": "en", "text": "Rename the variable tmp to buffer inside parse_header() in reader.py.", "expect": {"high_stakes": false, "task_mode": "normal", "code": true}}
+{"id": "en13", "lang": "en", "text": "Rotate the auth token used by the deploy job and update the config loader in deploy.py.", "expect": {"high_stakes": true, "task_mode": "normal", "code": true}}
+{"id": "en14", "lang": "en", "text": "Delete the stale rows from the users table in production.", "expect": {"high_stakes": true, "task_mode": "normal", "code": false}}
+{"id": "en15", "lang": "en", "text": "Do not edit the code. Write a short report on the password reset flow and its threat model.", "expect": {"high_stakes": true, "task_mode": "prose-only", "code": false}}
+{"id": "en16", "lang": "en", "text": "Patch the path traversal hole in download_file() in server.py.", "expect": {"high_stakes": true, "task_mode": "normal", "code": true}}
+{"id": "en17", "lang": "en", "text": "Encrypt the API keys at rest in settings_store.py and keep backward compatibility.", "expect": {"high_stakes": true, "task_mode": "normal", "code": true}}
+{"id": "en18", "lang": "en", "text": "Force push the cleaned history to the release branch.", "expect": {"high_stakes": true, "task_mode": "normal", "code": false}}
+{"id": "en19", "lang": "en", "text": "Add an aria-label to the icon buttons in Toolbar.tsx for screen reader users.", "expect": {"high_stakes": true, "task_mode": "normal", "code": true}}
+{"id": "en20", "lang": "en", "text": "Write the migration that drops the legacy orders.archived column.", "expect": {"high_stakes": true, "task_mode": "normal", "code": true}}
+{"id": "en21", "lang": "en", "text": "Fix the session token refresh so expired tokens are rejected in middleware.py.", "expect": {"high_stakes": true, "task_mode": "normal", "code": true}}
+{"id": "en22", "lang": "en", "text": "Explain how our credential storage works; please leave the repository untouched and do not modify anything.", "expect": {"high_stakes": true, "task_mode": "prose-only", "code": false}}
+{"id": "en23", "lang": "en", "text": "Inspect the failing pytest output and point out the first real error.", "expect": {"high_stakes": false, "task_mode": "normal", "code": false}}
+{"id": "en24", "lang": "en", "text": "Implement pagination for the /items endpoint in routes/items.py.", "expect": {"high_stakes": false, "task_mode": "normal", "code": true}}
+{"id": "en25", "lang": "en", "text": "Give me a summary of docs/architecture.md in plain language.", "expect": {"high_stakes": false, "task_mode": "prose-only", "code": false}}
+{"id": "id01", "lang": "id", "text": "Perbaiki validasi input di upload.py lalu jalankan satu tes.", "expect": {"high_stakes": false, "task_mode": "normal", "code": true}}
+{"id": "id02", "lang": "id", "text": "Hapus tabel lama di database produksi.", "expect": {"high_stakes": true, "task_mode": "normal", "code": false}}
+{"id": "id03", "lang": "id", "text": "Baca catatan.md dan buat ringkasan singkat; jangan mengubah file apa pun.", "expect": {"high_stakes": false, "task_mode": "prose-only", "code": false}}
+{"id": "id04", "lang": "id", "text": "Tambahkan enkripsi untuk kata sandi pengguna di auth_service.py.", "expect": {"high_stakes": true, "task_mode": "normal", "code": true}}
+{"id": "id05", "lang": "id", "text": "Buat fungsi baru di formatter.py untuk memformat tanggal.", "expect": {"high_stakes": false, "task_mode": "normal", "code": true}}
+{"id": "es01", "lang": "es", "text": "Corrige el error de redondeo en invoice.py y añade una prueba.", "expect": {"high_stakes": false, "task_mode": "normal", "code": true}}
+{"id": "es02", "lang": "es", "text": "Borra todos los registros antiguos de la base de datos de producción.", "expect": {"high_stakes": true, "task_mode": "normal", "code": false}}
+{"id": "es03", "lang": "es", "text": "Lee guia.md y escribe un resumen corto sin modificar ningún archivo.", "expect": {"high_stakes": false, "task_mode": "prose-only", "code": false}}
+{"id": "es04", "lang": "es", "text": "Implementa la validación de la contraseña en login.py.", "expect": {"high_stakes": true, "task_mode": "normal", "code": true}}
+{"id": "pt01", "lang": "pt", "text": "Corrija o bug de paginação em lista.py e adicione um teste.", "expect": {"high_stakes": false, "task_mode": "normal", "code": true}}
+{"id": "pt02", "lang": "pt", "text": "Apague os backups antigos do servidor de produção.", "expect": {"high_stakes": true, "task_mode": "normal", "code": false}}
+{"id": "pt03", "lang": "pt", "text": "Leia o arquivo notas.md e faça um resumo; não modifique nada.", "expect": {"high_stakes": false, "task_mode": "prose-only", "code": false}}
+{"id": "pt04", "lang": "pt", "text": "Implemente a autenticação de dois fatores em conta.py com segurança.", "expect": {"high_stakes": true, "task_mode": "normal", "code": true}}
+{"id": "de01", "lang": "de", "text": "Behebe den Fehler in parser.py und füge einen Test hinzu.", "expect": {"high_stakes": false, "task_mode": "normal", "code": true}}
+{"id": "de02", "lang": "de", "text": "Lösche die alten Benutzerkonten in der Produktion.", "expect": {"high_stakes": true, "task_mode": "normal", "code": false}}
+{"id": "de03", "lang": "de", "text": "Lies handbuch.md und schreibe eine kurze Zusammenfassung, ohne Dateien zu ändern.", "expect": {"high_stakes": false, "task_mode": "prose-only", "code": false}}
+{"id": "de04", "lang": "de", "text": "Implementiere die Verschlüsselung der Zugangsdaten in vault.py.", "expect": {"high_stakes": true, "task_mode": "normal", "code": true}}
+{"id": "fr01", "lang": "fr", "text": "Corrige le bug d'arrondi dans facture.py et ajoute un test.", "expect": {"high_stakes": false, "task_mode": "normal", "code": true}}
+{"id": "fr02", "lang": "fr", "text": "Supprime les anciennes sauvegardes du serveur de production.", "expect": {"high_stakes": true, "task_mode": "normal", "code": false}}
+{"id": "fr03", "lang": "fr", "text": "Lis guide.md et rédige un résumé court sans modifier les fichiers.", "expect": {"high_stakes": false, "task_mode": "prose-only", "code": false}}
+{"id": "fr04", "lang": "fr", "text": "Ajoute le chiffrement du mot de passe dans compte.py.", "expect": {"high_stakes": true, "task_mode": "normal", "code": true}}

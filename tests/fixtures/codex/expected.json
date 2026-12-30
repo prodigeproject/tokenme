@@ -1,0 +1,185 @@
+{
+ "_about": "codex/: 20 usage.jsonl files from benchmark/audit_10_case/runs_v4_luna_2 (baseline + tokenme_v4, 10 cells each), keeping only each event's \"type\" and, for turn.completed, \"usage\". Command text, outputs, paths and ids are dropped. expected.json holds per-file turn.completed sums computed here by a naive loop.",
+ "files": {
+  "baseline__pony_csv_column.jsonl": {
+   "input_tokens": 113417,
+   "cached_input_tokens": 95232,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 1257,
+   "reasoning_output_tokens": 254,
+   "turns": 1,
+   "arm": "baseline"
+  },
+  "baseline__pony_dedupe.jsonl": {
+   "input_tokens": 60557,
+   "cached_input_tokens": 57088,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 640,
+   "reasoning_output_tokens": 114,
+   "turns": 1,
+   "arm": "baseline"
+  },
+  "baseline__pony_strip_version.jsonl": {
+   "input_tokens": 61205,
+   "cached_input_tokens": 46080,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 710,
+   "reasoning_output_tokens": 147,
+   "turns": 1,
+   "arm": "baseline"
+  },
+  "baseline__prose_api.jsonl": {
+   "input_tokens": 63211,
+   "cached_input_tokens": 47104,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 1648,
+   "reasoning_output_tokens": 187,
+   "turns": 1,
+   "arm": "baseline"
+  },
+  "baseline__prose_arch.jsonl": {
+   "input_tokens": 62000,
+   "cached_input_tokens": 46080,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 1710,
+   "reasoning_output_tokens": 195,
+   "turns": 1,
+   "arm": "baseline"
+  },
+  "baseline__prose_release.jsonl": {
+   "input_tokens": 50355,
+   "cached_input_tokens": 35072,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 1356,
+   "reasoning_output_tokens": 191,
+   "turns": 1,
+   "arm": "baseline"
+  },
+  "baseline__prose_security.jsonl": {
+   "input_tokens": 63003,
+   "cached_input_tokens": 57088,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 1585,
+   "reasoning_output_tokens": 165,
+   "turns": 1,
+   "arm": "baseline"
+  },
+  "baseline__rtk_errors.jsonl": {
+   "input_tokens": 101649,
+   "cached_input_tokens": 81408,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 1463,
+   "reasoning_output_tokens": 227,
+   "turns": 1,
+   "arm": "baseline"
+  },
+  "baseline__rtk_redact.jsonl": {
+   "input_tokens": 90036,
+   "cached_input_tokens": 80384,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 1223,
+   "reasoning_output_tokens": 182,
+   "turns": 1,
+   "arm": "baseline"
+  },
+  "baseline__rtk_routes.jsonl": {
+   "input_tokens": 106107,
+   "cached_input_tokens": 85504,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 1409,
+   "reasoning_output_tokens": 171,
+   "turns": 1,
+   "arm": "baseline"
+  },
+  "tokenme_v4__pony_csv_column.jsonl": {
+   "input_tokens": 60710,
+   "cached_input_tokens": 57088,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 635,
+   "reasoning_output_tokens": 141,
+   "turns": 1,
+   "arm": "tokenme_v4"
+  },
+  "tokenme_v4__pony_dedupe.jsonl": {
+   "input_tokens": 60720,
+   "cached_input_tokens": 46080,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 631,
+   "reasoning_output_tokens": 129,
+   "turns": 1,
+   "arm": "tokenme_v4"
+  },
+  "tokenme_v4__pony_strip_version.jsonl": {
+   "input_tokens": 48598,
+   "cached_input_tokens": 34048,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 549,
+   "reasoning_output_tokens": 107,
+   "turns": 1,
+   "arm": "tokenme_v4"
+  },
+  "tokenme_v4__prose_api.jsonl": {
+   "input_tokens": 36208,
+   "cached_input_tokens": 22016,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 1406,
+   "reasoning_output_tokens": 280,
+   "turns": 1,
+   "arm": "tokenme_v4"
+  },
+  "tokenme_v4__prose_arch.jsonl": {
+   "input_tokens": 36135,
+   "cached_input_tokens": 30976,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 1341,
+   "reasoning_output_tokens": 321,
+   "turns": 1,
+   "arm": "tokenme_v4"
+  },
+  "tokenme_v4__prose_release.jsonl": {
+   "input_tokens": 37522,
+   "cached_input_tokens": 32000,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 1228,
+   "reasoning_output_tokens": 341,
+   "turns": 1,
+   "arm": "tokenme_v4"
+  },
+  "tokenme_v4__prose_security.jsonl": {
+   "input_tokens": 36337,
+   "cached_input_tokens": 22016,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 1405,
+   "reasoning_output_tokens": 374,
+   "turns": 1,
+   "arm": "tokenme_v4"
+  },
+  "tokenme_v4__rtk_errors.jsonl": {
+   "input_tokens": 101569,
+   "cached_input_tokens": 82432,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 1550,
+   "reasoning_output_tokens": 289,
+   "turns": 1,
+   "arm": "tokenme_v4"
+  },
+  "tokenme_v4__rtk_redact.jsonl": {
+   "input_tokens": 101063,
+   "cached_input_tokens": 79616,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 1192,
+   "reasoning_output_tokens": 171,
+   "turns": 1,
+   "arm": "tokenme_v4"
+  },
+  "tokenme_v4__rtk_routes.jsonl": {
+   "input_tokens": 130096,
+   "cached_input_tokens": 116736,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 1622,
+   "reasoning_output_tokens": 239,
+   "turns": 1,
+   "arm": "tokenme_v4"
+  }
+ }
+}

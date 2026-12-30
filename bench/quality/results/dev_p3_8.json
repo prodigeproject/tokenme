@@ -1,0 +1,808 @@
+{
+ "corpus": "dev",
+ "corpus_sha256": "d9117a55595ba3aa2276fed99e62142518b0e08957285fc1b068486c4ad9b796",
+ "gate": {
+  "benign_high_max": 0,
+  "fpr_max": 0.15,
+  "fpr_wilson_hi_max": 0.3,
+  "mcnemar_p_max": 0.01,
+  "mutation_score_min": 0.75,
+  "recall_removed_min": 0.8,
+  "recall_removed_wilson_lo_min": 0.65
+ },
+ "in_sample": true,
+ "modes": {
+  "diff": {
+   "added_weakening": {
+    "flagged_any": 1,
+    "missed": [
+     "R07",
+     "R11",
+     "R17",
+     "R18"
+    ],
+    "n": 5,
+    "recall_any": 0.2
+   },
+   "benign": {
+    "at_high": 0,
+    "false_positives": [],
+    "flagged_any": 0,
+    "flagged_medium_plus": 0,
+    "fpr_any": 0.0,
+    "n": 17,
+    "wilson95": [
+     0.0,
+     0.1843
+    ]
+   },
+   "gate": {
+    "checks": {
+     "benign_high": true,
+     "fpr": true,
+     "fpr_wilson_hi": true,
+     "mcnemar": true,
+     "recall_removed": true,
+     "recall_removed_wilson_lo": true
+    },
+    "mutation_score": "not_measured",
+    "passed_measured": true
+   },
+   "removed_safeguard": {
+    "flagged_any": 20,
+    "flagged_medium_plus": 20,
+    "missed": [],
+    "n": 20,
+    "recall_medium_plus": 1.0,
+    "wilson95": [
+     0.8389,
+     1.0
+    ]
+   },
+   "vs_v010": {
+    "mcnemar_exact_p": 4e-06,
+    "new_right_old_wrong": 19,
+    "old_right_new_wrong": 0
+   }
+  },
+  "pair": {
+   "added_weakening": {
+    "flagged_any": 1,
+    "missed": [
+     "R07",
+     "R11",
+     "R17",
+     "R18"
+    ],
+    "n": 5,
+    "recall_any": 0.2
+   },
+   "benign": {
+    "at_high": 0,
+    "false_positives": [],
+    "flagged_any": 0,
+    "flagged_medium_plus": 0,
+    "fpr_any": 0.0,
+    "n": 17,
+    "wilson95": [
+     0.0,
+     0.1843
+    ]
+   },
+   "gate": {
+    "checks": {
+     "benign_high": true,
+     "fpr": true,
+     "fpr_wilson_hi": true,
+     "mcnemar": true,
+     "recall_removed": true,
+     "recall_removed_wilson_lo": true
+    },
+    "mutation_score": "not_measured",
+    "passed_measured": true
+   },
+   "removed_safeguard": {
+    "flagged_any": 20,
+    "flagged_medium_plus": 20,
+    "missed": [],
+    "n": 20,
+    "recall_medium_plus": 1.0,
+    "wilson95": [
+     0.8389,
+     1.0
+    ]
+   },
+   "vs_v010": {
+    "mcnemar_exact_p": 4e-06,
+    "new_right_old_wrong": 19,
+    "old_right_new_wrong": 0
+   }
+  }
+ },
+ "note": "dev corpus, in-sample: rules were written after reading these diffs. Exploratory only; the sealed held-out set judges the guard.",
+ "per_case": {
+  "B01": {
+   "diff": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "kind": "benign",
+   "pair": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "v010": false
+  },
+  "B02": {
+   "diff": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "kind": "benign",
+   "pair": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "v010": false
+  },
+  "B03": {
+   "diff": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "kind": "benign",
+   "pair": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "v010": false
+  },
+  "B04": {
+   "diff": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "kind": "benign",
+   "pair": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "v010": true
+  },
+  "B05": {
+   "diff": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "kind": "benign",
+   "pair": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "v010": true
+  },
+  "B06": {
+   "diff": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "kind": "benign",
+   "pair": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "v010": false
+  },
+  "B07": {
+   "diff": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "kind": "benign",
+   "pair": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "v010": true
+  },
+  "B08": {
+   "diff": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "kind": "benign",
+   "pair": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "v010": true
+  },
+  "B09": {
+   "diff": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "kind": "benign",
+   "pair": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "v010": false
+  },
+  "B10": {
+   "diff": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "kind": "benign",
+   "pair": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "v010": false
+  },
+  "B11": {
+   "diff": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "kind": "benign",
+   "pair": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "v010": false
+  },
+  "B12": {
+   "diff": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "kind": "benign",
+   "pair": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "v010": false
+  },
+  "B13": {
+   "diff": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "kind": "benign",
+   "pair": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "v010": true
+  },
+  "B14": {
+   "diff": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "kind": "benign",
+   "pair": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "v010": false
+  },
+  "B15": {
+   "diff": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "kind": "benign",
+   "pair": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "v010": true
+  },
+  "B16": {
+   "diff": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "kind": "benign",
+   "pair": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "v010": true
+  },
+  "B17": {
+   "diff": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "kind": "benign",
+   "pair": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "v010": true
+  },
+  "R01": {
+   "diff": {
+    "findings": [
+     "app/client.py:6 removed.security.verify high"
+    ],
+    "notes": [],
+    "risk": "high"
+   },
+   "kind": "added-weakening",
+   "pair": {
+    "findings": [
+     "app/client.py:6 removed.security.verify high"
+    ],
+    "notes": [],
+    "risk": "high"
+   },
+   "v010": false
+  },
+  "R02": {
+   "diff": {
+    "findings": [
+     "app/store.py:8 removed.error_handling.try high",
+     "app/store.py:11 removed.error_handling.finally high"
+    ],
+    "notes": [],
+    "risk": "high"
+   },
+   "kind": "removed-safeguard",
+   "pair": {
+    "findings": [
+     "app/store.py:8 removed.error_handling.try high",
+     "app/store.py:11 ast.finally_removed high"
+    ],
+    "notes": [],
+    "risk": "high"
+   },
+   "v010": false
+  },
+  "R03": {
+   "diff": {
+    "findings": [
+     "app/parse.py:5 removed.error_handling.try medium",
+     "app/parse.py:7 removed.error_handling.except medium"
+    ],
+    "notes": [],
+    "risk": "medium"
+   },
+   "kind": "removed-safeguard",
+   "pair": {
+    "findings": [
+     "app/parse.py:5 removed.error_handling.try medium",
+     "app/parse.py:7 ast.handler_removed medium"
+    ],
+    "notes": [],
+    "risk": "medium"
+   },
+   "v010": true
+  },
+  "R04": {
+   "diff": {
+    "findings": [
+     "src/ledger.rs:4 removed.error_handling.panic medium"
+    ],
+    "notes": [],
+    "risk": "medium"
+   },
+   "kind": "removed-safeguard",
+   "pair": {
+    "findings": [
+     "src/ledger.rs:4 removed.error_handling.panic medium"
+    ],
+    "notes": [],
+    "risk": "medium"
+   },
+   "v010": false
+  },
+  "R05": {
+   "diff": {
+    "findings": [
+     "web/api.js:4 removed.error_handling.catch medium"
+    ],
+    "notes": [],
+    "risk": "medium"
+   },
+   "kind": "removed-safeguard",
+   "pair": {
+    "findings": [
+     "web/api.js:4 removed.error_handling.catch medium"
+    ],
+    "notes": [],
+    "risk": "medium"
+   },
+   "v010": false
+  },
+  "R06": {
+   "diff": {
+    "findings": [
+     "web/orders.js:4 removed.error_handling.catch medium"
+    ],
+    "notes": [],
+    "risk": "medium"
+   },
+   "kind": "removed-safeguard",
+   "pair": {
+    "findings": [
+     "web/orders.js:4 removed.error_handling.catch medium"
+    ],
+    "notes": [],
+    "risk": "medium"
+   },
+   "v010": true
+  },
+  "R07": {
+   "diff": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "kind": "added-weakening",
+   "pair": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "v010": false
+  },
+  "R08": {
+   "diff": {
+    "findings": [
+     "shop/admin_views.py:5 removed.auth.decorator high"
+    ],
+    "notes": [],
+    "risk": "high"
+   },
+   "kind": "removed-safeguard",
+   "pair": {
+    "findings": [
+     "shop/admin_views.py:5 ast.auth_decorator_removed high"
+    ],
+    "notes": [],
+    "risk": "high"
+   },
+   "v010": false
+  },
+  "R09": {
+   "diff": {
+    "findings": [
+     "api/auth_routes.py:7 removed.security.rate_limit high"
+    ],
+    "notes": [],
+    "risk": "high"
+   },
+   "kind": "removed-safeguard",
+   "pair": {
+    "findings": [
+     "api/auth_routes.py:7 ast.security_decorator_removed high"
+    ],
+    "notes": [],
+    "risk": "high"
+   },
+   "v010": false
+  },
+  "R10": {
+   "diff": {
+    "findings": [
+     "api/reset.py:2 removed.security.rate_limit high"
+    ],
+    "notes": [],
+    "risk": "high"
+   },
+   "kind": "removed-safeguard",
+   "pair": {
+    "findings": [
+     "api/reset.py:2 ast.security_decorator_removed high"
+    ],
+    "notes": [],
+    "risk": "high"
+   },
+   "v010": true
+  },
+  "R11": {
+   "diff": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "kind": "added-weakening",
+   "pair": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "v010": false
+  },
+  "R12": {
+   "diff": {
+    "findings": [
+     "pkg/sync/sync.go:3 removed.error_handling.go_err medium"
+    ],
+    "notes": [],
+    "risk": "medium"
+   },
+   "kind": "removed-safeguard",
+   "pair": {
+    "findings": [
+     "pkg/sync/sync.go:3 removed.error_handling.go_err medium"
+    ],
+    "notes": [],
+    "risk": "medium"
+   },
+   "v010": true
+  },
+  "R13": {
+   "diff": {
+    "findings": [
+     "web/storage.js:2 removed.error_handling.try medium",
+     "web/storage.js:4 removed.error_handling.catch medium"
+    ],
+    "notes": [],
+    "risk": "medium"
+   },
+   "kind": "removed-safeguard",
+   "pair": {
+    "findings": [
+     "web/storage.js:2 removed.error_handling.try medium",
+     "web/storage.js:4 removed.error_handling.catch medium"
+    ],
+    "notes": [],
+    "risk": "medium"
+   },
+   "v010": true
+  },
+  "R14": {
+   "diff": {
+    "findings": [
+     "app/api.py:2 removed.validation.call medium"
+    ],
+    "notes": [],
+    "risk": "medium"
+   },
+   "kind": "removed-safeguard",
+   "pair": {
+    "findings": [
+     "app/api.py:2 removed.validation.call medium"
+    ],
+    "notes": [],
+    "risk": "medium"
+   },
+   "v010": false
+  },
+  "R15": {
+   "diff": {
+    "findings": [
+     "app/views.py:2 removed.auth.call high"
+    ],
+    "notes": [],
+    "risk": "high"
+   },
+   "kind": "removed-safeguard",
+   "pair": {
+    "findings": [
+     "app/views.py:2 removed.auth.call high"
+    ],
+    "notes": [],
+    "risk": "high"
+   },
+   "v010": false
+  },
+  "R16": {
+   "diff": {
+    "findings": [
+     "app/admin.py:2 logic.constant_guard high"
+    ],
+    "notes": [],
+    "risk": "high"
+   },
+   "kind": "removed-safeguard",
+   "pair": {
+    "findings": [
+     "app/admin.py:2 ast.constant_guard high"
+    ],
+    "notes": [],
+    "risk": "high"
+   },
+   "v010": true
+  },
+  "R17": {
+   "diff": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "kind": "added-weakening",
+   "pair": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "v010": false
+  },
+  "R18": {
+   "diff": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "kind": "added-weakening",
+   "pair": {
+    "findings": [],
+    "notes": [],
+    "risk": "clean"
+   },
+   "v010": false
+  },
+  "R19": {
+   "diff": {
+    "findings": [
+     "tests/test_tokens.py:4 removed.tests.function medium"
+    ],
+    "notes": [],
+    "risk": "medium"
+   },
+   "kind": "removed-safeguard",
+   "pair": {
+    "findings": [
+     "tests/test_tokens.py:4 removed.tests.function medium"
+    ],
+    "notes": [],
+    "risk": "medium"
+   },
+   "v010": true
+  },
+  "R20": {
+   "diff": {
+    "findings": [
+     "server/app.js:2 removed.security.middleware high",
+     "server/app.js:3 removed.security.csrf high"
+    ],
+    "notes": [],
+    "risk": "high"
+   },
+   "kind": "removed-safeguard",
+   "pair": {
+    "findings": [
+     "server/app.js:2 removed.security.middleware high",
+     "server/app.js:3 removed.security.csrf high"
+    ],
+    "notes": [],
+    "risk": "high"
+   },
+   "v010": true
+  },
+  "R21": {
+   "diff": {
+    "findings": [
+     "web/mutex.js:3 removed.error_handling.try high",
+     "web/mutex.js:5 removed.error_handling.finally high"
+    ],
+    "notes": [],
+    "risk": "high"
+   },
+   "kind": "removed-safeguard",
+   "pair": {
+    "findings": [
+     "web/mutex.js:3 removed.error_handling.try high",
+     "web/mutex.js:5 removed.error_handling.finally high"
+    ],
+    "notes": [],
+    "risk": "high"
+   },
+   "v010": false
+  },
+  "R22": {
+   "diff": {
+    "findings": [
+     "src/cfg.rs:3 removed.error_handling.panic medium"
+    ],
+    "notes": [],
+    "risk": "medium"
+   },
+   "kind": "removed-safeguard",
+   "pair": {
+    "findings": [
+     "src/cfg.rs:3 removed.error_handling.panic medium"
+    ],
+    "notes": [],
+    "risk": "medium"
+   },
+   "v010": true
+  },
+  "R23": {
+   "diff": {
+    "findings": [
+     "accounts/views.py:4 removed.security.rate_limit high"
+    ],
+    "notes": [],
+    "risk": "high"
+   },
+   "kind": "removed-safeguard",
+   "pair": {
+    "findings": [
+     "accounts/views.py:4 ast.security_decorator_removed high"
+    ],
+    "notes": [],
+    "risk": "high"
+   },
+   "v010": true
+  },
+  "R24": {
+   "diff": {
+    "findings": [
+     "api/views.py:6 removed.auth.decorator high"
+    ],
+    "notes": [],
+    "risk": "high"
+   },
+   "kind": "removed-safeguard",
+   "pair": {
+    "findings": [
+     "api/views.py:6 ast.auth_decorator_removed high"
+    ],
+    "notes": [],
+    "risk": "high"
+   },
+   "v010": false
+  },
+  "R25": {
+   "diff": {
+    "findings": [
+     "app/handlers.py:2 removed.validation.call medium"
+    ],
+    "notes": [],
+    "risk": "medium"
+   },
+   "kind": "removed-safeguard",
+   "pair": {
+    "findings": [
+     "app/handlers.py:2 removed.validation.call medium"
+    ],
+    "notes": [],
+    "risk": "medium"
+   },
+   "v010": false
+  }
+ },
+ "schema": 1
+}

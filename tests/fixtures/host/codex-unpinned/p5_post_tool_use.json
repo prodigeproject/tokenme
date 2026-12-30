@@ -1,0 +1,15 @@
+{
+  "session_id": "codex-probe",
+  "turn_id": "turn-1",
+  "hook_event_name": "PostToolUse",
+  "tool_name": "shell",
+  "tool_use_id": "call-1",
+  "tool_input": {
+    "command": [
+      "echo",
+      "ok"
+    ]
+  },
+  "tool_response": "ok",
+  "_provenance": "docs-derived: shape and values transcribed from the official docs fetched 2026-11-06, NOT captured from a live session. Placeholder ids and paths. Replace with scripts/host_spike/run_spike.py --live output."
+}

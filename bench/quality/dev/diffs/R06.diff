@@ -1,0 +1,10 @@
+diff --git a/web/orders.js b/web/orders.js
+--- a/web/orders.js
++++ b/web/orders.js
+@@ -1,5 +1,4 @@
+ export function submitOrder(order) {
+   return post("/api/orders", order)
+-    .then(handleResult)
+-    .catch(err => reportError(err));
++    .then(handleResult);
+ }

@@ -1,0 +1,10 @@
+diff --git a/app/cache.py b/app/cache.py
+--- a/app/cache.py
++++ b/app/cache.py
+@@ -1,5 +1,5 @@
+ def warm(cache):
+-    # skip if the cache is not configured
++    # nothing to warm when cache is unset
+     if cache is None:
+         return
+     cache.prefetch()

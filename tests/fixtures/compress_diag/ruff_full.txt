@@ -1,0 +1,242 @@
+F401 [*] `os` imported but unused
+ --> pkg\m1.py:1:8
+  |
+1 | import os
+  |        ^^
+2 | import sys
+3 | import json
+  |
+help: Remove unused import: `os`
+
+F401 [*] `sys` imported but unused
+ --> pkg\m1.py:2:8
+  |
+1 | import os
+2 | import sys
+  |        ^^^
+3 | import json
+4 | from typing import List
+  |
+help: Remove unused import: `sys`
+
+F401 [*] `json` imported but unused
+ --> pkg\m1.py:3:8
+  |
+1 | import os
+2 | import sys
+3 | import json
+  |        ^^^^
+4 | from typing import List
+  |
+help: Remove unused import: `json`
+
+F841 Local variable `unused` is assigned to but never used
+ --> pkg\m1.py:7:5
+  |
+6 | def f1(x: int) -> str:
+7 |     unused = 1
+  |     ^^^^^^
+8 |     return x + 1
+  |
+help: Remove assignment to unused variable `unused`
+
+E741 Ambiguous variable name: `l`
+  --> pkg\m1.py:13:1
+   |
+11 |     return items.upper()
+12 |
+13 | l = 1
+   | ^
+14 | print(undefined_name_1)
+   |
+
+F821 Undefined name `undefined_name_1`
+  --> pkg\m1.py:14:7
+   |
+13 | l = 1
+14 | print(undefined_name_1)
+   |       ^^^^^^^^^^^^^^^^
+   |
+
+F401 [*] `os` imported but unused
+ --> pkg\m2.py:1:8
+  |
+1 | import os
+  |        ^^
+2 | import sys
+3 | import json
+  |
+help: Remove unused import: `os`
+
+F401 [*] `sys` imported but unused
+ --> pkg\m2.py:2:8
+  |
+1 | import os
+2 | import sys
+  |        ^^^
+3 | import json
+4 | from typing import List
+  |
+help: Remove unused import: `sys`
+
+F401 [*] `json` imported but unused
+ --> pkg\m2.py:3:8
+  |
+1 | import os
+2 | import sys
+3 | import json
+  |        ^^^^
+4 | from typing import List
+  |
+help: Remove unused import: `json`
+
+F841 Local variable `unused` is assigned to but never used
+ --> pkg\m2.py:7:5
+  |
+6 | def f2(x: int) -> str:
+7 |     unused = 1
+  |     ^^^^^^
+8 |     return x + 1
+  |
+help: Remove assignment to unused variable `unused`
+
+E741 Ambiguous variable name: `l`
+  --> pkg\m2.py:13:1
+   |
+11 |     return items.upper()
+12 |
+13 | l = 1
+   | ^
+14 | print(undefined_name_2)
+   |
+
+F821 Undefined name `undefined_name_2`
+  --> pkg\m2.py:14:7
+   |
+13 | l = 1
+14 | print(undefined_name_2)
+   |       ^^^^^^^^^^^^^^^^
+   |
+
+F401 [*] `os` imported but unused
+ --> pkg\m3.py:1:8
+  |
+1 | import os
+  |        ^^
+2 | import sys
+3 | import json
+  |
+help: Remove unused import: `os`
+
+F401 [*] `sys` imported but unused
+ --> pkg\m3.py:2:8
+  |
+1 | import os
+2 | import sys
+  |        ^^^
+3 | import json
+4 | from typing import List
+  |
+help: Remove unused import: `sys`
+
+F401 [*] `json` imported but unused
+ --> pkg\m3.py:3:8
+  |
+1 | import os
+2 | import sys
+3 | import json
+  |        ^^^^
+4 | from typing import List
+  |
+help: Remove unused import: `json`
+
+F841 Local variable `unused` is assigned to but never used
+ --> pkg\m3.py:7:5
+  |
+6 | def f3(x: int) -> str:
+7 |     unused = 1
+  |     ^^^^^^
+8 |     return x + 1
+  |
+help: Remove assignment to unused variable `unused`
+
+E741 Ambiguous variable name: `l`
+  --> pkg\m3.py:13:1
+   |
+11 |     return items.upper()
+12 |
+13 | l = 1
+   | ^
+14 | print(undefined_name_3)
+   |
+
+F821 Undefined name `undefined_name_3`
+  --> pkg\m3.py:14:7
+   |
+13 | l = 1
+14 | print(undefined_name_3)
+   |       ^^^^^^^^^^^^^^^^
+   |
+
+F401 [*] `os` imported but unused
+ --> pkg\m4.py:1:8
+  |
+1 | import os
+  |        ^^
+2 | import sys
+3 | import json
+  |
+help: Remove unused import: `os`
+
+F401 [*] `sys` imported but unused
+ --> pkg\m4.py:2:8
+  |
+1 | import os
+2 | import sys
+  |        ^^^
+3 | import json
+4 | from typing import List
+  |
+help: Remove unused import: `sys`
+
+F401 [*] `json` imported but unused
+ --> pkg\m4.py:3:8
+  |
+1 | import os
+2 | import sys
+3 | import json
+  |        ^^^^
+4 | from typing import List
+  |
+help: Remove unused import: `json`
+
+F841 Local variable `unused` is assigned to but never used
+ --> pkg\m4.py:7:5
+  |
+6 | def f4(x: int) -> str:
+7 |     unused = 1
+  |     ^^^^^^
+8 |     return x + 1
+  |
+help: Remove assignment to unused variable `unused`
+
+E741 Ambiguous variable name: `l`
+  --> pkg\m4.py:13:1
+   |
+11 |     return items.upper()
+12 |
+13 | l = 1
+   | ^
+14 | print(undefined_name_4)
+   |
+
+F821 Undefined name `undefined_name_4`
+  --> pkg\m4.py:14:7
+   |
+13 | l = 1
+14 | print(undefined_name_4)
+   |       ^^^^^^^^^^^^^^^^
+   |
+
+Found 24 errors.
+[*] 12 fixable with the `--fix` option (4 hidden fixes can be enabled with the `--unsafe-fixes` option).

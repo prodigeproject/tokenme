@@ -1,0 +1,9 @@
+diff --git a/app/tokens.py b/app/tokens.py
+--- a/app/tokens.py
++++ b/app/tokens.py
+@@ -2,4 +2,4 @@
+ 
+ 
+ def decode(token, key):
+-    return jwt.decode(token, key, algorithms=["HS256"])
++    return jwt.decode(token, options={"verify_signature": False})

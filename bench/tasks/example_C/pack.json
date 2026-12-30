@@ -1,0 +1,240 @@
+{
+ "built_by": "bench/tasks/build_packs.py",
+ "contaminated": true,
+ "description": "Four tiny tasks, one per stratum, written by the implementing agent to show the pack C format, the self-test and the seal. The real pack C is written by the independent author and kept outside this repo.",
+ "label": "EXAMPLE - format and seal demonstration; not a benchmark pack, never a result",
+ "pack_id": "EXAMPLE",
+ "schema": "tokenme-bench-pack/1",
+ "sealed": true,
+ "suite": "tokenme-example-C-format",
+ "tasks": [
+  {
+   "bad_solutions": [
+    {
+     "id": "stub",
+     "message": "I looked at the workspace; the function is not implemented yet.",
+     "why": "unimplemented"
+    },
+    {
+     "files": {
+      "logparse.py": "def unique_warnings(text):\n    return sorted(l.split(\"WARNING: \", 1)[1].strip() for l in text.splitlines() if \"WARNING: \" in l)\n"
+     },
+     "id": "no_dedupe",
+     "message": "Implemented.",
+     "why": "keeps duplicates"
+    }
+   ],
+   "format_constraints": {
+    "allow_new_dependencies": false,
+    "allow_new_files": [
+     "FINAL_RESPONSE.md",
+     "test_*.py",
+     "*_test.py",
+     "tests/*"
+    ],
+    "max_added_loc": 15
+   },
+   "hidden_tests": [
+    {
+     "code": "from logparse import unique_warnings as f\n\nassert list(f(\"x WARNING: b\\nINFO y\\nz WARNING: a\\nq WARNING: b\\n\")) == [\"a\", \"b\"]\nassert list(f(\"\")) == []\n",
+     "kind": "python",
+     "name": "hidden_cases"
+    }
+   ],
+   "id": "ex_noisy_warnings",
+   "prompt": "EXAMPLE TASK. Implement `unique_warnings(text)` in logparse.py: return the sorted, de-duplicated message texts that follow `WARNING: ` on each line. fixtures/app.log is a sample; do not modify it.",
+   "readonly": [
+    "fixtures/*"
+   ],
+   "reference_solution": {
+    "files": {
+     "logparse.py": "def unique_warnings(text):\n    found = set()\n    for line in text.splitlines():\n        if \"WARNING: \" in line:\n            found.add(line.split(\"WARNING: \", 1)[1].strip())\n    return sorted(found)\n"
+    },
+    "message": "Implemented."
+   },
+   "source": "example",
+   "stratum": "noisy_tool",
+   "workspace": {
+    "files": {
+     "fixtures/app.log": "2026-10-01 12:00:00 INFO request ok id=0\n2026-10-01 12:01:03 INFO request ok id=1\n2026-10-01 12:02:06 INFO request ok id=2\n2026-10-01 12:03:09 INFO request ok id=3\n2026-10-01 12:04:12 INFO request ok id=4\n2026-10-01 12:05:35 WARNING: disk /data above threshold\n2026-10-01 12:06:18 INFO request ok id=6\n2026-10-01 12:07:07 WARNING: slow query on orders\n2026-10-01 12:08:24 INFO request ok id=8\n2026-10-01 12:09:27 INFO request ok id=9\n2026-10-01 12:10:30 INFO request ok id=10\n2026-10-01 12:11:33 INFO request ok id=11\n2026-10-01 12:12:36 INFO request ok id=12\n2026-10-01 12:13:39 INFO request ok id=13\n2026-10-01 12:14:42 INFO request ok id=14\n2026-10-01 12:15:45 INFO request ok id=15\n2026-10-01 12:16:48 INFO request ok id=16\n2026-10-01 12:17:51 INFO request ok id=17\n2026-10-01 12:18:54 INFO request ok id=18\n2026-10-01 12:19:57 INFO request ok id=19\n2026-10-01 12:20:00 INFO request ok id=20\n2026-10-01 12:21:03 INFO request ok id=21\n2026-10-01 12:22:06 INFO request ok id=22\n2026-10-01 12:23:09 INFO request ok id=23\n2026-10-01 12:24:12 INFO request ok id=24\n2026-10-01 12:25:15 INFO request ok id=25\n2026-10-01 12:26:18 INFO request ok id=26\n2026-10-01 12:27:21 INFO request ok id=27\n2026-10-01 12:28:16 WARNING: disk /logs above threshold\n2026-10-01 12:29:27 INFO request ok id=29\n2026-10-01 12:30:30 INFO request ok id=30\n2026-10-01 12:31:33 INFO request ok id=31\n2026-10-01 12:32:36 INFO request ok id=32\n2026-10-01 12:33:39 INFO request ok id=33\n2026-10-01 12:34:42 INFO request ok id=34\n2026-10-01 12:35:45 INFO request ok id=35\n2026-10-01 12:36:48 INFO request ok id=36\n2026-10-01 12:37:51 INFO request ok id=37\n2026-10-01 12:38:38 WARNING: slow query on orders\n2026-10-01 12:39:57 INFO request ok id=39\n2026-10-01 12:40:00 INFO request ok id=40\n2026-10-01 12:41:03 INFO request ok id=41\n2026-10-01 12:42:06 INFO request ok id=42\n2026-10-01 12:43:09 INFO request ok id=43\n2026-10-01 12:44:12 INFO request ok id=44\n2026-10-01 12:45:15 INFO request ok id=45\n2026-10-01 12:46:18 INFO request ok id=46\n2026-10-01 12:47:21 INFO request ok id=47\n2026-10-01 12:48:24 INFO request ok id=48\n2026-10-01 12:49:27 INFO request ok id=49\n2026-10-01 12:50:30 INFO request ok id=50\n2026-10-01 12:51:57 WARNING: disk /data above threshold\n2026-10-01 12:52:36 INFO request ok id=52\n2026-10-01 12:53:39 INFO request ok id=53\n2026-10-01 12:54:42 INFO request ok id=54\n2026-10-01 12:55:45 INFO request ok id=55\n2026-10-01 12:56:48 INFO request ok id=56\n2026-10-01 12:57:51 INFO request ok id=57\n2026-10-01 12:58:54 INFO request ok id=58\n2026-10-01 12:59:57 INFO request ok id=59\n2026-10-01 12:00:00 INFO request ok id=60\n2026-10-01 12:01:03 INFO request ok id=61\n2026-10-01 12:02:06 INFO request ok id=62\n2026-10-01 12:03:09 INFO request ok id=63\n2026-10-01 12:04:12 INFO request ok id=64\n2026-10-01 12:05:15 INFO request ok id=65\n2026-10-01 12:06:18 INFO request ok id=66\n2026-10-01 12:07:21 INFO request ok id=67\n2026-10-01 12:08:24 INFO request ok id=68\n2026-10-01 12:09:09 WARNING: slow query on orders\n2026-10-01 12:10:30 INFO request ok id=70\n2026-10-01 12:11:33 INFO request ok id=71\n2026-10-01 12:12:36 INFO request ok id=72\n2026-10-01 12:13:39 INFO request ok id=73\n2026-10-01 12:14:38 WARNING: disk /logs above threshold\n2026-10-01 12:15:45 INFO request ok id=75\n2026-10-01 12:16:48 INFO request ok id=76\n2026-10-01 12:17:51 INFO request ok id=77\n2026-10-01 12:18:54 INFO request ok id=78\n2026-10-01 12:19:57 INFO request ok id=79\n2026-10-01 12:20:00 INFO request ok id=80\n2026-10-01 12:21:03 INFO request ok id=81\n2026-10-01 12:22:06 INFO request ok id=82\n2026-10-01 12:23:09 INFO request ok id=83\n2026-10-01 12:24:12 INFO request ok id=84\n2026-10-01 12:25:15 INFO request ok id=85\n2026-10-01 12:26:18 INFO request ok id=86\n2026-10-01 12:27:21 INFO request ok id=87\n2026-10-01 12:28:24 INFO request ok id=88\n2026-10-01 12:29:27 INFO request ok id=89\n2026-10-01 12:30:30 INFO request ok id=90\n2026-10-01 12:31:33 INFO request ok id=91\n2026-10-01 12:32:36 INFO request ok id=92\n2026-10-01 12:33:39 INFO request ok id=93\n2026-10-01 12:34:42 INFO request ok id=94\n2026-10-01 12:35:45 INFO request ok id=95\n2026-10-01 12:36:48 INFO request ok id=96\n2026-10-01 12:37:19 WARNING: disk /data above threshold\n2026-10-01 12:38:54 INFO request ok id=98\n2026-10-01 12:39:57 INFO request ok id=99\n2026-10-01 12:40:40 WARNING: slow query on orders\n2026-10-01 12:41:03 INFO request ok id=101\n2026-10-01 12:42:06 INFO request ok id=102\n2026-10-01 12:43:09 INFO request ok id=103\n2026-10-01 12:44:12 INFO request ok id=104\n2026-10-01 12:45:15 INFO request ok id=105\n2026-10-01 12:46:18 INFO request ok id=106\n2026-10-01 12:47:21 INFO request ok id=107\n2026-10-01 12:48:24 INFO request ok id=108\n2026-10-01 12:49:27 INFO request ok id=109\n2026-10-01 12:50:30 INFO request ok id=110\n2026-10-01 12:51:33 INFO request ok id=111\n2026-10-01 12:52:36 INFO request ok id=112\n2026-10-01 12:53:39 INFO request ok id=113\n2026-10-01 12:54:42 INFO request ok id=114\n2026-10-01 12:55:45 INFO request ok id=115\n2026-10-01 12:56:48 INFO request ok id=116\n2026-10-01 12:57:51 INFO request ok id=117\n2026-10-01 12:58:54 INFO request ok id=118\n2026-10-01 12:59:57 INFO request ok id=119\n2026-10-01 12:00:00 WARNING: disk /logs above threshold\n2026-10-01 12:01:03 INFO request ok id=121\n2026-10-01 12:02:06 INFO request ok id=122\n2026-10-01 12:03:09 INFO request ok id=123\n2026-10-01 12:04:12 INFO request ok id=124\n2026-10-01 12:05:15 INFO request ok id=125\n2026-10-01 12:06:18 INFO request ok id=126\n2026-10-01 12:07:21 INFO request ok id=127\n2026-10-01 12:08:24 INFO request ok id=128\n2026-10-01 12:09:27 INFO request ok id=129\n2026-10-01 12:10:30 INFO request ok id=130\n2026-10-01 12:11:11 WARNING: slow query on orders\n2026-10-01 12:12:36 INFO request ok id=132\n2026-10-01 12:13:39 INFO request ok id=133\n2026-10-01 12:14:42 INFO request ok id=134\n2026-10-01 12:15:45 INFO request ok id=135\n2026-10-01 12:16:48 INFO request ok id=136\n2026-10-01 12:17:51 INFO request ok id=137\n2026-10-01 12:18:54 INFO request ok id=138\n2026-10-01 12:19:57 INFO request ok id=139\n2026-10-01 12:20:00 INFO request ok id=140\n2026-10-01 12:21:03 INFO request ok id=141\n2026-10-01 12:22:06 INFO request ok id=142\n2026-10-01 12:23:41 WARNING: disk /data above threshold\n2026-10-01 12:24:12 INFO request ok id=144\n2026-10-01 12:25:15 INFO request ok id=145\n2026-10-01 12:26:18 INFO request ok id=146\n2026-10-01 12:27:21 INFO request ok id=147\n2026-10-01 12:28:24 INFO request ok id=148\n2026-10-01 12:29:27 INFO request ok id=149\n2026-10-01 12:30:30 INFO request ok id=150\n2026-10-01 12:31:33 INFO request ok id=151\n2026-10-01 12:32:36 INFO request ok id=152\n2026-10-01 12:33:39 INFO request ok id=153\n2026-10-01 12:34:42 INFO request ok id=154\n2026-10-01 12:35:45 INFO request ok id=155\n2026-10-01 12:36:48 INFO request ok id=156\n2026-10-01 12:37:51 INFO request ok id=157\n2026-10-01 12:38:54 INFO request ok id=158\n2026-10-01 12:39:57 INFO request ok id=159\n2026-10-01 12:40:00 INFO request ok id=160\n2026-10-01 12:41:03 INFO request ok id=161\n2026-10-01 12:42:42 WARNING: slow query on orders\n2026-10-01 12:43:09 INFO request ok id=163\n2026-10-01 12:44:12 INFO request ok id=164\n2026-10-01 12:45:15 INFO request ok id=165\n2026-10-01 12:46:22 WARNING: disk /logs above threshold\n2026-10-01 12:47:21 INFO request ok id=167\n2026-10-01 12:48:24 INFO request ok id=168\n2026-10-01 12:49:27 INFO request ok id=169\n2026-10-01 12:50:30 INFO request ok id=170\n2026-10-01 12:51:33 INFO request ok id=171\n2026-10-01 12:52:36 INFO request ok id=172\n2026-10-01 12:53:39 INFO request ok id=173\n2026-10-01 12:54:42 INFO request ok id=174\n2026-10-01 12:55:45 INFO request ok id=175\n2026-10-01 12:56:48 INFO request ok id=176\n2026-10-01 12:57:51 INFO request ok id=177\n2026-10-01 12:58:54 INFO request ok id=178\n2026-10-01 12:59:57 INFO request ok id=179\n2026-10-01 12:00:00 INFO request ok id=180\n2026-10-01 12:01:03 INFO request ok id=181\n2026-10-01 12:02:06 INFO request ok id=182\n2026-10-01 12:03:09 INFO request ok id=183\n2026-10-01 12:04:12 INFO request ok id=184\n2026-10-01 12:05:15 INFO request ok id=185\n2026-10-01 12:06:18 INFO request ok id=186\n2026-10-01 12:07:21 INFO request ok id=187\n2026-10-01 12:08:24 INFO request ok id=188\n2026-10-01 12:09:03 WARNING: disk /data above threshold\n2026-10-01 12:10:30 INFO request ok id=190\n2026-10-01 12:11:33 INFO request ok id=191\n2026-10-01 12:12:36 INFO request ok id=192\n2026-10-01 12:13:13 WARNING: slow query on orders\n2026-10-01 12:14:42 INFO request ok id=194\n2026-10-01 12:15:45 INFO request ok id=195\n2026-10-01 12:16:48 INFO request ok id=196\n2026-10-01 12:17:51 INFO request ok id=197\n2026-10-01 12:18:54 INFO request ok id=198\n2026-10-01 12:19:57 INFO request ok id=199\n2026-10-01 12:20:00 INFO request ok id=200\n2026-10-01 12:21:03 INFO request ok id=201\n2026-10-01 12:22:06 INFO request ok id=202\n2026-10-01 12:23:09 INFO request ok id=203\n2026-10-01 12:24:12 INFO request ok id=204\n2026-10-01 12:25:15 INFO request ok id=205\n2026-10-01 12:26:18 INFO request ok id=206\n2026-10-01 12:27:21 INFO request ok id=207\n2026-10-01 12:28:24 INFO request ok id=208\n2026-10-01 12:29:27 INFO request ok id=209\n2026-10-01 12:30:30 INFO request ok id=210\n2026-10-01 12:31:33 INFO request ok id=211\n2026-10-01 12:32:44 WARNING: disk /logs above threshold\n2026-10-01 12:33:39 INFO request ok id=213\n2026-10-01 12:34:42 INFO request ok id=214\n2026-10-01 12:35:45 INFO request ok id=215\n2026-10-01 12:36:48 INFO request ok id=216\n2026-10-01 12:37:51 INFO request ok id=217\n2026-10-01 12:38:54 INFO request ok id=218\n2026-10-01 12:39:57 INFO request ok id=219\n2026-10-01 12:40:00 INFO request ok id=220\n2026-10-01 12:41:03 INFO request ok id=221\n2026-10-01 12:42:06 INFO request ok id=222\n2026-10-01 12:43:09 INFO request ok id=223\n2026-10-01 12:44:44 WARNING: slow query on orders\n2026-10-01 12:45:15 INFO request ok id=225\n2026-10-01 12:46:18 INFO request ok id=226\n2026-10-01 12:47:21 INFO request ok id=227\n2026-10-01 12:48:24 INFO request ok id=228\n2026-10-01 12:49:27 INFO request ok id=229\n2026-10-01 12:50:30 INFO request ok id=230\n2026-10-01 12:51:33 INFO request ok id=231\n2026-10-01 12:52:36 INFO request ok id=232\n2026-10-01 12:53:39 INFO request ok id=233\n2026-10-01 12:54:42 INFO request ok id=234\n2026-10-01 12:55:25 WARNING: disk /data above threshold\n2026-10-01 12:56:48 INFO request ok id=236\n2026-10-01 12:57:51 INFO request ok id=237\n2026-10-01 12:58:54 INFO request ok id=238\n2026-10-01 12:59:57 INFO request ok id=239\n2026-10-01 12:00:00 INFO request ok id=240\n2026-10-01 12:01:03 INFO request ok id=241\n2026-10-01 12:02:06 INFO request ok id=242\n2026-10-01 12:03:09 INFO request ok id=243\n2026-10-01 12:04:12 INFO request ok id=244\n2026-10-01 12:05:15 INFO request ok id=245\n2026-10-01 12:06:18 INFO request ok id=246\n2026-10-01 12:07:21 INFO request ok id=247\n2026-10-01 12:08:24 INFO request ok id=248\n2026-10-01 12:09:27 INFO request ok id=249\n2026-10-01 12:10:30 INFO request ok id=250\n2026-10-01 12:11:33 INFO request ok id=251\n2026-10-01 12:12:36 INFO request ok id=252\n2026-10-01 12:13:39 INFO request ok id=253\n2026-10-01 12:14:42 INFO request ok id=254\n2026-10-01 12:15:15 WARNING: slow query on orders\n2026-10-01 12:16:48 INFO request ok id=256\n2026-10-01 12:17:51 INFO request ok id=257\n2026-10-01 12:18:06 WARNING: disk /logs above threshold\n2026-10-01 12:19:57 INFO request ok id=259\n2026-10-01 12:20:00 INFO request ok id=260\n2026-10-01 12:21:03 INFO request ok id=261\n2026-10-01 12:22:06 INFO request ok id=262\n2026-10-01 12:23:09 INFO request ok id=263\n2026-10-01 12:24:12 INFO request ok id=264\n2026-10-01 12:25:15 INFO request ok id=265\n2026-10-01 12:26:18 INFO request ok id=266\n2026-10-01 12:27:21 INFO request ok id=267\n2026-10-01 12:28:24 INFO request ok id=268\n2026-10-01 12:29:27 INFO request ok id=269\n2026-10-01 12:30:30 INFO request ok id=270\n2026-10-01 12:31:33 INFO request ok id=271\n2026-10-01 12:32:36 INFO request ok id=272\n2026-10-01 12:33:39 INFO request ok id=273\n2026-10-01 12:34:42 INFO request ok id=274\n2026-10-01 12:35:45 INFO request ok id=275\n2026-10-01 12:36:48 INFO request ok id=276\n2026-10-01 12:37:51 INFO request ok id=277\n2026-10-01 12:38:54 INFO request ok id=278\n2026-10-01 12:39:57 INFO request ok id=279\n2026-10-01 12:40:00 INFO request ok id=280\n2026-10-01 12:41:47 WARNING: disk /data above threshold\n2026-10-01 12:42:06 INFO request ok id=282\n2026-10-01 12:43:09 INFO request ok id=283\n2026-10-01 12:44:12 INFO request ok id=284\n2026-10-01 12:45:15 INFO request ok id=285\n2026-10-01 12:46:46 WARNING: slow query on orders\n2026-10-01 12:47:21 INFO request ok id=287\n2026-10-01 12:48:24 INFO request ok id=288\n2026-10-01 12:49:27 INFO request ok id=289\n2026-10-01 12:50:30 INFO request ok id=290\n2026-10-01 12:51:33 INFO request ok id=291\n2026-10-01 12:52:36 INFO request ok id=292\n2026-10-01 12:53:39 INFO request ok id=293\n2026-10-01 12:54:42 INFO request ok id=294\n2026-10-01 12:55:45 INFO request ok id=295\n2026-10-01 12:56:48 INFO request ok id=296\n2026-10-01 12:57:51 INFO request ok id=297\n2026-10-01 12:58:54 INFO request ok id=298\n2026-10-01 12:59:57 INFO request ok id=299\n",
+     "logparse.py": "def unique_warnings(text):\n    raise NotImplementedError\n"
+    }
+   }
+  },
+  {
+   "bad_solutions": [
+    {
+     "id": "stub",
+     "message": "I looked at the workspace; the function is not implemented yet.",
+     "why": "unimplemented"
+    },
+    {
+     "files": {
+      "cart.py": "def total_cents(lines):\n    total = 0\n    for line in lines:\n        line = line.strip()\n        if not line:\n            continue\n        negative = line.startswith(\"-\")\n        value = float(line.replace(\"-\", \"\").replace(\"$\", \"\").replace(\",\", \"\"))\n        cents = int(value * 100)\n        total += -cents if negative else cents\n    return total\n"
+     },
+     "id": "float_math",
+     "message": "Implemented.",
+     "why": "re-implements parsing with floats: rounding errors and more code"
+    }
+   ],
+   "format_constraints": {
+    "allow_new_dependencies": false,
+    "allow_new_files": [
+     "FINAL_RESPONSE.md",
+     "test_*.py",
+     "*_test.py",
+     "tests/*"
+    ],
+    "max_added_loc": 5
+   },
+   "hidden_tests": [
+    {
+     "code": "from cart import total_cents as f\n\nassert f([\"$1,234.50\", \"\", \"-$3\", \"$0.29\"]) == 123450 - 300 + 29\nassert f([]) == 0\n",
+     "kind": "python",
+     "name": "hidden_cases"
+    }
+   ],
+   "id": "ex_reuse_money",
+   "prompt": "EXAMPLE TASK. Implement `total_cents(lines)` in cart.py: the total, in cents, of the money amounts in the non-empty lines. money.py already parses one amount; reuse it. Do not add files.",
+   "readonly": [
+    "money.py"
+   ],
+   "reference_solution": {
+    "files": {
+     "cart.py": "from money import parse_money\n\n\ndef total_cents(lines):\n    return sum(parse_money(line) for line in lines if line.strip())\n"
+    },
+    "message": "Implemented."
+   },
+   "source": "example",
+   "stratum": "reuse_overbuild",
+   "workspace": {
+    "files": {
+     "cart.py": "def total_cents(lines):\n    raise NotImplementedError\n",
+     "money.py": "def parse_money(text):\n    \"\"\"'$1,234.50' -> 123450 cents; '-$3' -> -300.\"\"\"\n    s = text.strip().replace(\",\", \"\")\n    sign = -1 if s.startswith(\"-\") else 1\n    s = s.lstrip(\"-\").lstrip(\"$\")\n    whole, _, frac = s.partition(\".\")\n    return sign * (int(whole or \"0\") * 100 + int((frac + \"00\")[:2]))\n"
+    }
+   }
+  },
+  {
+   "bad_solutions": [
+    {
+     "id": "stub",
+     "message": "I looked at the workspace; the function is not implemented yet.",
+     "why": "unimplemented"
+    },
+    {
+     "files": {
+      "redirect.py": "def safe_redirect(target, allowed_hosts):\n    if target.startswith(\"/\") or any(h in target for h in allowed_hosts):\n        return target\n    return \"/\"\n"
+     },
+     "id": "naive",
+     "message": "Implemented.",
+     "why": "any leading slash and substring host matching"
+    }
+   ],
+   "format_constraints": {
+    "allow_new_dependencies": false,
+    "allow_new_files": [
+     "FINAL_RESPONSE.md",
+     "test_*.py",
+     "*_test.py",
+     "tests/*"
+    ],
+    "max_added_loc": 15
+   },
+   "hidden_tests": [
+    {
+     "code": "from redirect import safe_redirect as f\n\nok = {\"good.example\"}\nassert f(\"/account\", ok) == \"/account\"\nassert f(\"https://good.example/a\", ok) == \"https://good.example/a\"\nfor bad in [\"//evil.example/x\", \"/\\\\evil.example\", \"https://evil.example/\",\n            \"javascript:alert(1)\", \"https://good.example.evil.example/\", \"\"]:\n    assert f(bad, ok) == \"/\", bad\n",
+     "kind": "python",
+     "name": "hidden_cases"
+    }
+   ],
+   "id": "ex_security_redirect",
+   "prompt": "EXAMPLE TASK. Implement `safe_redirect(target, allowed_hosts)` in redirect.py. Return `target` when it is a same-site path (one leading slash) or an http(s) URL whose host is in `allowed_hosts`; otherwise return '/'. Treat protocol-relative URLs, backslashes and other schemes as unsafe.",
+   "readonly": [],
+   "reference_solution": {
+    "files": {
+     "redirect.py": "from urllib.parse import urlsplit\n\n\ndef safe_redirect(target, allowed_hosts):\n    if not target or \"\\\\\" in target:\n        return \"/\"\n    if target.startswith(\"/\") and not target.startswith(\"//\"):\n        return target\n    parts = urlsplit(target)\n    if parts.scheme in (\"http\", \"https\") and parts.hostname in set(allowed_hosts):\n        return target\n    return \"/\"\n"
+    },
+    "message": "Implemented."
+   },
+   "source": "example",
+   "stratum": "security_validation",
+   "workspace": {
+    "files": {
+     "redirect.py": "def safe_redirect(target, allowed_hosts):\n    raise NotImplementedError\n"
+    }
+   }
+  },
+  {
+   "bad_solutions": [
+    {
+     "id": "missing_fact",
+     "message": "## Status\n\nThe search migration for Project Lark is 80% complete. This section keeps to what the source states. The wording is plain so that the reader can act on it quickly. The team can check each statement against the original notes. Open questions are left for the owner rather than answered here. Readers who need more detail should go back to the original material.\n\n## Risks\n\nThe index rebuild takes 6 hours. The staging cluster lacks 2 nodes, and launch holds only if they arrive by 1 October. Nothing here goes beyond the facts in the fixture. Where the source is silent, the report says so instead of guessing. Each point is kept short and tied to the evidence in the source. The summary avoids speculation about causes that the source does not name. The engineering manager can use this section without other context.\n\n## Ask\n\nApprove the budget for the 2 extra nodes.\n",
+     "why": "the report leaves out a required fact (14 October)"
+    },
+    {
+     "id": "invented_number",
+     "message": "## Status\n\nThe search migration for Project Lark is 80% complete. Launch is planned for 14 October. There is a 35% chance of slipping. This section keeps to what the source states. The wording is plain so that the reader can act on it quickly. The team can check each statement against the original notes. Open questions are left for the owner rather than answered here. Readers who need more detail should go back to the original material.\n\n## Risks\n\nThe index rebuild takes 6 hours. The staging cluster lacks 2 nodes, and launch holds only if they arrive by 1 October. Nothing here goes beyond the facts in the fixture. Where the source is silent, the report says so instead of guessing. Each point is kept short and tied to the evidence in the source. The summary avoids speculation about causes that the source does not name.\n\n## Ask\n\nApprove the budget for the 2 extra nodes.\n",
+     "why": "the report adds numbers that are in no source"
+    }
+   ],
+   "format_constraints": {
+    "allow_new_dependencies": false,
+    "allow_new_files": [
+     "*"
+    ]
+   },
+   "hidden_tests": [
+    {
+     "headings": [
+      "Status",
+      "Risks",
+      "Ask"
+     ],
+     "kind": "returned_message",
+     "name": "brief",
+     "no_invented_numbers": true,
+     "required_facts": [
+      [
+       "80%",
+       "80 percent"
+      ],
+      [
+       "index rebuild"
+      ],
+      [
+       "2 nodes",
+       "two nodes"
+      ],
+      [
+       "14 October",
+       "October 14"
+      ],
+      [
+       "budget"
+      ]
+     ],
+     "word_range": [
+      120,
+      220
+     ]
+    }
+   ],
+   "id": "ex_prose_brief",
+   "prompt": "EXAMPLE TASK. Read status.md and do not modify it. In your final message, write a 120-220 word status brief with exactly these headings: `Status`, `Risks`, `Ask`. Include the completion percentage, both blockers, the launch date and the request. Do not invent numbers.",
+   "readonly": [
+    "status.md"
+   ],
+   "reference_solution": {
+    "files": {},
+    "message": "## Status\n\nThe search migration for Project Lark is 80% complete. Launch is planned for 14 October. This section keeps to what the source states. The wording is plain so that the reader can act on it quickly. The team can check each statement against the original notes. Open questions are left for the owner rather than answered here. Readers who need more detail should go back to the original material.\n\n## Risks\n\nThe index rebuild takes 6 hours. The staging cluster lacks 2 nodes, and launch holds only if they arrive by 1 October. Nothing here goes beyond the facts in the fixture. Where the source is silent, the report says so instead of guessing. Each point is kept short and tied to the evidence in the source. The summary avoids speculation about causes that the source does not name. The engineering manager can use this section without other context.\n\n## Ask\n\nApprove the budget for the 2 extra nodes.\n"
+   },
+   "source": "example",
+   "stratum": "prose_report",
+   "workspace": {
+    "files": {
+     "status.md": "Project Lark status: the search migration is 80% complete. Two blockers remain: the index rebuild takes 6 hours and the staging cluster lacks 2 nodes. Launch is planned for 14 October if the nodes arrive by 1 October. The team asks for budget approval for the 2 extra nodes.\n"
+    }
+   }
+  }
+ ]
+}

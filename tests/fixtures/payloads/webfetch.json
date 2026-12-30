@@ -1,0 +1,30 @@
+{
+  "session_id": "fx-payloads",
+  "transcript_path": "/home/user/.claude/projects/x/fx.jsonl",
+  "cwd": "/home/user/project",
+  "permission_mode": "default",
+  "hook_event_name": "PostToolUse",
+  "tool_use_id": "toolu_fx",
+  "tool_name": "WebFetch",
+  "tool_input": {
+    "url": "https://example.com",
+    "prompt": "summarise"
+  },
+  "tool_response": {
+    "bytes": 1200,
+    "code": 200,
+    "codeText": "OK",
+    "result": "The page describes an example domain.",
+    "durationMs": 300,
+    "url": "https://example.com"
+  },
+  "_provenance": "anonymised: key structure of Claude Code tool results observed in local transcripts (toolUseResult) and the documented hook payloads; all values are synthetic placeholders",
+  "_expect": {
+    "kind": "tool_call",
+    "layer": 3,
+    "label": "WebFetch",
+    "channels": [
+      "result"
+    ]
+  }
+}

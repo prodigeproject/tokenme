@@ -1,0 +1,177 @@
+[
+  {
+    "id": "pytest_fail_verbose",
+    "command": "pytest -v tests",
+    "kind": "test",
+    "facts": [
+      "test_split_invoice_sums_to_total",
+      "test_parse_amount_european",
+      "Decimal\\('1\\.23456'\\)",
+      "test_billing\\.py:15",
+      "test_billing\\.py:18",
+      "2 failed"
+    ],
+    "exit": 1
+  },
+  {
+    "id": "pytest_fail_default",
+    "command": "pytest tests",
+    "kind": "test",
+    "facts": [
+      "test_split_invoice_sums_to_total",
+      "test_parse_amount_european",
+      "Decimal\\('1\\.23456'\\)",
+      "test_billing\\.py:15",
+      "test_billing\\.py:18",
+      "2 failed"
+    ],
+    "exit": 1
+  },
+  {
+    "id": "pytest_fail_masked",
+    "command": "pytest -v tests || true",
+    "kind": "test",
+    "facts": [
+      "test_split_invoice_sums_to_total",
+      "test_parse_amount_european",
+      "Decimal\\('1\\.23456'\\)",
+      "test_billing\\.py:15",
+      "test_billing\\.py:18",
+      "2 failed"
+    ],
+    "exit": 0
+  },
+  {
+    "id": "cargo_test_pass",
+    "command": "cargo test",
+    "kind": "test",
+    "facts": [
+      "34 passed|23 passed[\\s\\S]*8 passed[\\s\\S]*3 passed"
+    ],
+    "exit": 0
+  },
+  {
+    "id": "git_log_stat",
+    "command": "git log -n 25 --stat",
+    "kind": "vcs",
+    "facts": [
+      "fcc2eb0939",
+      "b88d549297",
+      "4b4bc40d99",
+      "954c3371d4",
+      "4948987b2c",
+      "Nicolas Le Cam"
+    ],
+    "exit": 0
+  },
+  {
+    "id": "git_diff_rtk",
+    "command": "git diff HEAD~8 -- src",
+    "kind": "vcs",
+    "facts": [
+      "src/analytics/ccusage\\.rs",
+      "src/cmds/rust/cargo_cmd\\.rs",
+      "src/cmds/system/read\\.rs",
+      "src/core/test_isolation/mod\\.rs",
+      "src/core/test_isolation/scratch\\.rs",
+      "src/discover/fish_script\\.rs",
+      "\\+\\ \\ \\ \\ Starting\\ 2\\ tests\\ across\\ 1\\ binary\\ \\(2\\ tests\\ skipped\\)",
+      "\\+\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ HookDecision::AllowRewrite\\(_\\)\\ \\|\\ HookDecision::AskRewrite\\(_,\\ _\\)\\ =>\\ \\{",
+      "\\+\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Duration::ZERO,"
+    ],
+    "exit": 0
+  },
+  {
+    "id": "git_status",
+    "command": "git status",
+    "kind": "vcs",
+    "facts": [
+      "mod_00\\.py",
+      "mod_39\\.py",
+      "deleted:\\s+mod_05\\.py",
+      "new_11\\.txt"
+    ],
+    "exit": 0
+  },
+  {
+    "id": "rg_search",
+    "command": "rg -n \"fn filter\" src",
+    "kind": "search",
+    "facts": [
+      "NEAR::src\\\\lib\\.rs::(?<!\\d)2183(?=:)",
+      "NEAR::src\\\\core\\\\filter\\.rs::(?<!\\d)38(?=:)",
+      "NEAR::src\\\\core\\\\filter\\.rs::(?<!\\d)152(?=:)",
+      "NEAR::src\\\\core\\\\filter\\.rs::(?<!\\d)246(?=:)",
+      "NEAR::src\\\\core\\\\filter\\.rs::(?<!\\d)282(?=:)",
+      "NEAR::src\\\\cmds\\\\ruby\\\\rubocop_cmd\\.rs::(?<!\\d)223(?=:)",
+      "NEAR::src\\\\cmds\\\\ruby\\\\rspec_cmd\\.rs::(?<!\\d)163(?=:)",
+      "NEAR::src\\\\cmds\\\\ruby\\\\rspec_cmd\\.rs::(?<!\\d)276(?=:)"
+    ],
+    "exit": 0
+  },
+  {
+    "id": "ls_listing",
+    "command": "ls -la src ...",
+    "kind": "fs",
+    "facts": [
+      "lib\\.rs",
+      "llm_proxy\\.rs",
+      "example_plugins\\.rs",
+      "219765",
+      "README\\.md"
+    ],
+    "exit": 0
+  },
+  {
+    "id": "python_traceback",
+    "command": "python crash.py",
+    "kind": "error",
+    "facts": [
+      "KeyError: 'missing_key'",
+      "crash\\.py\\\", line 7",
+      "Traceback"
+    ],
+    "exit": 1
+  },
+  {
+    "id": "service_log",
+    "command": "tail -n 900 service.log",
+    "kind": "log",
+    "facts": [
+      "connection refused host=10\\.0\\.3\\.17:5432",
+      "OrderTotalMismatch order_id=88412",
+      "token expired kid=k-2026-10"
+    ],
+    "exit": 0
+  },
+  {
+    "id": "read_runner_rs",
+    "command": "cat src/core/runner.rs",
+    "kind": "read",
+    "facts": [
+      "fn emit_guarded\\b",
+      "fn emit\\b",
+      "fn guarded_output\\b",
+      "fn with_hint\\b"
+    ],
+    "exit": 0
+  },
+  {
+    "id": "git_diff_ts",
+    "command": "git diff",
+    "kind": "vcs",
+    "facts": [
+      "src/auth/middleware\\.ts"
+    ],
+    "exit": 0
+  },
+  {
+    "id": "verbose_prose",
+    "command": "(assistant prose)",
+    "kind": "prose",
+    "facts": [
+      "(?i)pool"
+    ],
+    "exit": 0
+  }
+]

@@ -1,0 +1,147 @@
+{
+  "_comment": "P4-1 confirmatory design for sealed pack C, both hosts. `python bench/prereg.py freeze --design bench/prereg/c1.json` refuses while any value says PENDING, the tree is dirty, tag v0.5.0-rc1 is missing, the P3-9 freeze block in PREREG-C1.draft.md is PENDING, or bench/tasks/heldout_C.sha256 was not committed exactly once and matches the unsealed pack. It then writes bench/prereg/c1/<run_id>/prereg.json and bench/prereg/PREREG-C1.md; commit them in one commit before the first session.",
+  "schema": "tokenme-prereg-c1/1",
+  "out": "bench/prereg/c1",
+  "index": "bench/prereg/PREREG-C1.md",
+  "seal": "bench/tasks/heldout_C.sha256",
+  "pack_dir": "PENDING: absolute path of the unsealed pack C directory (delivered by the IA, outside this repository)",
+  "budget": {
+    "cap_usd": "PENDING: bench/charter.json per-host cap after the owner's sign-off",
+    "est_cell_usd": "PENDING: pilot mean cost per session x 1.3 (P2-7)",
+    "source": "bench/charter.json"
+  },
+  "decision_rules": {
+    "reference_arm": "normal",
+    "cost_ci_upper_below": 1.0,
+    "cost_ci_level": 0.95,
+    "holm_wilcoxon_alpha": 0.05,
+    "ni_lower_bound_above_pp": -7.5,
+    "stratum_solve_floor_pp": -15.0,
+    "holm_family_max": {
+      "claude-code": 3,
+      "codex": 1
+    }
+  },
+  "runs": [
+    {
+      "run_id": "c1-cc",
+      "family": "decision",
+      "host": {
+        "name": "claude-code",
+        "binary": "claude",
+        "model": "PENDING: pinned Claude Code model id",
+        "effort": "PENDING"
+      },
+      "environment": {
+        "os": "linux (bench/container)",
+        "container_image_digest": "PENDING: bench/container image digest"
+      },
+      "pack": "PENDING: path of pack C pack.json inside pack_dir",
+      "arms": [
+        "normal",
+        "normal_b",
+        "neutral_ctrl",
+        "PENDING: up to 3 frozen candidates from the P3-9 freeze block (tm_c1..tm_c3; cc_compress only if scheduled)"
+      ],
+      "design": {
+        "k": "PENDING: 3, 4 or 5 from bench/power.py --from-pilot (P2-7)",
+        "seed": 20261107,
+        "workers": 4,
+        "bootstrap_B": 10000
+      },
+      "sizing": {
+        "n": 48,
+        "k": "PENDING",
+        "cost_mde_holm": "PENDING",
+        "ni_power": "PENDING",
+        "pilot_run": "PENDING (P2-7 A/A pilot not executed)"
+      }
+    },
+    {
+      "run_id": "c1-cx",
+      "family": "decision",
+      "host": {
+        "name": "codex",
+        "binary": "codex",
+        "model": "PENDING: pinned Codex model id",
+        "effort": "PENDING"
+      },
+      "environment": {
+        "os": "linux (bench/container)",
+        "container_image_digest": "PENDING: bench/container image digest"
+      },
+      "pack": "PENDING: path of pack C pack.json inside pack_dir",
+      "arms": [
+        "normal",
+        "normal_b",
+        "neutral_ctrl",
+        "PENDING: the one Codex candidate from the P3-9 freeze block"
+      ],
+      "design": {
+        "k": "PENDING: 3, 4 or 5 from bench/power.py --from-pilot (P2-7)",
+        "seed": 20261107,
+        "workers": 4,
+        "bootstrap_B": 10000
+      },
+      "sizing": {
+        "n": 48,
+        "k": "PENDING",
+        "cost_mde_holm": "PENDING",
+        "ni_power": "PENDING",
+        "pilot_run": "PENDING (P2-7 A/A pilot not executed)"
+      }
+    },
+    {
+      "run_id": "c1-cc-desc",
+      "family": "descriptive",
+      "host": {
+        "name": "claude-code",
+        "binary": "claude",
+        "model": "PENDING: same as c1-cc",
+        "effort": "PENDING"
+      },
+      "environment": {
+        "os": "linux (bench/container)",
+        "container_image_digest": "PENDING: bench/container image digest"
+      },
+      "pack": "PENDING: the seeded 24-task subset of pack C (bench/tasks/subset_descriptive.json)",
+      "arms": [
+        "normal",
+        "ponytail",
+        "rtk"
+      ],
+      "design": {
+        "k": 3,
+        "seed": 20261107,
+        "workers": 4,
+        "bootstrap_B": 10000
+      }
+    },
+    {
+      "run_id": "c1-cx-desc",
+      "family": "descriptive",
+      "host": {
+        "name": "codex",
+        "binary": "codex",
+        "model": "PENDING: same as c1-cx",
+        "effort": "PENDING"
+      },
+      "environment": {
+        "os": "linux (bench/container)",
+        "container_image_digest": "PENDING: bench/container image digest"
+      },
+      "pack": "PENDING: the seeded 24-task subset of pack C (bench/tasks/subset_descriptive.json)",
+      "arms": [
+        "normal",
+        "tm_hint_v01"
+      ],
+      "design": {
+        "k": 3,
+        "seed": 20261107,
+        "workers": 4,
+        "bootstrap_B": 10000
+      }
+    }
+  ],
+  "windows_fidelity": "Not part of this freeze: 12 tasks x k=3 x {normal, the c1-cc candidate with the lowest cost ratio vs normal} on the maintainer's Windows machine (Defender on), reported separately. Its prereg (c1-cc-win) is written with `bench/prereg.py write` after the c1-cc report, by that rule, before its first session."
+}

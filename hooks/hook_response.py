@@ -1,74 +1,48 @@
-"""Response-turn tracking hook (Layer 1 & 2).
+"""Response-turn tracking hook (Layers 1 and 2) - v0.1.0-compatible shim.
 
-Tracks the token size of each model response (Layer 1 — prose output) and,
-optionally, the size of code edits made in the same turn (Layer 2 — code
-generated). Unlike the Layer-3 tool hook, this captures the output side.
+The implementation lives in tokenme/hooks/entry.py (`entry.py response`),
+which the Claude Code plugin and `tokenme print-hooks` call directly. This
+file only keeps v0.1.0-style configs that point at hooks/hook_response.py
+working until they are replaced: `tokenme doctor` reports such entries as
+legacy and prints the exact JSON to delete.
 
-Wire up to your agent's PostToolUse / Stop / UserPromptSubmit hooks:
-  - On Stop or agent response: receives the assistant message text.
-  - On PostToolUse Write/Edit: receives the written file content as proxy for L2.
-
-Payload shapes tried (Claude Code, Codex, generic):
-  assistant_text: the model's reply text
-  tool_name: "Write" / "Edit" → treated as L2, otherwise L1
-
-Fail-safe: any error exits 0. Never interrupts a session.
+Same contract as entry.py (P0-5): kill switch before any tokenme import,
+try/except BaseException around everything, os._exit(0), no stdout. A
+non-zero exit on Stop would force a paid continuation turn, so there is none.
 """
 from __future__ import annotations
 
-import json, os, sys
-
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-try:
-    from tokenme import tracker
-except Exception:
-    sys.exit(0)
+MODE = "response"     # tokenme/hooks/entry.py mode
 
 
 def _extract(payload: dict) -> tuple[str, int, str]:
     """Returns (text, layer, label)."""
-    tool = payload.get("tool_name") or payload.get("tool") or ""
-    tool_str = str(tool).lower()
-
-    # L2: file write/edit
-    if any(t in tool_str for t in ("write", "edit", "multiEdit", "create")):
-        for key in ("new_string", "new_content", "content", "text", "patch"):
-            v = payload.get(key) or (payload.get("tool_input") or {}).get(key, "")
-            if isinstance(v, str) and v:
-                return v, 2, f"write:{tool}"
-        return "", 2, f"write:{tool}"
-
-    # L1: model prose response
-    for key in ("last_assistant_message", "assistant_message", "response",
-                "content", "text", "output", "message"):
-        v = payload.get(key)
-        if isinstance(v, str) and v:
-            return v, 1, "response"
-        if isinstance(v, list):
-            texts = [b.get("text", "") for b in v if isinstance(b, dict)]
-            joined = " ".join(t for t in texts if t)
-            if joined:
-                return joined, 1, "response"
-
-    return "", 1, "response"
+    from tokenme.hooks.entry import extract_response
+    return extract_response(payload)
 
 
-def main() -> int:
+def handle(payload) -> None:
+    """Record one Stop / PostToolUse payload (may raise; the entry point swallows)."""
+    from tokenme.hooks.entry import handle_response
+    handle_response(payload)
+
+
+def _main() -> None:
     try:
-        data = sys.stdin.read()
-        payload = json.loads(data) if data.strip() else {}
-    except Exception:
-        return 0
-    try:
-        text, layer, label = _extract(payload)
-        if not text:
-            return 0
-        tracker.record(kind="response", kept_text=text, layer=layer, label=label)
-    except Exception:
-        return 0
-    return 0
+        import os
+        import sys
+        # kill switch first: no tokenme import, no file access at all
+        if os.environ.get("TOKENME_DISABLE", "").strip().lower() in (
+                "1", "true", "yes", "on"):
+            return
+        sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        from tokenme.hooks import entry
+        entry.run(MODE)
+    except BaseException:   # noqa: BLE001 - a hook must never fail the host
+        pass
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    _main()
+    import os as _os        # builtin module; cannot fail
+    _os._exit(0)

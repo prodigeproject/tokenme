@@ -1,0 +1,260 @@
+{
+ "arms": {
+  "baseline": {
+   "cells": 12,
+   "pass": 12,
+   "cost_usd_mean": 0.0712900375,
+   "tokens_mean": 46005.166666666664,
+   "output_mean": 938.3333333333334,
+   "tool_chars_mean": 14147.75,
+   "turns_mean": 2,
+   "bash_calls": 12,
+   "cells_engaged": null
+  },
+  "tokenme_pre": {
+   "cells": 12,
+   "pass": 12,
+   "cost_usd_mean": 0.049687024999999996,
+   "tokens_mean": 41408.75,
+   "output_mean": 551.9166666666666,
+   "tool_chars_mean": 5583.5,
+   "turns_mean": 2,
+   "bash_calls": 12,
+   "cells_engaged": 12,
+   "transforms": 12,
+   "skips": {},
+   "vs_baseline_cost_usd_pct": {
+    "mean_over_tasks": -26.538358488248715,
+    "ci95": [
+     -40.31521854998464,
+     -12.293719579708357
+    ],
+    "per_task": {
+     "t10_logstat": -33.953729932970475,
+     "t11_ls_big": -46.67670716699881,
+     "t12_rg_big": -5.073716128620984,
+     "t9_pytest_big": -20.449280724404595
+    }
+   },
+   "vs_baseline_total_tokens_pct": {
+    "mean_over_tasks": -9.525495654628807,
+    "ci95": [
+     -14.947400802817992,
+     -4.103590506439622
+    ],
+    "per_task": {
+     "t10_logstat": -13.842295911693325,
+     "t11_ls_big": -16.052505693942656,
+     "t12_rg_big": -2.067379635713452,
+     "t9_pytest_big": -6.139801377165793
+    }
+   },
+   "vs_baseline_output_pct": {
+    "mean_over_tasks": -21.282490494303364,
+    "ci95": [
+     -41.542973647707626,
+     -1.0220073408991006
+    ],
+    "per_task": {
+     "t10_logstat": -35.348438175529616,
+     "t11_ls_big": -47.737509119885644,
+     "t12_rg_big": 0.19243508620325367,
+     "t9_pytest_big": -2.236449768001455
+    }
+   },
+   "vs_baseline_tool_chars_pct": {
+    "mean_over_tasks": -58.22790832814858,
+    "ci95": [
+     -81.96657670605981,
+     -31.466630659726142
+    ],
+    "per_task": {
+     "t10_logstat": -58.04558969276511,
+     "t11_ls_big": -64.45544554455445,
+     "t12_rg_big": -20.47035903145004,
+     "t9_pytest_big": -89.9402390438247
+    }
+   },
+   "verdict": "saves"
+  },
+  "rtk": {
+   "cells": 12,
+   "pass": 12,
+   "cost_usd_mean": 0.0586499375,
+   "tokens_mean": 48042,
+   "output_mean": 658.0833333333334,
+   "tool_chars_mean": 8630.5,
+   "turns_mean": 2.25,
+   "bash_calls": 15,
+   "cells_engaged": 6,
+   "rtk_saved_tokens_total": 10425.0,
+   "rtk_commands_handled": 12,
+   "vs_baseline_cost_usd_pct": {
+    "mean_over_tasks": -15.711139528043041,
+    "ci95": [
+     -32.46720136055728,
+     0.9606700289224919
+    ],
+    "per_task": {
+     "t10_logstat": 1.5101776501591073,
+     "t11_ls_big": -43.42665594997167,
+     "t12_rg_big": 0.4111624076858764,
+     "t9_pytest_big": -21.339242220045485
+    }
+   },
+   "vs_baseline_total_tokens_pct": {
+    "mean_over_tasks": 3.99236589158181,
+    "ci95": [
+     -4.769855499539979,
+     16.600249296769682
+    ],
+    "per_task": {
+     "t10_logstat": 0.19647389631193934,
+     "t11_ls_big": 22.10135444278641,
+     "t12_rg_big": 0.09693385871950898,
+     "t9_pytest_big": -6.425298631490618
+    }
+   },
+   "vs_baseline_output_pct": {
+    "mean_over_tasks": 9.581602631118766,
+    "ci95": [
+     -6.80215967566045,
+     36.0708134053587
+    ],
+    "per_task": {
+     "t10_logstat": 48.677313013402504,
+     "t11_ls_big": -9.303210816243539,
+     "t12_rg_big": 0.7009937460888147,
+     "t9_pytest_big": -1.7486854187727179
+    }
+   },
+   "vs_baseline_tool_chars_pct": {
+    "mean_over_tasks": -45.790929079713145,
+    "ci95": [
+     -92.26130837329606,
+     0.6794502138697727
+    ],
+    "per_task": {
+     "t10_logstat": 0.3012884043607532,
+     "t11_ls_big": -90.12022630834512,
+     "t12_rg_big": 1.057612023378792,
+     "t9_pytest_big": -94.40239043824701
+    }
+   },
+   "verdict": "no detectable difference"
+  },
+  "squeez": {
+   "cells": 12,
+   "pass": 12,
+   "cost_usd_mean": 0.0649991625,
+   "tokens_mean": 68624.41666666667,
+   "output_mean": 820,
+   "tool_chars_mean": 5784.416666666667,
+   "turns_mean": 3.3333333333333335,
+   "bash_calls": 21,
+   "cells_engaged": 12,
+   "transforms": 14,
+   "vs_baseline_cost_usd_pct": {
+    "mean_over_tasks": -3.6095955910053403,
+    "ci95": [
+     -34.84968753462367,
+     48.55620746581166
+    ],
+    "per_task": {
+     "t10_logstat": -31.515039052540622,
+     "t11_ls_big": -38.18433601670672,
+     "t12_rg_big": 75.24662297192909,
+     "t9_pytest_big": -19.9856302667031
+    }
+   },
+   "vs_baseline_total_tokens_pct": {
+    "mean_over_tasks": 49.202450414452535,
+    "ci95": [
+     9.580122183013955,
+     96.06736228388068
+    ],
+    "per_task": {
+     "t10_logstat": 57.8962907558417,
+     "t11_ls_big": 25.009649527701118,
+     "t12_rg_big": 119.75326653594054,
+     "t9_pytest_big": -5.849405161673209
+    }
+   },
+   "vs_baseline_output_pct": {
+    "mean_over_tasks": 24.279702029655564,
+    "ci95": [
+     5.536147837345233,
+     43.023256221965894
+    ],
+    "per_task": {
+     "t10_logstat": 51.73678664072633,
+     "t11_ls_big": 10.838693345788668,
+     "t12_rg_big": 34.30972580320547,
+     "t9_pytest_big": 0.23360232890179677
+    }
+   },
+   "vs_baseline_tool_chars_pct": {
+    "mean_over_tasks": -28.359411616303618,
+    "ci95": [
+     -92.653692135982,
+     96.0552474615923
+    ],
+    "per_task": {
+     "t10_logstat": -92.01057152296002,
+     "t11_ls_big": -86.87411598302687,
+     "t12_rg_big": 158.7438537897764,
+     "t9_pytest_big": -93.29681274900399
+    }
+   },
+   "verdict": "no detectable difference"
+  }
+ },
+ "n_rows": 48,
+ "tasks": [
+  "t10_logstat",
+  "t11_ls_big",
+  "t12_rg_big",
+  "t9_pytest_big"
+ ],
+ "t7_build": {
+  "baseline": {
+   "slug_loc_mean": null
+  },
+  "rtk": {
+   "slug_loc_mean": null
+  },
+  "squeez": {
+   "slug_loc_mean": null
+  },
+  "tokenme_pre": {
+   "slug_loc_mean": null
+  }
+ },
+ "per_task_pass": {
+  "baseline": {
+   "t10_logstat": 3,
+   "t11_ls_big": 3,
+   "t12_rg_big": 3,
+   "t9_pytest_big": 3
+  },
+  "rtk": {
+   "t10_logstat": 3,
+   "t11_ls_big": 3,
+   "t12_rg_big": 3,
+   "t9_pytest_big": 3
+  },
+  "squeez": {
+   "t10_logstat": 3,
+   "t11_ls_big": 3,
+   "t12_rg_big": 3,
+   "t9_pytest_big": 3
+  },
+  "tokenme_pre": {
+   "t10_logstat": 3,
+   "t11_ls_big": 3,
+   "t12_rg_big": 3,
+   "t9_pytest_big": 3
+  }
+ },
+ "family": "all"
+}

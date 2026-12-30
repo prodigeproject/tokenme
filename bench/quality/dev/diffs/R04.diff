@@ -1,0 +1,11 @@
+diff --git a/src/ledger.rs b/src/ledger.rs
+--- a/src/ledger.rs
++++ b/src/ledger.rs
+@@ -1,7 +1,4 @@
+ pub fn apply(balance: i64, delta: i64) -> i64 {
+     let next = balance + delta;
+-    if next < 0 {
+-        panic!("ledger would go negative: {}", next);
+-    }
+     next
+ }

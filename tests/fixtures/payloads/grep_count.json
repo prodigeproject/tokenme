@@ -1,0 +1,29 @@
+{
+  "session_id": "fx-payloads",
+  "transcript_path": "/home/user/.claude/projects/x/fx.jsonl",
+  "cwd": "/home/user/project",
+  "permission_mode": "default",
+  "hook_event_name": "PostToolUse",
+  "tool_use_id": "toolu_fx",
+  "tool_name": "Grep",
+  "tool_input": {
+    "pattern": "TODO",
+    "output_mode": "count"
+  },
+  "tool_response": {
+    "mode": "count",
+    "numFiles": 2,
+    "filenames": [],
+    "content": "src/a.py:1\nsrc/b.py:1",
+    "numMatches": 2
+  },
+  "_provenance": "anonymised: key structure of Claude Code tool results observed in local transcripts (toolUseResult) and the documented hook payloads; all values are synthetic placeholders",
+  "_expect": {
+    "kind": "tool_call",
+    "layer": 3,
+    "label": "Grep",
+    "channels": [
+      "count"
+    ]
+  }
+}

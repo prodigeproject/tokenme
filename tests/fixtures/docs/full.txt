@@ -1,0 +1,8 @@
+line 1 of a verbose tool output: PASS tests/test_mod_1.py::test_case ok
+line 2 of a verbose tool output: PASS tests/test_mod_2.py::test_case ok
+line 3 of a verbose tool output: PASS tests/test_mod_3.py::test_case ok
+line 4 of a verbose tool output: PASS tests/test_mod_4.py::test_case ok
+line 5 of a verbose tool output: PASS tests/test_mod_5.py::test_case ok
+line 6 of a verbose tool output: PASS tests/test_mod_6.py::test_case ok
+line 7 of a verbose tool output: PASS tests/test_mod_7.py::test_case ok
+line 8 of a verbose tool output: PASS tests/test_mod_8.py::test_case ok

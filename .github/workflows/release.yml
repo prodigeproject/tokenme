@@ -1,0 +1,150 @@
+# P4-3 staged release through PyPI trusted publishing.
+#
+#   vX.Y.ZrcN (annotated tag): gate -> build -> TestPyPI -> install smoke on
+#     Linux, Windows and macOS -> PyPI as a pre-release. The plugin's 'next'
+#     channel points at this tag (docs/RELEASE_CHECKLIST.md, section 6).
+#   vX.Y.Z: gate (including the 7-day soak of the newest candidate, the final
+#     tag on that candidate's commit and 0 open P0/P1 field issues) -> build
+#     -> PyPI. The plugin's 'stable' channel moves only after this job is green.
+#
+# vX.Y.Z-rcN (hyphen) is the P3-9/P4-1 protocol freeze tag (bench/prereg.py
+# FREEZE_TAG), cut before the confirmatory run; it never triggers a release
+# and the gate refuses it.
+#
+# scripts/release_gate.py refuses to publish when claims_lint,
+# `benchmark/recompute.py --check`, the wheel-contents test or
+# test_defaults_match_gates fails. workflow_dispatch runs the gate alone
+# (a dry run); nothing is published from it.
+#
+# Not run yet: no tag has been pushed and no trusted publisher is configured
+# on PyPI or TestPyPI (owner action, docs/RELEASE_CHECKLIST.md).
+name: release
+
+on:
+  push:
+    tags: ["v*", "!v*-rc*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "tag to dry-run the gate against (nothing is published)"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    name: release gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - shell: bash
+        run: python -m pip install "setuptools>=61" wheel
+      - name: count open P0/P1 field issues
+        id: blockers
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          p0=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label P0 --json number --jq length)
+          p1=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label P1 --json number --jq length)
+          echo "count=$((p0 + p1))" >> "$GITHUB_OUTPUT"
+      - name: gate
+        shell: bash
+        env:
+          TOKENME_HOME: ${{ runner.temp }}/tokenme-home
+          TOKENME_WHEEL_PYTHON: python
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: python scripts/release_gate.py --tag "$TAG" --open-blockers "${{ steps.blockers.outputs.count }}"
+
+  build:
+    needs: gate
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - shell: bash
+        run: |
+          python -m pip install "setuptools>=61" wheel
+          python -m pip wheel . --no-deps --no-build-isolation -w dist
+          python -c "from setuptools import build_meta as b; b.build_sdist('dist')"
+          ls -l dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish-testpypi:
+    needs: build
+    if: github.event_name == 'push' && contains(github.ref_name, 'rc')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: testpypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      # pin to a commit SHA before the first publish (RELEASE_CHECKLIST section 2)
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  testpypi-smoke:
+    needs: publish-testpypi
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install the candidate from TestPyPI into a clean venv and self-check
+        shell: bash
+        env:
+          TOKENME_HOME: ${{ runner.temp }}/tokenme-home
+        run: |
+          ver="${GITHUB_REF_NAME#v}"
+          python -m venv "$RUNNER_TEMP/clean"
+          if [ -x "$RUNNER_TEMP/clean/bin/python" ]; then vpy="$RUNNER_TEMP/clean/bin/python"; else vpy="$RUNNER_TEMP/clean/Scripts/python.exe"; fi
+          "$vpy" -m pip install --no-deps --index-url https://test.pypi.org/simple/ "tokenme==$ver"
+          cd "$RUNNER_TEMP"
+          "$vpy" -m tokenme selfcheck
+
+  publish-pypi:
+    needs: [build, testpypi-smoke]
+    if: always() && github.event_name == 'push' && needs.build.result == 'success' && (needs.testpypi-smoke.result == 'success' || (needs.testpypi-smoke.result == 'skipped' && !contains(github.ref_name, 'rc')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      # pin to a commit SHA before the first publish (RELEASE_CHECKLIST section 2)
+      - uses: pypa/gh-action-pypi-publish@release/v1

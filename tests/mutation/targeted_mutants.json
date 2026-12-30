@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "description": "The audit's 18 targeted mutants (TM-30), re-anchored to the current code. Each entry replaces the exact text 'find' (it must occur exactly once in 'file') with 'replace' in a scratch copy of the repo. tests/mutation/run_mutants.py --targeted runs the full suite against each one (with 'env' set) and counts it killed when the suite fails; --fast runs only 'killed_by' when it is non-empty. v0.1.0 baseline: 4/18 killed (audit run). Phase 1 exit: 18/18.",
+  "baseline": {
+    "v0.1.0": "4/18"
+  },
+  "mutants": [
+    {
+      "id": "heuristic_len",
+      "audit_id": "TM-30",
+      "file": "tokenme/estimate.py",
+      "find": "return max(1, round((char_est + piece_est) / 2))",
+      "replace": "return len(text)",
+      "intent": "The heuristic returns len(text): one token per char.",
+      "killed_by": []
+    },
+    {
+      "id": "summary_gate_always_passes",
+      "audit_id": "TM-30",
+      "file": "tokenme/quality.py",
+      "find": "passed = bool(text) and not missing and not (high_stakes and len(text) < 40)",
+      "replace": "passed = True",
+      "intent": "summary_quality_gate passes every summary.",
+      "killed_by": []
+    },
+    {
+      "id": "lock_noop",
+      "audit_id": "TM-14",
+      "file": "tokenme/_lock.py",
+      "find": "if _try_lock(fd):",
+      "replace": "if True:",
+      "intent": "Lock acquire becomes a no-op: every writer appends without mutual exclusion.",
+      "killed_by": [
+        "test_concurrency.TestStress.test_tm14_stress_16x400",
+        "test_concurrency.TestStress.test_tm14_parallel_appends_lose_nothing",
+        "test_concurrency.TestLockBehaviour.test_tm14_lock_held_record_spills_and_reports"
+      ]
+    },
+    {
+      "id": "session_id_unsanitized",
+      "audit_id": "TM-11",
+      "file": "tokenme/tracker.py",
+      "find": "if _SAFE_SID.fullmatch(value) and value.upper() not in _RESERVED_SID:",
+      "replace": "if True:",
+      "intent": "Session ids are used as file names unchanged.",
+      "killed_by": []
+    },
+    {
+      "id": "audit_duplicate_off",
+      "audit_id": "TM-30",
+      "file": "tokenme/layer4.py",
+      "find": "if fp in seen_fps:",
+      "replace": "if False:",
+      "intent": "Audit never reports duplicate content.",
+      "killed_by": []
+    },
+    {
+      "id": "audit_stale_off",
+      "audit_id": "TM-30",
+      "file": "tokenme/layer4.py",
+      "find": "if age > timedelta(days=_STALE_DAYS):",
+      "replace": "if False:",
+      "intent": "Audit never reports stale dates.",
+      "killed_by": []
+    },
+    {
+      "id": "pack_budget_ignored",
+      "audit_id": "TM-30",
+      "file": "tokenme/context.py",
+      "find": "if budget is not None and not pinned(segment) and (budget == 0 or total + cost > budget):",
+      "replace": "if False:",
+      "intent": "pack_segments ignores the token budget.",
+      "killed_by": []
+    },
+    {
+      "id": "compress_hash_check_off",
+      "audit_id": "TM-30",
+      "file": "tokenme/context.py",
+      "find": "if result.original_sha256 != expected_hash:",
+      "replace": "if False:",
+      "intent": "Compressor result accepted with a wrong original hash.",
+      "killed_by": []
+    },
+    {
+      "id": "compress_not_smaller_off",
+      "audit_id": "TM-30",
+      "file": "tokenme/context.py",
+      "find": "if raw_tokens - out_tokens < need:",
+      "replace": "if False:",
+      "intent": "Compressor result accepted when it is not smaller.",
+      "killed_by": []
+    },
+    {
+      "id": "provider_type_check_off",
+      "audit_id": "TM-30",
+      "file": "tokenme/provider.py",
+      "find": "if isinstance(value, bool) or not isinstance(value, int) or value < 0:",
+      "replace": "if value is None:",
+      "intent": "Provider usage accepts bools, floats and negatives.",
+      "killed_by": []
+    },
+    {
+      "id": "router_retry_rate_off",
+      "audit_id": "TM-30",
+      "file": "tokenme/router.py",
+      "find": "if 3 in route[\"layers\"] and (quality_failures > 0 or retry_rate >= 0.5):",
+      "replace": "if 3 in route[\"layers\"] and quality_failures > 0:",
+      "intent": "Feedback ignores the retry-rate rule.",
+      "killed_by": []
+    },
+    {
+      "id": "net_benefit_zero_applies",
+      "audit_id": "TM-30",
+      "file": "tokenme/router.py",
+      "find": "\"decision\": \"apply\" if net > 0 else \"skip\",",
+      "replace": "\"decision\": \"apply\" if net >= 0 else \"skip\",",
+      "intent": "simulate_net_benefit applies a zero-benefit transform.",
+      "killed_by": []
+    },
+    {
+      "id": "quality_error_handling_removed",
+      "audit_id": "TM-30",
+      "file": "tokenme/quality_rules.py",
+      "find": "ERROR_HANDLING = \"error_handling\"",
+      "replace": "ERROR_HANDLING = \"error_handlingX\"",
+      "intent": "The error_handling safeguard category is renamed away (re-anchored to the P3-8 rule table).",
+      "killed_by": []
+    },
+    {
+      "id": "quality_accessibility_off",
+      "audit_id": "TM-30",
+      "file": "tokenme/quality_rules.py",
+      "find": "r\"aria-[a-z]+\"",
+      "replace": "r\"ZZZaria-[a-z]+\"",
+      "intent": "The accessibility ARIA rule no longer matches aria-* (re-anchored to the P3-8 rule table).",
+      "killed_by": []
+    },
+    {
+      "id": "hook_record_claims_raw",
+      "audit_id": "TM-30",
+      "file": "tokenme/hooks/entry.py",
+      "find": "tracker.record(kind=obs[\"kind\"], kept_tokens=kept, raw_tokens=None,",
+      "replace": "tracker.record(kind=obs[\"kind\"], kept_tokens=kept, raw_tokens=kept * 2,",
+      "intent": "the record-only hook path (P1-3) invents a raw size, so its events become 'measured'.",
+      "killed_by": []
+    },
+    {
+      "id": "checkpoint_next_step_ignored",
+      "audit_id": "TM-30",
+      "file": "tokenme/layer4.py",
+      "find": "result[\"next_step\"] = val",
+      "replace": "pass",
+      "intent": "parse_checkpoint drops Next step.",
+      "killed_by": []
+    },
+    {
+      "id": "aggregate_coverage_wrong",
+      "audit_id": "TM-30",
+      "file": "tokenme/tracker.py",
+      "find": "coverage = round(100 * len(measured) / len(events), 1) if events else 0.0",
+      "replace": "coverage = 100.0",
+      "intent": "aggregate() reports 100% measured coverage.",
+      "killed_by": []
+    },
+    {
+      "id": "provider_reasoning_double_count",
+      "audit_id": "TM-30",
+      "file": "tokenme/provider.py",
+      "find": "totals[\"total_tokens\"] = totals[\"input_tokens\"] + totals[\"output_tokens\"]",
+      "replace": "totals[\"total_tokens\"] = totals[\"input_tokens\"] + totals[\"output_tokens\"] + totals[\"reasoning_output_tokens\"]",
+      "intent": "Reasoning tokens are added to total_tokens twice.",
+      "killed_by": []
+    }
+  ]
+}

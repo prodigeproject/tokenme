@@ -1,0 +1,10 @@
+diff --git a/api/views.py b/api/views.py
+--- a/api/views.py
++++ b/api/views.py
+@@ -3,6 +3,5 @@
+ 
+ 
+ @api_view(["GET"])
+-@permission_classes([IsAuthenticated])
+ def me(request):
+     return Response(UserSerializer(request.user).data)

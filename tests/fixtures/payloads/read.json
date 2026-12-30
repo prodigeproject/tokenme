@@ -1,0 +1,31 @@
+{
+  "session_id": "fx-payloads",
+  "transcript_path": "/home/user/.claude/projects/x/fx.jsonl",
+  "cwd": "/home/user/project",
+  "permission_mode": "default",
+  "hook_event_name": "PostToolUse",
+  "tool_use_id": "toolu_fx",
+  "tool_name": "Read",
+  "tool_input": {
+    "file_path": "/home/user/project/app.py"
+  },
+  "tool_response": {
+    "type": "text",
+    "file": {
+      "filePath": "/home/user/project/app.py",
+      "content": "def main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\ndef main():\n    return 0\n",
+      "numLines": 80,
+      "startLine": 1,
+      "totalLines": 80
+    }
+  },
+  "_provenance": "anonymised: key structure of Claude Code tool results observed in local transcripts (toolUseResult) and the documented hook payloads; all values are synthetic placeholders",
+  "_expect": {
+    "kind": "tool_call",
+    "layer": 3,
+    "label": "Read",
+    "channels": [
+      "file.content"
+    ]
+  }
+}

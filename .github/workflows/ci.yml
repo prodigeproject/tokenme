@@ -1,0 +1,377 @@
+# TokenMe CI (P0-1). The matrix and gates are documented in
+# docs/SUPPORT_POLICY.md. Every job is hermetic: no runtime dependencies are
+# installed (tiktoken only in the exact-tokenizer leg), TOKENME_HOME points
+# into the runner temp dir, and tests spawn sys.executable, never a bare
+# `python3` or `py`. Jobs for tooling that has not landed yet run only once
+# the file exists (hashFiles guards).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUTF8: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  unit:
+    # Unit + selfcheck on 3 OS x 3.8-3.14 (gating); 3.15 is advisory.
+    name: unit (${{ matrix.os }}, ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.advisory }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
+        advisory: [false]
+        include:
+          - {os: ubuntu-latest, python: "3.15", advisory: true}
+          - {os: windows-latest, python: "3.15", advisory: true}
+    steps:
+      - uses: actions/checkout@v4
+      - id: setup
+        uses: actions/setup-python@v5
+        continue-on-error: ${{ runner.os == 'macOS' && (matrix.python == '3.8' || matrix.python == '3.9') }}
+        with:
+          python-version: ${{ matrix.python }}
+          allow-prereleases: ${{ matrix.advisory }}
+      # macOS arm64 runners may lack 3.8/3.9 builds: use python-build-standalone
+      # through uv, in CI only (see SUPPORT_POLICY.md).
+      - if: steps.setup.outcome == 'failure'
+        uses: astral-sh/setup-uv@v6
+      - if: steps.setup.outcome == 'failure'
+        shell: bash
+        run: |
+          uv python install "${{ matrix.python }}"
+          echo "$(dirname "$(uv python find "${{ matrix.python }}")")" >> "$GITHUB_PATH"
+      - name: interpreter
+        shell: bash
+        run: |
+          python -c "import sys; print('sys.version_info[:2] ==', tuple(sys.version_info[:2])); print(sys.executable)"
+          if [ "${{ matrix.advisory }}" != "true" ]; then
+            python -c "import sys; want = tuple(int(x) for x in '${{ matrix.python }}'.split('.')); assert sys.version_info[:2] == want, (sys.version_info, want)"
+          fi
+      - name: unittest
+        shell: bash
+        env:
+          TOKENME_HOME: ${{ runner.temp }}/tokenme-home
+        run: python -m unittest discover -s tests -v
+      - name: selfcheck
+        shell: bash
+        env:
+          TOKENME_HOME: ${{ runner.temp }}/tokenme-home
+        run: python -m tokenme selfcheck
+
+  exact-tokenizer:
+    # tiktoken installed, BPE files restored from the actions cache (seeded by
+    # seed-tiktoken-cache.yml) and the network denied: never downloaded here.
+    name: exact-tokenizer (${{ matrix.os }}, ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.8", "3.13"]
+        include:
+          - {python: "3.8", tiktoken: "tiktoken==0.7.0"}
+          - {python: "3.13", tiktoken: "tiktoken==0.9.0"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install "${{ matrix.tiktoken }}"
+      - uses: actions/cache/restore@v4
+        with:
+          path: .tiktoken-cache
+          key: tiktoken-bpe-v1
+          enableCrossOsArchive: true
+          fail-on-cache-miss: true
+      - name: unittest + selfcheck under network deny
+        shell: bash
+        env:
+          TIKTOKEN_CACHE_DIR: ${{ github.workspace }}/.tiktoken-cache
+          TOKENME_HOME: ${{ runner.temp }}/tokenme-home
+          TOKENME_NETDENY_DIR: ${{ github.workspace }}/scripts/ci/netdeny
+          PYTHONPATH: ${{ github.workspace }}/scripts/ci/netdeny
+        run: |
+          python -c "from tokenme import estimate; n, m = estimate.count('hello world'); print(n, m); assert m == 'tiktoken:o200k_base', m"
+          python -c "from tokenme import estimate; n, m = estimate.count_for_model('hello world', 'gpt-4o'); print(n, m); assert m.startswith('tiktoken:'), m"
+          python -m unittest discover -s tests
+          python -m tokenme selfcheck
+          python benchmark/calibration/calibrate.py --check
+
+  netdeny:
+    # Whole suite with socket.connect/getaddrinfo raising, including
+    # tests/test_invariants.py (import allowlist, no-network probe,
+    # hook-output allowlist, write containment).
+    name: netdeny (${{ matrix.os }}, ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.8", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - id: setup
+        uses: actions/setup-python@v5
+        continue-on-error: ${{ runner.os == 'macOS' && matrix.python == '3.8' }}
+        with:
+          python-version: ${{ matrix.python }}
+      - if: steps.setup.outcome == 'failure'
+        uses: astral-sh/setup-uv@v6
+      - if: steps.setup.outcome == 'failure'
+        shell: bash
+        run: |
+          uv python install "${{ matrix.python }}"
+          echo "$(dirname "$(uv python find "${{ matrix.python }}")")" >> "$GITHUB_PATH"
+      - shell: bash
+        env:
+          TOKENME_HOME: ${{ runner.temp }}/tokenme-home
+          TOKENME_NETDENY_DIR: ${{ github.workspace }}/scripts/ci/netdeny
+          PYTHONPATH: ${{ github.workspace }}/scripts/ci/netdeny
+        run: |
+          python -c "import socket, sys; sys.exit(0 if socket.getaddrinfo.__name__ == '_deny' else 'netdeny not active')"
+          python -m unittest discover -s tests
+          python -m tokenme selfcheck
+
+  hook-e2e:
+    # print-hooks commands through the shells they target; 2,000 fuzz
+    # payloads per shell (TOKENME_STRESS=1). Windows: PowerShell 5.1, pwsh 7
+    # and Git Bash. dash/zsh cells run the same suite under bash until the
+    # e2e matrix grows a POSIX-sh target.
+    name: hook-e2e (${{ matrix.os }}, ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.8", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - id: setup
+        uses: actions/setup-python@v5
+        continue-on-error: ${{ runner.os == 'macOS' && matrix.python == '3.8' }}
+        with:
+          python-version: ${{ matrix.python }}
+      - if: steps.setup.outcome == 'failure'
+        uses: astral-sh/setup-uv@v6
+      - if: steps.setup.outcome == 'failure'
+        shell: bash
+        run: |
+          uv python install "${{ matrix.python }}"
+          echo "$(dirname "$(uv python find "${{ matrix.python }}")")" >> "$GITHUB_PATH"
+      - shell: bash
+        env:
+          TOKENME_HOME: ${{ runner.temp }}/tokenme-home
+          TOKENME_STRESS: "1"
+        run: python -m unittest discover -s tests -p "test_hook_commands.py" -v
+      - name: Windows path cases and plugin upgrade (P1-2)
+        # spaces, non-ASCII and > 260-char paths through PowerShell 5.1,
+        # pwsh 7 and Git Bash; v0.1.0 -> plugin upgrade replay
+        shell: bash
+        env:
+          TOKENME_HOME: ${{ runner.temp }}/tokenme-home
+        run: |
+          python -m unittest discover -s tests -p "test_windows_paths.py" -v
+          python -m unittest discover -s tests -p "test_plugin_package.py" -v
+
+  package:
+    # P1-2 / TM-25: the wheel ships tokenme/hooks/entry.py, hooks/hooks.json
+    # and the skill; doctor runs from the installed wheel.
+    name: package (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - shell: bash
+        run: python -m pip install "setuptools>=61" wheel
+      - shell: bash
+        env:
+          TOKENME_WHEEL_PYTHON: python
+        run: python -m unittest discover -s tests -p "test_plugin_package.py" -v
+      - shell: bash
+        run: |
+          python -m pip wheel . --no-deps -w dist
+          python -m venv "$RUNNER_TEMP/wheel-venv"
+          if [ -x "$RUNNER_TEMP/wheel-venv/bin/python" ]; then vpy="$RUNNER_TEMP/wheel-venv/bin/python"; else vpy="$RUNNER_TEMP/wheel-venv/Scripts/python.exe"; fi
+          "$vpy" -m pip install --no-deps dist/tokenme-*.whl
+          cd "$RUNNER_TEMP"
+          TOKENME_HOME="$RUNNER_TEMP/tm-home" "$vpy" -m tokenme doctor --project "$RUNNER_TEMP"
+          "$vpy" -m tokenme print-hooks --shell bash --python "$vpy"
+
+  hook-schema:
+    # P0-5: hooks.json and print-hooks output against the real SchemaStore
+    # Claude Code settings schema. The file is fetched here (never by the
+    # runtime, and not in the netdeny legs) and its sha256 is logged;
+    # TOKENME_REQUIRE_SCHEMASTORE=1 turns the usual skip into a failure.
+    name: hook-schema
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: fetch SchemaStore claude-code-settings schema
+        shell: bash
+        run: |
+          curl -fsSL --retry 3 -o tests/fixtures/schema/claude-code-settings.schema.json \
+            https://json.schemastore.org/claude-code-settings.json
+          sha256sum tests/fixtures/schema/claude-code-settings.schema.json
+      - run: python -m pip install "jsonschema==4.23.0"
+      - shell: bash
+        env:
+          TOKENME_HOME: ${{ runner.temp }}/tokenme-home
+          TOKENME_REQUIRE_SCHEMASTORE: "1"
+        run: python -m unittest -v e2e.test_hook_commands.TestSchema
+        working-directory: tests
+
+  launchers:
+    # TM-31: bin/tokenme is LF in index and working tree on Windows, and every
+    # launcher runs.
+    name: launchers (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: eol
+        shell: bash
+        run: |
+          git ls-files --eol bin/tokenme
+          git ls-files --eol bin/tokenme | grep -E '^i/lf +w/lf '
+      - name: bash launcher
+        shell: bash
+        run: bash bin/tokenme --version
+      - name: Windows launchers
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          & powershell -NoProfile -ExecutionPolicy Bypass -File bin\tokenme.ps1 --version
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & pwsh -NoProfile -File bin\tokenme.ps1 --version
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & cmd /c bin\tokenme.cmd --version
+          exit $LASTEXITCODE
+
+  stress:
+    # TM-14: 16 processes x 400 events, 5 runs.
+    name: stress (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - shell: bash
+        env:
+          TOKENME_HOME: ${{ runner.temp }}/tokenme-home
+          TOKENME_STRESS: "1"
+          TOKENME_STRESS_RUNS: "5"
+        run: python -m unittest discover -s tests -p "test_concurrency.py" -v
+
+  regression-proof:
+    # Every @regression("TM-xx") test must fail on v0.1.0 with AssertionError
+    # and pass on HEAD (ImportError/AttributeError/NameError: 'not proven').
+    name: regression-proof
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - shell: bash
+        env:
+          TOKENME_HOME: ${{ runner.temp }}/tokenme-home
+          REGRESSION_BASE_REF: ${{ vars.REGRESSION_BASE_REF || 'v0.1.0' }}
+        run: |
+          python -m unittest discover -s tests -p "test_regression_proof.py"
+          python scripts/regression_proof.py --ref "$REGRESSION_BASE_REF" --json regression-proof.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-proof
+          path: regression-proof.json
+          if-no-files-found: ignore
+
+  lint:
+    # lint_source: 3.8 grammar, no BOM, no mojibake, no bare python spawns.
+    name: lint (${{ matrix.os }}, ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, python: "3.8"}
+          - {os: windows-latest, python: "3.13"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python scripts/lint_source.py
+      - if: hashFiles('scripts/claims_lint.py') != ''
+        run: python scripts/claims_lint.py
+      - if: hashFiles('benchmark/recompute.py') != '' && hashFiles('CLAIMS.md') != ''
+        run: python benchmark/recompute.py --check CLAIMS.md
+      # router overlap lint (P1-6); dev tooling, Python 3.10+
+      - if: matrix.python != '3.8'
+        run: python bench/lint_overlap.py
+
+  latency:
+    # Hook latency SLO: record path p95 <= 150 ms Windows / 100 ms elsewhere.
+    name: latency (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - shell: bash
+        run: python scripts/bench_hooks.py --n 200 --k 3 --json

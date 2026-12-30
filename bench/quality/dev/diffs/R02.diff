@@ -1,0 +1,15 @@
+diff --git a/app/store.py b/app/store.py
+--- a/app/store.py
++++ b/app/store.py
+@@ -5,8 +5,6 @@
+ 
+ def write_record(db, record):
+     _lock.acquire()
+-    try:
+-        db.insert(record)
+-        db.flush()
+-    finally:
+-        _lock.release()
++    db.insert(record)
++    db.flush()
++    _lock.release()

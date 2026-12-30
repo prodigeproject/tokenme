@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "status": "template",
+  "maintainer": {"name": "<MAINTAINER_NAME>", "contact": "<MAINTAINER_CONTACT>"},
+  "roles": [
+    {"id": "maintainer", "title": "Maintainer", "holder": "<MAINTAINER_NAME>",
+     "effort": "programme owner",
+     "duties": ["sets budget_usd_cap and the per-host caps", "approves the cut order",
+                "never sees the sealed pack before the confirmatory run"]},
+    {"id": "E1", "title": "Runtime engineer", "holder": "<E1_NAME>",
+     "effort": "phases 1-3",
+     "duties": ["runtime package, hooks, plugin packaging"]},
+    {"id": "E2", "title": "Benchmark and analysis engineer", "holder": "<E2_NAME>",
+     "effort": "phases 2-4",
+     "duties": ["harness, statistics package, pre-registration, reports"]},
+    {"id": "IA", "title": "Independent author", "holder": "<INDEPENDENT_AUTHOR_NAME>",
+     "effort": "about 25 person-days, weeks 2-9",
+     "duties": ["writes the sealed task pack", "writes the held-out corpora",
+                "writes the router tickets", "signs the attestation"]},
+    {"id": "SA", "title": "Second analyst", "holder": "<SECOND_ANALYST_NAME>",
+     "effort": "about 3 days in phase 4",
+     "duties": ["re-runs the pre-registered analysis from raw data without the maintainer"]}
+  ],
+  "independent_author": {
+    "name": "<INDEPENDENT_AUTHOR_NAME>",
+    "contact": "<INDEPENDENT_AUTHOR_CONTACT>",
+    "attestation_file": "bench/attestations/IA_ATTESTATION.md",
+    "attestation_signed": false,
+    "person_days": 25,
+    "weeks": "2-9",
+    "writes": ["sealed task pack", "held-out corpora", "router tickets"],
+    "must_not_read": ["tokenme/router.py", "tokenme/prompt.py", "the policy text",
+                      "the compress/ source"]
+  },
+  "second_analyst": {
+    "name": "<SECOND_ANALYST_NAME>",
+    "contact": "<SECOND_ANALYST_CONTACT>",
+    "days": 3,
+    "phase": "4"
+  },
+  "independence_fallback": {
+    "description": "If no person other than the maintainer can take IA or SA, a separate agent session with no repository access does the work. This is disclosed in every report header.",
+    "report_label": "reduced independence",
+    "in_use": false
+  },
+  "budget": {
+    "currency": "USD",
+    "budget_usd_cap": 1500,
+    "illustrative": true,
+    "per_host_caps_usd": {"claude-code": 800, "codex": 600},
+    "spent_usd": 0,
+    "note": "Illustrative values. The owner sets the real cap and per-host caps before any paid run; the remainder of the cap is reserve for reruns."
+  },
+  "cut_order": [
+    "1. drop exploratory smoke replicates beyond k=1",
+    "2. drop competitor arms beyond one shipped product per mechanism",
+    "3. run the confirmatory pack on one host only, disclosed in the report",
+    "4. reduce confirmatory sessions per cell from k=5 to k=3 (never below 3)",
+    "5. stop: publish no confirmatory claim and say so"
+  ],
+  "asset_preservation": {
+    "path": "bench/_cleanroom/",
+    "checksums": "bench/_cleanroom/SHA256SUMS",
+    "branch": "cleanroom/proto",
+    "branch_created": false,
+    "shipped": false,
+    "files": [
+      "proto/tokenme_compress.py", "proto/test_tokenme_compress.py",
+      "proto/dev_manifest.json", "proto/dev_eval.py",
+      "h2h/score.py", "h2h/summarize.py", "h2h/adapt.py", "h2h/make_corpus.py",
+      "h2h/corpus/", "h2h/results_final.json", "h2h/summary_results_final.json"
+    ]
+  }
+}

@@ -1,0 +1,1037 @@
+{
+ "captures": {
+  "items": [
+   {
+    "digest": {
+     "kind": "digest:git_log",
+     "out_tok": 22613,
+     "reason": "ok",
+     "saved_pct": 34.13
+    },
+    "item": "capture_00",
+    "program": "git",
+    "raw_tok": 34332,
+    "safe": {
+     "kind": "git_log",
+     "out_tok": 34332,
+     "reason": "net_win",
+     "saved_pct": 0.0
+    }
+   },
+   {
+    "digest": {
+     "kind": "digest:git_log",
+     "out_tok": 926,
+     "reason": "ok",
+     "saved_pct": 69.42
+    },
+    "item": "capture_01",
+    "program": "git",
+    "raw_tok": 3028,
+    "safe": {
+     "kind": "git_log",
+     "out_tok": 2325,
+     "reason": "ok",
+     "saved_pct": 23.22
+    }
+   },
+   {
+    "digest": {
+     "kind": "passthrough",
+     "out_tok": 1641241,
+     "reason": "already_compressed",
+     "saved_pct": 0.0
+    },
+    "item": "capture_02",
+    "program": "git",
+    "raw_tok": 1641241,
+    "safe": {
+     "kind": "passthrough",
+     "out_tok": 1641241,
+     "reason": "already_compressed",
+     "saved_pct": 0.0
+    }
+   },
+   {
+    "digest": {
+     "kind": "git_status",
+     "out_tok": 124,
+     "reason": "net_win",
+     "saved_pct": 0.0
+    },
+    "item": "capture_03",
+    "program": "git",
+    "raw_tok": 124,
+    "safe": {
+     "kind": "git_status",
+     "out_tok": 124,
+     "reason": "net_win",
+     "saved_pct": 0.0
+    }
+   },
+   {
+    "digest": {
+     "kind": "grep",
+     "out_tok": 116519,
+     "reason": "secret",
+     "saved_pct": 0.0
+    },
+    "item": "capture_04",
+    "program": "rg",
+    "raw_tok": 116519,
+    "safe": {
+     "kind": "grep",
+     "out_tok": 116519,
+     "reason": "secret",
+     "saved_pct": 0.0
+    }
+   },
+   {
+    "digest": {
+     "kind": "grep",
+     "out_tok": 120128,
+     "reason": "secret",
+     "saved_pct": 0.0
+    },
+    "item": "capture_05",
+    "program": "rg",
+    "raw_tok": 120128,
+    "safe": {
+     "kind": "grep",
+     "out_tok": 120128,
+     "reason": "secret",
+     "saved_pct": 0.0
+    }
+   },
+   {
+    "digest": {
+     "kind": "digest:listing",
+     "out_tok": 223,
+     "reason": "ok",
+     "saved_pct": 74.54
+    },
+    "item": "capture_06",
+    "program": "ls",
+    "raw_tok": 876,
+    "safe": {
+     "kind": "listing",
+     "out_tok": 876,
+     "reason": "kind",
+     "saved_pct": 0.0
+    }
+   },
+   {
+    "digest": {
+     "kind": "digest:git_log",
+     "out_tok": 5850,
+     "reason": "ok",
+     "saved_pct": 50.02
+    },
+    "item": "capture_07",
+    "program": "git",
+    "raw_tok": 11705,
+    "safe": {
+     "kind": "git_log",
+     "out_tok": 9448,
+     "reason": "ok",
+     "saved_pct": 19.28
+    }
+   },
+   {
+    "digest": {
+     "kind": "digest:git_log",
+     "out_tok": 1492,
+     "reason": "ok",
+     "saved_pct": 75.61
+    },
+    "item": "capture_08",
+    "program": "git",
+    "raw_tok": 6118,
+    "safe": {
+     "kind": "git_log",
+     "out_tok": 3464,
+     "reason": "ok",
+     "saved_pct": 43.38
+    }
+   },
+   {
+    "digest": {
+     "kind": "git_diff",
+     "out_tok": 326472,
+     "reason": "secret",
+     "saved_pct": 0.0
+    },
+    "item": "capture_09",
+    "program": "git",
+    "raw_tok": 326472,
+    "safe": {
+     "kind": "git_diff",
+     "out_tok": 326472,
+     "reason": "secret",
+     "saved_pct": 0.0
+    }
+   },
+   {
+    "digest": {
+     "kind": "git_status",
+     "out_tok": 11,
+     "reason": "nothing_to_drop",
+     "saved_pct": 0.0
+    },
+    "item": "capture_10",
+    "program": "git",
+    "raw_tok": 11,
+    "safe": {
+     "kind": "git_status",
+     "out_tok": 11,
+     "reason": "nothing_to_drop",
+     "saved_pct": 0.0
+    }
+   },
+   {
+    "digest": {
+     "kind": "grep",
+     "out_tok": 63850,
+     "reason": "secret",
+     "saved_pct": 0.0
+    },
+    "item": "capture_11",
+    "program": "rg",
+    "raw_tok": 63850,
+    "safe": {
+     "kind": "grep",
+     "out_tok": 63850,
+     "reason": "secret",
+     "saved_pct": 0.0
+    }
+   },
+   {
+    "digest": {
+     "kind": "grep",
+     "out_tok": 1531,
+     "reason": "secret",
+     "saved_pct": 0.0
+    },
+    "item": "capture_12",
+    "program": "rg",
+    "raw_tok": 1531,
+    "safe": {
+     "kind": "grep",
+     "out_tok": 1531,
+     "reason": "secret",
+     "saved_pct": 0.0
+    }
+   },
+   {
+    "digest": {
+     "kind": "digest:listing",
+     "out_tok": 355,
+     "reason": "ok",
+     "saved_pct": 73.99
+    },
+    "item": "capture_13",
+    "program": "ls",
+    "raw_tok": 1365,
+    "safe": {
+     "kind": "listing",
+     "out_tok": 1365,
+     "reason": "kind",
+     "saved_pct": 0.0
+    }
+   },
+   {
+    "digest": {
+     "kind": "digest:git_log",
+     "out_tok": 3104,
+     "reason": "ok",
+     "saved_pct": 59.23
+    },
+    "item": "capture_14",
+    "program": "git",
+    "raw_tok": 7614,
+    "safe": {
+     "kind": "git_log",
+     "out_tok": 5889,
+     "reason": "ok",
+     "saved_pct": 22.66
+    }
+   },
+   {
+    "digest": {
+     "kind": "digest:git_log",
+     "out_tok": 814,
+     "reason": "ok",
+     "saved_pct": 77.49
+    },
+    "item": "capture_15",
+    "program": "git",
+    "raw_tok": 3616,
+    "safe": {
+     "kind": "git_log",
+     "out_tok": 1891,
+     "reason": "ok",
+     "saved_pct": 47.7
+    }
+   },
+   {
+    "digest": {
+     "kind": "git_diff",
+     "out_tok": 33580,
+     "reason": "secret",
+     "saved_pct": 0.0
+    },
+    "item": "capture_16",
+    "program": "git",
+    "raw_tok": 33580,
+    "safe": {
+     "kind": "git_diff",
+     "out_tok": 33580,
+     "reason": "secret",
+     "saved_pct": 0.0
+    }
+   },
+   {
+    "digest": {
+     "kind": "git_status",
+     "out_tok": 11,
+     "reason": "nothing_to_drop",
+     "saved_pct": 0.0
+    },
+    "item": "capture_17",
+    "program": "git",
+    "raw_tok": 11,
+    "safe": {
+     "kind": "git_status",
+     "out_tok": 11,
+     "reason": "nothing_to_drop",
+     "saved_pct": 0.0
+    }
+   },
+   {
+    "digest": {
+     "kind": "grep",
+     "out_tok": 1666,
+     "reason": "secret",
+     "saved_pct": 0.0
+    },
+    "item": "capture_18",
+    "program": "rg",
+    "raw_tok": 1666,
+    "safe": {
+     "kind": "grep",
+     "out_tok": 1666,
+     "reason": "secret",
+     "saved_pct": 0.0
+    }
+   },
+   {
+    "digest": {
+     "kind": "digest:listing",
+     "out_tok": 111,
+     "reason": "ok",
+     "saved_pct": 78.32
+    },
+    "item": "capture_20",
+    "program": "ls",
+    "raw_tok": 512,
+    "safe": {
+     "kind": "listing",
+     "out_tok": 512,
+     "reason": "kind",
+     "saved_pct": 0.0
+    }
+   },
+   {
+    "digest": {
+     "kind": "git_log",
+     "out_tok": 7476,
+     "reason": "secret",
+     "saved_pct": 0.0
+    },
+    "item": "capture_21",
+    "program": "git",
+    "raw_tok": 7476,
+    "safe": {
+     "kind": "git_log",
+     "out_tok": 7476,
+     "reason": "secret",
+     "saved_pct": 0.0
+    }
+   },
+   {
+    "digest": {
+     "kind": "digest:git_log",
+     "out_tok": 735,
+     "reason": "ok",
+     "saved_pct": 61.76
+    },
+    "item": "capture_22",
+    "program": "git",
+    "raw_tok": 1922,
+    "safe": {
+     "kind": "git_log",
+     "out_tok": 1922,
+     "reason": "nothing_to_drop",
+     "saved_pct": 0.0
+    }
+   },
+   {
+    "digest": {
+     "kind": "git_diff",
+     "out_tok": 18936,
+     "reason": "secret",
+     "saved_pct": 0.0
+    },
+    "item": "capture_23",
+    "program": "git",
+    "raw_tok": 18936,
+    "safe": {
+     "kind": "git_diff",
+     "out_tok": 18936,
+     "reason": "secret",
+     "saved_pct": 0.0
+    }
+   },
+   {
+    "digest": {
+     "kind": "git_status",
+     "out_tok": 284,
+     "reason": "net_win",
+     "saved_pct": 0.0
+    },
+    "item": "capture_24",
+    "program": "git",
+    "raw_tok": 284,
+    "safe": {
+     "kind": "git_status",
+     "out_tok": 284,
+     "reason": "net_win",
+     "saved_pct": 0.0
+    }
+   },
+   {
+    "digest": {
+     "kind": "digest:grep",
+     "out_tok": 11380,
+     "reason": "ok",
+     "saved_pct": 38.54
+    },
+    "item": "capture_25",
+    "program": "rg",
+    "raw_tok": 18516,
+    "safe": {
+     "kind": "grep",
+     "out_tok": 11406,
+     "reason": "ok",
+     "saved_pct": 38.4
+    }
+   },
+   {
+    "digest": {
+     "kind": "grep",
+     "out_tok": 74205,
+     "reason": "secret",
+     "saved_pct": 0.0
+    },
+    "item": "capture_26",
+    "program": "rg",
+    "raw_tok": 74205,
+    "safe": {
+     "kind": "grep",
+     "out_tok": 74205,
+     "reason": "secret",
+     "saved_pct": 0.0
+    }
+   },
+   {
+    "digest": {
+     "kind": "digest:listing",
+     "out_tok": 245,
+     "reason": "ok",
+     "saved_pct": 70.05
+    },
+    "item": "capture_27",
+    "program": "ls",
+    "raw_tok": 818,
+    "safe": {
+     "kind": "listing",
+     "out_tok": 818,
+     "reason": "kind",
+     "saved_pct": 0.0
+    }
+   },
+   {
+    "digest": {
+     "kind": "digest:listing",
+     "out_tok": 603,
+     "reason": "ok",
+     "saved_pct": 72.12
+    },
+    "item": "capture_28",
+    "program": "ls",
+    "raw_tok": 2163,
+    "safe": {
+     "kind": "listing",
+     "out_tok": 2163,
+     "reason": "kind",
+     "saved_pct": 0.0
+    }
+   },
+   {
+    "digest": {
+     "kind": "digest:listing",
+     "out_tok": 1573,
+     "reason": "ok",
+     "saved_pct": 79.5
+    },
+    "item": "capture_29",
+    "program": "ls",
+    "raw_tok": 7673,
+    "safe": {
+     "kind": "listing",
+     "out_tok": 7673,
+     "reason": "kind",
+     "saved_pct": 0.0
+    }
+   },
+   {
+    "digest": {
+     "kind": "digest:pytest",
+     "out_tok": 213,
+     "reason": "ok",
+     "saved_pct": 87.96
+    },
+    "item": "capture_30",
+    "program": "pytest",
+    "raw_tok": 1769,
+    "safe": {
+     "kind": "pytest",
+     "out_tok": 328,
+     "reason": "ok",
+     "saved_pct": 81.46
+    }
+   },
+   {
+    "digest": {
+     "kind": "digest:pytest",
+     "out_tok": 232,
+     "reason": "ok",
+     "saved_pct": 47.15
+    },
+    "item": "capture_31",
+    "program": "pytest",
+    "raw_tok": 439,
+    "safe": {
+     "kind": "pytest",
+     "out_tok": 299,
+     "reason": "ok",
+     "saved_pct": 31.89
+    }
+   },
+   {
+    "digest": {
+     "kind": "digest:pytest",
+     "out_tok": 63,
+     "reason": "ok",
+     "saved_pct": 95.88
+    },
+    "item": "capture_32",
+    "program": "pytest",
+    "raw_tok": 1529,
+    "safe": {
+     "kind": "pytest",
+     "out_tok": 81,
+     "reason": "ok",
+     "saved_pct": 94.7
+    }
+   },
+   {
+    "digest": {
+     "kind": "digest:cargo_test",
+     "out_tok": 218,
+     "reason": "ok",
+     "saved_pct": 52.3
+    },
+    "item": "capture_33",
+    "program": "cargo",
+    "raw_tok": 457,
+    "safe": {
+     "kind": "cargo_test",
+     "out_tok": 347,
+     "reason": "ok",
+     "saved_pct": 24.07
+    }
+   },
+   {
+    "digest": {
+     "kind": "digest:cargo_test",
+     "out_tok": 109,
+     "reason": "ok",
+     "saved_pct": 69.03
+    },
+    "item": "capture_34",
+    "program": "cargo",
+    "raw_tok": 352,
+    "safe": {
+     "kind": "cargo_test",
+     "out_tok": 229,
+     "reason": "ok",
+     "saved_pct": 34.94
+    }
+   }
+  ],
+  "summary": {
+   "all": {
+    "digest": {
+     "items": 34,
+     "raw": 2510838,
+     "saved_pct": 2.15
+    },
+    "safe": {
+     "items": 34,
+     "raw": 2510838,
+     "saved_pct": 0.77
+    }
+   },
+   "under_20k_tokens": {
+    "digest": {
+     "items": 26,
+     "raw": 100511,
+     "saved_pct": 42.01
+    },
+    "safe": {
+     "items": 26,
+     "raw": 100511,
+     "saved_pct": 19.34
+    }
+   }
+  }
+ },
+ "seed": {
+  "corpus": "heldout-seed-h2h",
+  "items": [
+   {
+    "arm": "tokenme",
+    "facts": 6,
+    "facts_kept": 6,
+    "id": "pytest_fail_verbose",
+    "kind": "test",
+    "out_tok": 344,
+    "raw_tok": 2297,
+    "reachable": false,
+    "saved_pct": 85.02,
+    "status": "ok"
+   },
+   {
+    "arm": "tokenme-safe",
+    "facts": 6,
+    "facts_kept": 6,
+    "id": "pytest_fail_verbose",
+    "kind": "test",
+    "out_tok": 462,
+    "raw_tok": 2297,
+    "reachable": false,
+    "saved_pct": 79.89,
+    "status": "ok"
+   },
+   {
+    "arm": "tokenme",
+    "facts": 6,
+    "facts_kept": 6,
+    "id": "pytest_fail_default",
+    "kind": "test",
+    "out_tok": 359,
+    "raw_tok": 570,
+    "reachable": false,
+    "saved_pct": 37.02,
+    "status": "ok"
+   },
+   {
+    "arm": "tokenme-safe",
+    "facts": 6,
+    "facts_kept": 6,
+    "id": "pytest_fail_default",
+    "kind": "test",
+    "out_tok": 425,
+    "raw_tok": 570,
+    "reachable": false,
+    "saved_pct": 25.44,
+    "status": "ok"
+   },
+   {
+    "arm": "tokenme",
+    "facts": 6,
+    "facts_kept": 6,
+    "id": "pytest_fail_masked",
+    "kind": "test",
+    "out_tok": 344,
+    "raw_tok": 2297,
+    "reachable": true,
+    "saved_pct": 85.02,
+    "status": "ok"
+   },
+   {
+    "arm": "tokenme-safe",
+    "facts": 6,
+    "facts_kept": 6,
+    "id": "pytest_fail_masked",
+    "kind": "test",
+    "out_tok": 657,
+    "raw_tok": 2297,
+    "reachable": true,
+    "saved_pct": 71.4,
+    "status": "ok"
+   },
+   {
+    "arm": "tokenme",
+    "facts": 1,
+    "facts_kept": 1,
+    "id": "cargo_test_pass",
+    "kind": "test",
+    "out_tok": 150,
+    "raw_tok": 711,
+    "reachable": true,
+    "saved_pct": 78.9,
+    "status": "ok"
+   },
+   {
+    "arm": "tokenme-safe",
+    "facts": 1,
+    "facts_kept": 1,
+    "id": "cargo_test_pass",
+    "kind": "test",
+    "out_tok": 268,
+    "raw_tok": 711,
+    "reachable": true,
+    "saved_pct": 62.31,
+    "status": "ok"
+   },
+   {
+    "arm": "tokenme",
+    "facts": 6,
+    "facts_kept": 6,
+    "id": "git_log_stat",
+    "kind": "vcs",
+    "out_tok": 1285,
+    "raw_tok": 4128,
+    "reachable": true,
+    "saved_pct": 68.87,
+    "status": "ok"
+   },
+   {
+    "arm": "tokenme-safe",
+    "facts": 6,
+    "facts_kept": 6,
+    "id": "git_log_stat",
+    "kind": "vcs",
+    "out_tok": 2989,
+    "raw_tok": 4128,
+    "reachable": true,
+    "saved_pct": 27.59,
+    "status": "ok"
+   },
+   {
+    "arm": "tokenme",
+    "facts": 9,
+    "facts_kept": 9,
+    "id": "git_diff_rtk",
+    "kind": "vcs",
+    "out_tok": 23085,
+    "raw_tok": 23085,
+    "reachable": false,
+    "saved_pct": 0.0,
+    "status": "passthrough:nothing_to_drop:git_diff"
+   },
+   {
+    "arm": "tokenme-safe",
+    "facts": 9,
+    "facts_kept": 9,
+    "id": "git_diff_rtk",
+    "kind": "vcs",
+    "out_tok": 23085,
+    "raw_tok": 23085,
+    "reachable": false,
+    "saved_pct": 0.0,
+    "status": "passthrough:nothing_to_drop:git_diff"
+   },
+   {
+    "arm": "tokenme",
+    "facts": 4,
+    "facts_kept": 4,
+    "id": "git_status",
+    "kind": "vcs",
+    "out_tok": 256,
+    "raw_tok": 256,
+    "reachable": true,
+    "saved_pct": 0.0,
+    "status": "passthrough:net_win:18<26"
+   },
+   {
+    "arm": "tokenme-safe",
+    "facts": 4,
+    "facts_kept": 4,
+    "id": "git_status",
+    "kind": "vcs",
+    "out_tok": 256,
+    "raw_tok": 256,
+    "reachable": true,
+    "saved_pct": 0.0,
+    "status": "passthrough:net_win:18<26"
+   },
+   {
+    "arm": "tokenme",
+    "facts": 8,
+    "facts_kept": 8,
+    "id": "rg_search",
+    "kind": "search",
+    "out_tok": 2951,
+    "raw_tok": 4454,
+    "reachable": true,
+    "saved_pct": 33.74,
+    "status": "ok"
+   },
+   {
+    "arm": "tokenme-safe",
+    "facts": 8,
+    "facts_kept": 8,
+    "id": "rg_search",
+    "kind": "search",
+    "out_tok": 2951,
+    "raw_tok": 4454,
+    "reachable": true,
+    "saved_pct": 33.74,
+    "status": "ok"
+   },
+   {
+    "arm": "tokenme",
+    "facts": 5,
+    "facts_kept": 5,
+    "id": "ls_listing",
+    "kind": "fs",
+    "out_tok": 372,
+    "raw_tok": 1642,
+    "reachable": true,
+    "saved_pct": 77.34,
+    "status": "ok"
+   },
+   {
+    "arm": "tokenme-safe",
+    "facts": 5,
+    "facts_kept": 5,
+    "id": "ls_listing",
+    "kind": "fs",
+    "out_tok": 1642,
+    "raw_tok": 1642,
+    "reachable": true,
+    "saved_pct": 0.0,
+    "status": "passthrough:kind:listing"
+   },
+   {
+    "arm": "tokenme",
+    "facts": 3,
+    "facts_kept": 3,
+    "id": "python_traceback",
+    "kind": "error",
+    "out_tok": 634,
+    "raw_tok": 634,
+    "reachable": false,
+    "saved_pct": 0.0,
+    "status": "passthrough:kind_disabled:generic"
+   },
+   {
+    "arm": "tokenme-safe",
+    "facts": 3,
+    "facts_kept": 3,
+    "id": "python_traceback",
+    "kind": "error",
+    "out_tok": 634,
+    "raw_tok": 634,
+    "reachable": false,
+    "saved_pct": 0.0,
+    "status": "passthrough:kind_disabled:generic"
+   },
+   {
+    "arm": "tokenme",
+    "facts": 3,
+    "facts_kept": 3,
+    "id": "service_log",
+    "kind": "log",
+    "out_tok": 26873,
+    "raw_tok": 26873,
+    "reachable": false,
+    "saved_pct": 0.0,
+    "status": "passthrough:kind_disabled:log"
+   },
+   {
+    "arm": "tokenme-safe",
+    "facts": 3,
+    "facts_kept": 3,
+    "id": "service_log",
+    "kind": "log",
+    "out_tok": 26873,
+    "raw_tok": 26873,
+    "reachable": false,
+    "saved_pct": 0.0,
+    "status": "passthrough:kind_disabled:log"
+   },
+   {
+    "arm": "tokenme",
+    "facts": 4,
+    "facts_kept": 4,
+    "id": "read_runner_rs",
+    "kind": "read",
+    "out_tok": 9997,
+    "raw_tok": 9997,
+    "reachable": false,
+    "saved_pct": 0.0,
+    "status": "passthrough:kind:file_read"
+   },
+   {
+    "arm": "tokenme-safe",
+    "facts": 4,
+    "facts_kept": 4,
+    "id": "read_runner_rs",
+    "kind": "read",
+    "out_tok": 9997,
+    "raw_tok": 9997,
+    "reachable": false,
+    "saved_pct": 0.0,
+    "status": "passthrough:kind:file_read"
+   },
+   {
+    "arm": "tokenme",
+    "facts": 1,
+    "facts_kept": 1,
+    "id": "git_diff_ts",
+    "kind": "vcs",
+    "out_tok": 1390,
+    "raw_tok": 1390,
+    "reachable": true,
+    "saved_pct": 0.0,
+    "status": "passthrough:format_mismatch:git_diff"
+   },
+   {
+    "arm": "tokenme-safe",
+    "facts": 1,
+    "facts_kept": 1,
+    "id": "git_diff_ts",
+    "kind": "vcs",
+    "out_tok": 1390,
+    "raw_tok": 1390,
+    "reachable": true,
+    "saved_pct": 0.0,
+    "status": "passthrough:format_mismatch:git_diff"
+   },
+   {
+    "arm": "tokenme",
+    "facts": 1,
+    "facts_kept": 1,
+    "id": "verbose_prose",
+    "kind": "prose",
+    "out_tok": 623,
+    "raw_tok": 623,
+    "reachable": false,
+    "saved_pct": 0.0,
+    "status": "passthrough:kind_disabled:generic"
+   },
+   {
+    "arm": "tokenme-safe",
+    "facts": 1,
+    "facts_kept": 1,
+    "id": "verbose_prose",
+    "kind": "prose",
+    "out_tok": 623,
+    "raw_tok": 623,
+    "reachable": false,
+    "saved_pct": 0.0,
+    "status": "passthrough:kind_disabled:generic"
+   }
+  ],
+  "summary": {
+   "raw": {
+    "all": {
+     "fact_safe": 0,
+     "fact_safe_saved_pct": 0.0,
+     "items": 14,
+     "lossy_items": 0,
+     "out": 78957,
+     "raw": 78957,
+     "saved_pct": 0.0
+    },
+    "reachable": {
+     "fact_safe": 0,
+     "fact_safe_saved_pct": 0.0,
+     "items": 7,
+     "lossy_items": 0,
+     "out": 14878,
+     "raw": 14878,
+     "saved_pct": 0.0
+    }
+   },
+   "tail-20": {
+    "all": {
+     "fact_safe": 4590,
+     "fact_safe_saved_pct": 5.81,
+     "items": 14,
+     "lossy_items": 9,
+     "out": 4782,
+     "raw": 78957,
+     "saved_pct": 93.94
+    },
+    "reachable": {
+     "fact_safe": 1981,
+     "fact_safe_saved_pct": 13.31,
+     "items": 7,
+     "lossy_items": 6,
+     "out": 2196,
+     "raw": 14878,
+     "saved_pct": 85.24
+    }
+   },
+   "tokenme": {
+    "all": {
+     "fact_safe": 10294,
+     "fact_safe_saved_pct": 13.04,
+     "items": 14,
+     "lossy_items": 0,
+     "out": 68663,
+     "raw": 78957,
+     "saved_pct": 13.04
+    },
+    "reachable": {
+     "fact_safe": 8130,
+     "fact_safe_saved_pct": 54.64,
+     "items": 7,
+     "lossy_items": 0,
+     "out": 6748,
+     "raw": 14878,
+     "saved_pct": 54.64
+    }
+   },
+   "tokenme-safe": {
+    "all": {
+     "fact_safe": 6705,
+     "fact_safe_saved_pct": 8.49,
+     "items": 14,
+     "lossy_items": 0,
+     "out": 72252,
+     "raw": 78957,
+     "saved_pct": 8.49
+    },
+    "reachable": {
+     "fact_safe": 4725,
+     "fact_safe_saved_pct": 31.76,
+     "items": 7,
+     "lossy_items": 0,
+     "out": 10153,
+     "raw": 14878,
+     "saved_pct": 31.76
+    }
+   }
+  },
+  "token_method": [
+   "~est"
+  ]
+ },
+ "status": "exploratory; seed is in-sample; not a claim and not a gate"
+}

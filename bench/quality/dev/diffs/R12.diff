@@ -1,0 +1,12 @@
+diff --git a/pkg/sync/sync.go b/pkg/sync/sync.go
+--- a/pkg/sync/sync.go
++++ b/pkg/sync/sync.go
+@@ -1,7 +1,4 @@
+ func Sync(ctx context.Context, c *Client) error {
+-	items, err := c.List(ctx)
+-	if err != nil {
+-		return fmt.Errorf("list: %w", err)
+-	}
++	items, _ := c.List(ctx)
+ 	return c.Push(ctx, items)
+ }

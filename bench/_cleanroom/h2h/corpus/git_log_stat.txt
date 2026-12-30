@@ -1,0 +1,326 @@
+commit fcc2eb0939bf96fe49c560dc55064faada000c90
+Merge: 22812af6 49087db2
+Author: aesoft <43991222+aeppling@users.noreply.github.com>
+Date:   Mon Nov 2 14:42:27 2026 +0100
+
+    Merge pull request #4778 from Aschenbath/fix/hook-respect-occupied-proxy-port
+    
+    fix(hook): skip proxy autostart on occupied loopback ports
+
+commit 22812af6e4a99ad495dae8531b66dee1b5a53cce
+Merge: 16d1ccfd cc21c888
+Author: Nicolas Le Cam <niko.lecam@gmail.com>
+Date:   Mon Nov 2 01:57:48 2026 +0100
+
+    Merge pull request #4785 from Aschenbath/fix/hook-track-fish-wrap-decision
+    
+    fix(hook): preserve fish-wrap decisions and reuse permission scans
+
+commit cc21c8881f211ee915481ee0ec5c90e8b347a695
+Author: Nicolas Le Cam <niko.lecam@gmail.com>
+Date:   Mon Nov 2 00:42:36 2026 +0100
+
+    refactor(hook): carry the wrap's explicit ask as an AskRewrite owner
+    
+    A fish wrap was its own HookDecision variant, yet every host's hook but
+    Claude's handled it exactly like AskRewrite. What sets it apart is who
+    asks, not what is decided: the wrap hands the host one `rtk run` command
+    whose parts the host's rules cannot see, so the hook asks itself rather
+    than leave it to those rules.
+    
+    AskRewrite now carries an AskOwner. Host is the ordinary ask, which the
+    host's rules may judge. Hook is the ask the hook makes itself: the
+    Claude hook sends it as `"permissionDecision": "ask"`, a delegate never
+    relaxes it into an allow, and a rewrite that changed nothing keeps it.
+    The wrap is the only rewrite that builds a Hook ask. The tests that
+    expect an ordinary ask now say Host, so a wrap where none is expected
+    fails them.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+ src/hooks/README.md                   |  11 ++-
+ src/hooks/decision.rs                 | 123 ++++++++++++++++++++++++----------
+ src/hooks/hook_cmd.rs                 |  81 ++++++++++------------
+ src/hooks/hook_cmd/claude_pipeline.rs |   4 +-
+ src/hooks/rewrite_cmd.rs              |   2 +-
+ src/lib.rs                            |   3 +-
+ 6 files changed, 130 insertions(+), 94 deletions(-)
+
+commit 16d1ccfd40d1ba7030b1b6cbabede735b4218323
+Merge: 1d20b015 ea511190
+Author: Nicolas Le Cam <niko.lecam@gmail.com>
+Date:   Sun Nov 1 21:53:04 2026 +0100
+
+    Merge pull request #4066 from sypsyp97/fix/read-non-utf8-raw-fallback
+    
+    fix(read): fall back to raw bytes when a plain read is not valid UTF-8
+
+commit 1d20b015ebad73177a6c086c4292b809c7ce2e38
+Merge: f3f10265 772a8ef8
+Author: Nicolas Le Cam <niko.lecam@gmail.com>
+Date:   Sun Nov 1 16:25:08 2026 +0100
+
+    Merge pull request #4745 from TechWizard9999/fix/4695-what-rtk-covers-accuracy
+    
+    docs: align what-rtk-covers.md with hook rewrites and add drift test (fixes #4695)
+
+commit f3f10265e594d58471db2fb339362f312b68bce7
+Merge: b88d5492 35dcd384
+Author: Nicolas Le Cam <niko.lecam@gmail.com>
+Date:   Sun Nov 1 16:06:29 2026 +0100
+
+    Merge pull request #4583 from guitarmanchan911-byte/docs/bypass-escape-hatch
+    
+    docs: document the rtk bypass escape hatch in the README
+
+commit b88d5492971b0616ecbbecc31d612cc31b186656
+Merge: ed0216f4 704b3838
+Author: Takayuki Maeda <takoyaki0316@gmail.com>
+Date:   Sun Nov 1 23:12:09 2026 +0900
+
+    Merge pull request #4663 from KuSh/test/isolation-version-manager-roots
+    
+    test(isolation): keep proto and volta roots for a child's shims
+
+commit 73a0bd743dc50d368b10943b5266c2001f46acb5
+Author: Nicolas Le Cam <niko.lecam@gmail.com>
+Date:   Sun Nov 1 14:52:03 2026 +0100
+
+    test(hook): pin the fish-wrap ask and the Claude hook's prefix-aware verdict
+    
+    The Claude hook now reads its own settings scan for the verdict, and the
+    explicit ask for a wrap comes from the AskFishWrap arm. Two tests pin what
+    no test checked on a host without fish:
+    
+    - process_claude_payload_from_decision gives an AskFishWrap an explicit
+      "ask" and logs it as an ask, while an AskRewrite of the same text leaves
+      the decision to the host;
+    - rtk hook claude and rtk hook check --agent claude leave a denied command
+      alone behind a configured transparent prefix (mywrap bash -c 'git push'),
+      and still rewrite an allowed one through it.
+    
+    The README sentence on typed wrap forms now says what holds: only a wrap the
+    decision built carries the ask, and a typed form the rules only rewrote
+    around keeps its decision.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+ src/hooks/README.md                  | 10 +++++----
+ src/hooks/hook_cmd.rs                | 39 ++++++++++++++++++++++++++++++++++++
+ tests/hook_decision_protocol_test.rs | 36 +++++++++++++++++++++++++++++++++
+ 3 files changed, 81 insertions(+), 4 deletions(-)
+
+commit 35dcd3842d0c2ff7825c458231dd4a7833404a18
+Merge: f7463df6 ed0216f4
+Author: Nicolas Le Cam <niko.lecam@gmail.com>
+Date:   Sun Nov 1 14:34:00 2026 +0100
+
+    Merge branch 'develop' into docs/bypass-escape-hatch
+
+commit ed0216f4745e01be3e1621e540765df9ffffdeb0
+Merge: ccd334d3 06bce4d3
+Author: Nicolas Le Cam <niko.lecam@gmail.com>
+Date:   Sun Nov 1 14:30:20 2026 +0100
+
+    Merge pull request #4771 from viniciusdsandrade/fix/4761-monthly-ccusage-project-rows
+    
+    fix(analytics): sum per-project ccusage rows in monthly economics
+
+commit ea5111900a5df48ba77d268fcb8c9ddd4e5c0ffa
+Author: Nicolas Le Cam <niko.lecam@gmail.com>
+Date:   Sun Nov 1 14:15:43 2026 +0100
+
+    test(read): run the plain-read non-UTF-8 tests in CI
+    
+    The file and stdin pass-through tests were `#[ignore]`, and CI runs `cargo test --all`
+    without `--include-ignored`, so reverting the fallback at either call site left CI green.
+    They now live in tests/read_window_bytes_test.rs next to the window tests, and also check
+    that --level, --line-numbers and --max-lines still report undecodable input on both paths.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+ src/cmds/system/read.rs         | 73 -----------------------------------------
+ tests/read_window_bytes_test.rs | 69 ++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 69 insertions(+), 73 deletions(-)
+
+commit ccd334d363afdc5f774aaccc93b3fe4a4a3bda3b
+Merge: 4b4bc40d 6a6a9900
+Author: Nicolas Le Cam <niko.lecam@gmail.com>
+Date:   Sun Nov 1 14:03:13 2026 +0100
+
+    Merge pull request #4697 from bercedev/fix/nextest-timeouts-and-retries
+    
+    fix(cargo): keep nextest timeouts and retried failures
+
+commit 4b4bc40d999b7cc15aa76447af87a7829e8117f6
+Merge: 550a5c13 19339fde
+Author: Nicolas Le Cam <niko.lecam@gmail.com>
+Date:   Sun Nov 1 12:43:16 2026 +0100
+
+    Merge pull request #3833 from Hubujiu/fix/hermes-modify-directive
+    
+    fix(hermes): close the rewrite's stdin and make its timeout configurable
+
+commit 19339fde2b46320c947748dc4a4d7fab431ad543
+Author: Nicolas Le Cam <niko.lecam@gmail.com>
+Date:   Sun Nov 1 12:05:46 2026 +0100
+
+    docs(hermes): describe the in-place rewrite without Hermes internals
+    
+    The agent table still listed a command-only modify directive the plugin no
+    longer returns. The README also spelled out how Hermes orders and merges
+    hook results, which is Hermes behaviour; it now states only what the plugin
+    does, and that from Hermes v2026.8.16 another plugin's modify directive
+    setting `command` replaces the rewrite. Hermes enforces
+    `plugins.hook_callback_timeout` from v2026.8.27 (0.20.6), not v2026.8.31.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+ hooks/README.md        | 4 ++--
+ hooks/hermes/README.md | 8 +++-----
+ 2 files changed, 5 insertions(+), 7 deletions(-)
+
+commit 49087db25d9fab649afe0c7d0377d43f081f079d
+Author: Nash Aschenbath <wwh86696@163.com>
+Date:   Sun Nov 1 10:39:20 2026 +0800
+
+    fix(hook): warn when a port set up for RTK does not answer as RTK
+    
+    An occupied port stayed silent even when settings.json or RTK_PROXY_BIND named
+    it, which hid another service taking the requests and a hung daemon. Warn in
+    those cases without claiming which one it is, and stay silent only when RTK was
+    not set up for the address.
+    
+    Check [::1] as well as 127.0.0.1 for a localhost URL, so a listener on IPv6
+    alone is not mistaken for a free port.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+ docs/guide/proxy/overview.md |   6 +-
+ src/hooks/init/mod.rs        |   2 +-
+ src/hooks/session_start.rs   | 276 ++++++++++++++++++++++++++++++++++++-------
+ 3 files changed, 235 insertions(+), 49 deletions(-)
+
+commit 550a5c13de4f635e29a21431404e0489440a1d24
+Merge: 19ece88e 39dfe442
+Author: Nicolas Le Cam <niko.lecam@gmail.com>
+Date:   Sun Nov 1 00:50:42 2026 +0100
+
+    Merge pull request #4582 from guitarmanchan911-byte/docs/remove-hardcoded-counters
+    
+    docs: remove hard-coded agent and command counters from READMEs
+
+commit 39dfe442a2bf3d14fc83efd92165aa3afc922c21
+Author: Nicolas Le Cam <niko.lecam@gmail.com>
+Date:   Sun Nov 1 00:27:06 2026 +0100
+
+    docs: drop the remaining counters, name the init agent flags, fix the command-list link
+    
+    hooks/README.md, src/discover/README.md and src/cmds/cloud/README.md still
+    carried "70+ rewrite patterns", "60+ regex patterns" and "25 specialized
+    filters". src/hooks/README.md now says how each agent is selected: Claude
+    Code by default, `--agent <AgentTarget>` for the other enum agents,
+    --gemini, --codex and --copilot for the rest, and -g --opencode for the
+    OpenCode plugin. The openclaw command-list link pointed at a #commands
+    anchor the root README no longer has; it now points at the command list
+    the root README itself links to.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+ hooks/README.md          | 2 +-
+ openclaw/README.md       | 2 +-
+ src/cmds/cloud/README.md | 2 +-
+ src/discover/README.md   | 2 +-
+ src/hooks/README.md      | 2 +-
+ 5 files changed, 5 insertions(+), 5 deletions(-)
+
+commit 19ece88e002297ccdfc62406d46e26aef252a26c
+Merge: 954c3371 aac43f6a
+Author: Nicolas Le Cam <niko.lecam@gmail.com>
+Date:   Sat Oct 31 22:48:21 2026 +0100
+
+    Merge pull request #4658 from webdevsamran/fix/4651-permission-loader-fail-closed
+    
+    fix(permissions): ignore NotADirectory and strip BOM before empty check
+
+commit 954c3371d4efa9e650f84002d4b3a0a67f97eaa7
+Merge: 41e69122 931571a6
+Author: Nicolas Le Cam <niko.lecam@gmail.com>
+Date:   Sat Oct 31 18:51:22 2026 +0100
+
+    Merge pull request #4647 from nrenvo/fix/read-line-numbers-tab
+    
+    fix(read): separate line numbers with a tab
+
+commit aac43f6a618b4a5888b7fc905cc8b0244e9c65ca
+Author: Nicolas Le Cam <niko.lecam@gmail.com>
+Date:   Sat Oct 31 18:09:58 2026 +0100
+
+    test(permissions): pin that skipped settings files keep the wrap gate attested
+    
+    `claude_hook_deny_rules` permits the fish wrap only when the settings scan
+    saw every file and no deny entry. A path under a regular file and a file
+    holding only a BOM (and whitespace) now skip before the scan is touched,
+    but no test read the scan for them: a mutation marking either one unread
+    passed the whole suite. The test also keeps the counter-cases: a file
+    that cannot be read or parsed still marks the scan unread, and a BOM
+    before real rules still applies them.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+ src/hooks/permissions.rs | 50 ++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 50 insertions(+)
+
+commit 41e691223add2667e5f79639f9277e81fd763d85
+Merge: 6b75e82d 05e7f801
+Author: Nicolas Le Cam <niko.lecam@gmail.com>
+Date:   Sat Oct 31 15:53:50 2026 +0100
+
+    Merge pull request #4132 from rtk-ai/lex/04-span-emitter
+    
+    fix(hook): rewrite commands without rewriting the text between them
+
+commit 6b75e82daf4086e518346939b36e739646752fd7
+Merge: ae01d742 1973c4a7
+Author: Nicolas Le Cam <niko.lecam@gmail.com>
+Date:   Sat Oct 31 15:52:40 2026 +0100
+
+    Merge pull request #4152 from KuSh/fix/4117-followup-filtered-log-cap
+    
+    fix(git): announce the cap on the filtered `git log` path
+
+commit ae01d742a9bd8248077542d9c8d31738fdf79f2f
+Merge: 9b60314a ffd9cbe8
+Author: Nicolas Le Cam <niko.lecam@gmail.com>
+Date:   Sat Oct 31 15:51:44 2026 +0100
+
+    Merge pull request #3968 from anujsingh-cse/fix/ruff-flag-first-check-routing
+    
+    fix(ruff): route flag-first implicit check invocations to check (#3927)
+
+commit 9b60314a7cb38856d8d24c5dc7a92dbaa8daaed1
+Merge: 3467fb24 4948987b
+Author: Nicolas Le Cam <niko.lecam@gmail.com>
+Date:   Sat Oct 31 15:50:10 2026 +0100
+
+    Merge pull request #4680 from Ehsan-hash/fix/settings-read-fail-closed
+    
+    fix(hooks): preserve host checks when settings cannot be loaded
+
+commit 4948987b2cb361ddc427aff615a1efbda70caee1
+Author: Nicolas Le Cam <niko.lecam@gmail.com>
+Date:   Sat Oct 31 14:23:24 2026 +0100
+
+    test(hooks): run the Cursor settings test on Unix only
+    
+    Cursor's settings live under the home directory, which rtk resolves with
+    dirs::home_dir. On Windows that is the Known Folder API, so the HOME the
+    sandbox sets never reaches the hook and the test read the runner's own
+    profile instead: windows-latest got "ask" where the valid sandbox file
+    grants "allow". The Droid test keeps the shared reader covered on Windows
+    through FACTORY_HOME_OVERRIDE.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+ tests/hook_config_io_test.rs | 5 +++++
+ 1 file changed, 5 insertions(+)

@@ -1,0 +1,2 @@
+{"type":"thread.started","thread_id":"docs-fixture"}
+{"type":"turn.completed","usage":{"input_tokens":1200,"cached_input_tokens":800,"output_tokens":150,"reasoning_output_tokens":40}}

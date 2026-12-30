@@ -1,0 +1,14 @@
+{"type":"thread.started"}
+{"type":"turn.started"}
+{"type":"item.completed"}
+{"type":"item.started"}
+{"type":"item.completed"}
+{"type":"item.started"}
+{"type":"item.completed"}
+{"type":"item.completed"}
+{"type":"item.started"}
+{"type":"item.completed"}
+{"type":"item.started"}
+{"type":"item.completed"}
+{"type":"item.completed"}
+{"type":"turn.completed","usage":{"input_tokens":61205,"cached_input_tokens":46080,"cache_write_input_tokens":0,"output_tokens":710,"reasoning_output_tokens":147}}

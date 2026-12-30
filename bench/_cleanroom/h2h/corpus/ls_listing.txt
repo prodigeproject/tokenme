@@ -1,0 +1,75 @@
+src:
+total 341
+drwxr-xr-x 1 Pc 197121      0 Nov  3 00:09 .
+drwxr-xr-x 1 Pc 197121      0 Nov  3 00:13 ..
+drwxr-xr-x 1 Pc 197121      0 Nov  3 00:09 analytics
+drwxr-xr-x 1 Pc 197121      0 Nov  3 00:09 cmds
+drwxr-xr-x 1 Pc 197121      0 Nov  3 00:09 core
+drwxr-xr-x 1 Pc 197121      0 Nov  3 00:09 discover
+-rw-r--r-- 1 Pc 197121   1181 Nov  3 00:09 example_plugins.rs
+drwxr-xr-x 1 Pc 197121      0 Nov  3 00:09 filters
+drwxr-xr-x 1 Pc 197121      0 Nov  3 00:09 hooks
+drwxr-xr-x 1 Pc 197121      0 Nov  3 00:09 learn
+-rw-r--r-- 1 Pc 197121 219765 Nov  3 00:09 lib.rs
+-rw-r--r-- 1 Pc 197121  52722 Nov  3 00:09 llm_proxy.rs
+-rw-r--r-- 1 Pc 197121     55 Nov  3 00:09 main.rs
+drwxr-xr-x 1 Pc 197121      0 Nov  3 00:09 parser
+
+src/cmds:
+total 61
+drwxr-xr-x 1 Pc 197121     0 Nov  3 00:09 .
+drwxr-xr-x 1 Pc 197121     0 Nov  3 00:09 ..
+-rw-r--r-- 1 Pc 197121 20071 Nov  3 00:09 README.md
+drwxr-xr-x 1 Pc 197121     0 Nov  3 00:09 cloud
+drwxr-xr-x 1 Pc 197121     0 Nov  3 00:09 dotnet
+drwxr-xr-x 1 Pc 197121     0 Nov  3 00:09 git
+drwxr-xr-x 1 Pc 197121     0 Nov  3 00:09 go
+drwxr-xr-x 1 Pc 197121     0 Nov  3 00:09 js
+drwxr-xr-x 1 Pc 197121     0 Nov  3 00:09 jvm
+-rw-r--r-- 1 Pc 197121   244 Nov  3 00:09 mod.rs
+drwxr-xr-x 1 Pc 197121     0 Nov  3 00:09 php
+drwxr-xr-x 1 Pc 197121     0 Nov  3 00:09 python
+drwxr-xr-x 1 Pc 197121     0 Nov  3 00:09 ruby
+drwxr-xr-x 1 Pc 197121     0 Nov  3 00:09 rust
+drwxr-xr-x 1 Pc 197121     0 Nov  3 00:09 scala
+drwxr-xr-x 1 Pc 197121     0 Nov  3 00:09 system
+
+src/core:
+total 1140
+drwxr-xr-x 1 Pc 197121      0 Nov  3 00:09 .
+drwxr-xr-x 1 Pc 197121      0 Nov  3 00:09 ..
+-rw-r--r-- 1 Pc 197121  16219 Nov  3 00:09 README.md
+drwxr-xr-x 1 Pc 197121      0 Nov  3 00:09 arg_tokenizer
+-rw-r--r-- 1 Pc 197121  63129 Nov  3 00:09 arg_tokenizer.rs
+-rw-r--r-- 1 Pc 197121   9434 Nov  3 00:09 args_utils.rs
+-rw-r--r-- 1 Pc 197121  13476 Nov  3 00:09 call_context.rs
+-rw-r--r-- 1 Pc 197121  21052 Nov  3 00:09 classify.rs
+-rw-r--r-- 1 Pc 197121  37302 Nov  3 00:09 config.rs
+-rw-r--r-- 1 Pc 197121   1280 Nov  3 00:09 constants.rs
+-rw-r--r-- 1 Pc 197121  11961 Nov  3 00:09 display_helpers.rs
+-rw-r--r-- 1 Pc 197121  29077 Nov  3 00:09 filter.rs
+-rw-r--r-- 1 Pc 197121   2819 Nov  3 00:09 guard.rs
+-rw-r--r-- 1 Pc 197121    996 Nov  3 00:09 mod.rs
+-rw-r--r-- 1 Pc 197121  92515 Nov  3 00:09 pipeline_cmd.rs
+-rw-r--r-- 1 Pc 197121  49387 Nov  3 00:09 pipeline_config.rs
+-rw-r--r-- 1 Pc 197121   1839 Nov  3 00:09 pipeline_config_oss.rs
+-rw-r--r-- 1 Pc 197121   6541 Nov  3 00:09 pipeline_log.rs
+-rw-r--r-- 1 Pc 197121  41958 Nov  3 00:09 pipeline_remote.rs
+-rw-r--r-- 1 Pc 197121   8376 Nov  3 00:09 plugins_cmd.rs
+-rw-r--r-- 1 Pc 197121  55851 Nov  3 00:09 retriever.rs
+-rw-r--r-- 1 Pc 197121  98930 Nov  3 00:09 runner.rs
+drwxr-xr-x 1 Pc 197121      0 Nov  3 00:09 shell
+-rw-r--r-- 1 Pc 197121  24614 Nov  3 00:09 shell.rs
+-rw-r--r-- 1 Pc 197121  52960 Nov  3 00:09 stream.rs
+-rw-r--r-- 1 Pc 197121  43467 Nov  3 00:09 task_cmd.rs
+-rw-r--r-- 1 Pc 197121  13496 Nov  3 00:09 tee.rs
+-rw-r--r-- 1 Pc 197121  16364 Nov  3 00:09 tee_file.rs
+-rw-r--r-- 1 Pc 197121  26023 Nov  3 00:09 telemetry.rs
+-rw-r--r-- 1 Pc 197121  16036 Nov  3 00:09 telemetry_cmd.rs
+drwxr-xr-x 1 Pc 197121      0 Nov  3 00:09 test_isolation
+-rw-r--r-- 1 Pc 197121  78496 Nov  3 00:09 toml_filter.rs
+-rw-r--r-- 1 Pc 197121 160398 Nov  3 00:09 tracking.rs
+-rw-r--r-- 1 Pc 197121   2240 Nov  3 00:09 truncate.rs
+-rw-r--r-- 1 Pc 197121   8481 Nov  3 00:09 user_dirs.rs
+-rw-r--r-- 1 Pc 197121   4936 Nov  3 00:09 user_env.rs
+-rw-r--r-- 1 Pc 197121  68185 Nov  3 00:09 utils.rs

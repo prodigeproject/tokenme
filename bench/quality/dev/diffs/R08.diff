@@ -1,0 +1,11 @@
+diff --git a/shop/admin_views.py b/shop/admin_views.py
+--- a/shop/admin_views.py
++++ b/shop/admin_views.py
+@@ -2,7 +2,6 @@
+ from django.shortcuts import render
+ 
+ 
+-@login_required
+ def invoices(request):
+     rows = Invoice.objects.filter(owner=request.user)
+     return render(request, "invoices.html", {"rows": rows})

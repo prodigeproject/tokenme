@@ -1,4 +1,10 @@
 #!/usr/bin/env bash
-# tokenme launcher — macOS / Linux / WSL / Git Bash
+# tokenme launcher - macOS / Linux / WSL / Git Bash
+# Interpreter: $TOKENME_PYTHON, else python3, else python (on Windows python3
+# may be the Microsoft Store alias). PYTHONPATH is prepended, not replaced.
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PYTHONPATH="$here" exec python3 -m tokenme "$@"
+py="${TOKENME_PYTHON:-}"
+if [ -z "$py" ]; then
+  if command -v python3 >/dev/null 2>&1; then py=python3; else py=python; fi
+fi
+PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}" exec "$py" -m tokenme "$@"

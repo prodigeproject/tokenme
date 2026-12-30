@@ -1,0 +1,9 @@
+diff --git a/api/reset.py b/api/reset.py
+--- a/api/reset.py
++++ b/api/reset.py
+@@ -1,5 +1,4 @@
+ @app.post("/password-reset")
+-@rate_limit("3/hour")
+ def password_reset(req):
+     send_reset_mail(req.json["email"])
+     return {"ok": True}

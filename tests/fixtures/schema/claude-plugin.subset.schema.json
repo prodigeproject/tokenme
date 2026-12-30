@@ -1,0 +1,29 @@
+{
+  "$comment": "Hand-written SUBSET of the Claude Code plugin manifest (.claude-plugin/plugin.json), transcribed from code.claude.com/docs/en/plugins-reference on 2026-11-06. Not an official schema (none is published). Stricter than the host on purpose: additionalProperties is false, so a component key TokenMe must not ship (mcpServers, lspServers, monitors, commands, agents) fails validation.",
+  "type": "object",
+  "required": ["name"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "name": {"type": "string"},
+    "displayName": {"type": "string"},
+    "version": {"type": "string"},
+    "description": {"type": "string"},
+    "author": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": {"type": "string"},
+        "email": {"type": "string"},
+        "url": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "homepage": {"type": "string"},
+    "repository": {"type": "string"},
+    "license": {"type": "string"},
+    "keywords": {"type": "array", "items": {"type": "string"}},
+    "skills": {"type": "string"},
+    "hooks": {"type": "string"}
+  },
+  "additionalProperties": false
+}

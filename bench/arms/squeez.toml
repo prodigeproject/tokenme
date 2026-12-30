@@ -1,0 +1,37 @@
+# Stretch competitor: squeez, built from the pinned commit and registered
+# with its own documented Claude Code hook install, in the container only.
+schema_version = 1
+id = "squeez"
+title = "squeez v1.49.2 (external binary + hooks, stretch)"
+kind = "competitor"
+family = "descriptive"
+hosts = ["claude-code"]
+install_method = "vendor"
+stretch = true
+
+[injection]
+kind = "none"
+
+[vendor]
+name = "squeez"
+version = "1.49.2"
+sha = "c40e510"
+license = "Apache-2.0"
+source = "OWNER: canonical squeez repository URL at c40e510"
+run_as = "external_binary"
+vendored = false
+verified = false
+install = { claude-code = [
+  "git clone --no-checkout ${SOURCE} ${VENDOR_ROOT}/src/squeez",
+  "git -C ${VENDOR_ROOT}/src/squeez checkout --detach c40e510",
+  "cargo build --release --locked --manifest-path ${VENDOR_ROOT}/src/squeez/Cargo.toml",
+  "install -m 0755 ${VENDOR_ROOT}/src/squeez/target/release/squeez ${VENDOR_ROOT}/bin/squeez",
+  "per cell: OWNER: the vendor's documented Claude Code hook install at c40e510, run against the cell's sandboxed HOME and CLAUDE_CONFIG_DIR",
+] }
+uninstall = ["rm -rf ${VENDOR_ROOT}/src/squeez ${VENDOR_ROOT}/bin/squeez"]
+
+[activation]
+threshold = 0.90
+probes = [
+  { kind = "output_regex", pattern = "^# squeez ", example = "# squeez [git log] 900->300 tokens", verified = false, note = "its PostToolUse rewrite prints a '# squeez' header line" },
+]

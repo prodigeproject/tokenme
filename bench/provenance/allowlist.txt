@@ -1,0 +1,8 @@
+# Reviewed trivial spans for bench/provenance/scan.py (P3-2).
+# One span per line: the code text, then a TAB, '#' and the reason.
+# A shared span is allowed only when its token text is contained in an
+# entry here. Add an entry only after a reviewer has checked that the span
+# is common knowledge (a standard, a spec or a stdlib idiom), not a copy.
+#
+# (empty: no span has been reviewed yet; the scan has not been run against
+# real snapshots, see bench/provenance/README.md)

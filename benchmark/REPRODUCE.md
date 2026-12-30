@@ -59,7 +59,7 @@ Outputs hand-crafted based on documented behavior patterns from each tool's READ
 
 ## Raw Data
 
-- Complete results: `../benchmark_results.csv`
+- Withdrawn legacy table: `legacy/benchmark_results.csv` (not a benchmark; see `../CLAIMS.md`)
 - Individual measurements: `bench_outputs/*.txt`
 - Verification commands: `../BENCHMARK_RESULTS.md`
 

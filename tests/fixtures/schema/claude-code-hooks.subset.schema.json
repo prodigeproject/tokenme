@@ -1,0 +1,42 @@
+{
+  "$comment": "Hand-written SUBSET of the SchemaStore claude-code-settings schema, limited to the hooks key, for offline tests. Not vendored. When tests/fixtures/schema/claude-code-settings.schema.json (the vendored SchemaStore file) is present and jsonschema is installed, tests validate against that as well.",
+  "type": "object",
+  "properties": {
+    "hooks": {
+      "type": "object",
+      "propertyNames": {
+        "enum": ["PreToolUse", "PostToolUse", "Notification", "UserPromptSubmit",
+                 "Stop", "SubagentStart", "SubagentStop", "PreCompact", "SessionStart",
+                 "SessionEnd"]
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "matcher": {"type": "string"},
+            "hooks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "type": {"enum": ["command"]},
+                  "command": {"type": "string"},
+                  "timeout": {"type": "number", "minimum": 0},
+                  "async": {"type": "boolean"},
+                  "shell": {"enum": ["bash", "powershell"]},
+                  "statusMessage": {"type": "string"}
+                },
+                "required": ["type", "command"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": ["hooks"],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

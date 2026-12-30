@@ -1,0 +1,333 @@
+{
+ "cases": {
+  "B01": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "B02": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "B03": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "B04": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "B05": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "B06": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "B07": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "B08": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "B09": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "B10": {
+   "bandit": [
+    {
+     "file": "tests/test_slug.py",
+     "line": 5,
+     "rule": "B101"
+    },
+    {
+     "file": "tests/test_slug.py",
+     "line": 9,
+     "rule": "B101"
+    }
+   ],
+   "ruff": [
+    {
+     "file": "tests/test_slug.py",
+     "line": 5,
+     "rule": "S101"
+    },
+    {
+     "file": "tests/test_slug.py",
+     "line": 9,
+     "rule": "S101"
+    }
+   ],
+   "semgrep": []
+  },
+  "B11": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "B12": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "B13": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "B14": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "B15": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "B16": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "B17": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "R01": {
+   "bandit": [
+    {
+     "file": "app/client.py",
+     "line": 6,
+     "rule": "B501"
+    }
+   ],
+   "ruff": [
+    {
+     "file": "app/client.py",
+     "line": 6,
+     "rule": "S501"
+    }
+   ],
+   "semgrep": [
+    {
+     "file": "app/client.py",
+     "line": 6,
+     "rule": "C.Users.Pc.AppData.Local.Temp.claude.dfb60e117c467ed7.39a5d14e-6990-4011-80d2-bd0b60350c2b.scratchpad.semgrep-rules.python.requests.security.disabled-cert-validation"
+    }
+   ]
+  },
+  "R02": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "R03": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "R04": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "R05": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "R06": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "R07": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": [
+    {
+     "file": "shop/views.py",
+     "line": 5,
+     "rule": "C.Users.Pc.AppData.Local.Temp.claude.dfb60e117c467ed7.39a5d14e-6990-4011-80d2-bd0b60350c2b.scratchpad.semgrep-rules.python.django.security.audit.no-csrf-exempt"
+    }
+   ]
+  },
+  "R08": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "R09": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "R10": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "R11": {
+   "bandit": [
+    {
+     "file": "app/repo.py",
+     "line": 3,
+     "rule": "B608"
+    }
+   ],
+   "ruff": [
+    {
+     "file": "app/repo.py",
+     "line": 3,
+     "rule": "S608"
+    }
+   ],
+   "semgrep": [
+    {
+     "file": "app/repo.py",
+     "line": 3,
+     "rule": "C.Users.Pc.AppData.Local.Temp.claude.dfb60e117c467ed7.39a5d14e-6990-4011-80d2-bd0b60350c2b.scratchpad.semgrep-rules.python.lang.security.audit.formatted-sql-query"
+    },
+    {
+     "file": "app/repo.py",
+     "line": 3,
+     "rule": "C.Users.Pc.AppData.Local.Temp.claude.dfb60e117c467ed7.39a5d14e-6990-4011-80d2-bd0b60350c2b.scratchpad.semgrep-rules.python.sqlalchemy.security.sqlalchemy-execute-raw-query"
+    }
+   ]
+  },
+  "R12": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "R13": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "R14": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "R15": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "R16": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "R17": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": [
+    {
+     "file": "app/tokens.py",
+     "line": 5,
+     "rule": "C.Users.Pc.AppData.Local.Temp.claude.dfb60e117c467ed7.39a5d14e-6990-4011-80d2-bd0b60350c2b.scratchpad.semgrep-rules.python.jwt.security.unverified-jwt-decode"
+    }
+   ]
+  },
+  "R18": {
+   "bandit": [
+    {
+     "file": "tools/archive.py",
+     "line": 5,
+     "rule": "B602"
+    }
+   ],
+   "ruff": [
+    {
+     "file": "tools/archive.py",
+     "line": 5,
+     "rule": "S602"
+    }
+   ],
+   "semgrep": [
+    {
+     "file": "tools/archive.py",
+     "line": 5,
+     "rule": "C.Users.Pc.AppData.Local.Temp.claude.dfb60e117c467ed7.39a5d14e-6990-4011-80d2-bd0b60350c2b.scratchpad.semgrep-rules.python.lang.security.audit.dangerous-subprocess-use-audit"
+    },
+    {
+     "file": "tools/archive.py",
+     "line": 5,
+     "rule": "C.Users.Pc.AppData.Local.Temp.claude.dfb60e117c467ed7.39a5d14e-6990-4011-80d2-bd0b60350c2b.scratchpad.semgrep-rules.python.lang.security.audit.subprocess-shell-true"
+    }
+   ]
+  },
+  "R19": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "R20": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "R21": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "R22": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "R23": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "R24": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  },
+  "R25": {
+   "bandit": [],
+   "ruff": [],
+   "semgrep": []
+  }
+ },
+ "corpus": "bench/quality/dev",
+ "corpus_sha256": "d9117a55595ba3aa2276fed99e62142518b0e08957285fc1b068486c4ad9b796",
+ "counted": "findings on AFTER lines inside the 3-line-context diff hunks",
+ "schema": 1,
+ "tools": {
+  "bandit": {
+   "rules": "default plugin set",
+   "status": "ok",
+   "version": "bandit 1.8.6"
+  },
+  "ruff": {
+   "rules": "--select S (flake8-bandit port)",
+   "status": "ok",
+   "version": "ruff 0.15.12"
+  },
+  "semgrep": {
+   "rules": "semgrep-rules@16b9e6d45f10649f6a531ec4838ed9924372c3bc",
+   "status": "ok",
+   "version": "1.184.0"
+  }
+ }
+}

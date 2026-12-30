@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bench/charter.schema.json",
+  "title": "TokenMe programme charter (P0-9)",
+  "type": "object",
+  "required": ["schema_version", "status", "maintainer", "roles", "independent_author",
+               "second_analyst", "independence_fallback", "budget", "cut_order",
+               "asset_preservation"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"type": "integer", "minimum": 1},
+    "status": {"type": "string", "enum": ["template", "signed"]},
+    "maintainer": {"$ref": "#/$defs/person"},
+    "roles": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "holder", "effort"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "enum": ["maintainer", "E1", "E2", "IA", "SA"]},
+          "title": {"type": "string", "minLength": 1},
+          "holder": {"type": "string", "minLength": 1},
+          "effort": {"type": "string", "minLength": 1},
+          "duties": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "independent_author": {
+      "type": "object",
+      "required": ["name", "contact", "attestation_file", "person_days", "weeks", "writes"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "contact": {"type": "string", "minLength": 1},
+        "attestation_file": {"type": "string", "minLength": 1},
+        "attestation_signed": {"type": "boolean"},
+        "person_days": {"type": "number", "exclusiveMinimum": 0},
+        "weeks": {"type": "string", "minLength": 1},
+        "writes": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "must_not_read": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "second_analyst": {
+      "type": "object",
+      "required": ["name", "contact", "days", "phase"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "contact": {"type": "string", "minLength": 1},
+        "days": {"type": "number", "exclusiveMinimum": 0},
+        "phase": {"type": "string", "minLength": 1}
+      }
+    },
+    "independence_fallback": {
+      "type": "object",
+      "required": ["description", "report_label"],
+      "properties": {
+        "description": {"type": "string", "minLength": 1},
+        "report_label": {"type": "string", "const": "reduced independence"},
+        "in_use": {"type": "boolean"}
+      }
+    },
+    "budget": {
+      "type": "object",
+      "required": ["currency", "budget_usd_cap", "illustrative", "per_host_caps_usd", "spent_usd"],
+      "additionalProperties": false,
+      "properties": {
+        "currency": {"type": "string", "const": "USD"},
+        "budget_usd_cap": {"type": "number", "exclusiveMinimum": 0},
+        "illustrative": {"type": "boolean"},
+        "per_host_caps_usd": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {"type": "number", "exclusiveMinimum": 0}
+        },
+        "spent_usd": {"type": "number", "minimum": 0},
+        "note": {"type": "string"}
+      }
+    },
+    "cut_order": {
+      "type": "array",
+      "minItems": 4,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "asset_preservation": {
+      "type": "object",
+      "required": ["path", "checksums", "files", "branch"],
+      "properties": {
+        "path": {"type": "string"},
+        "checksums": {"type": "string"},
+        "branch": {"type": "string"},
+        "branch_created": {"type": "boolean"},
+        "shipped": {"type": "boolean", "const": false},
+        "files": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+      }
+    }
+  },
+  "$defs": {
+    "person": {
+      "type": "object",
+      "required": ["name", "contact"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "contact": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

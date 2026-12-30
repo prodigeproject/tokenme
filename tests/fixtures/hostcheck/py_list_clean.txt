@@ -1,0 +1,2 @@
+ -V:3.13 *        C:\Users\dev\AppData\Local\Programs\Python\Python313\python.exe
+ -V:3.15          %TEMP%\stale\python.exe

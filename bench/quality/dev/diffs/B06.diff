@@ -1,0 +1,14 @@
+diff --git a/app/ingest.py b/app/ingest.py
+--- a/app/ingest.py
++++ b/app/ingest.py
+@@ -1,8 +1,8 @@
+-def validate_payload(p):
++def check_payload(p):
+     return "id" in p and "ts" in p
+ 
+ 
+ def ingest(p):
+-    if not validate_payload(p):
++    if not check_payload(p):
+         raise BadPayload(p)
+     store(p)

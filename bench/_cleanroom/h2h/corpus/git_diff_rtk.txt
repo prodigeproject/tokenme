@@ -1,0 +1,2266 @@
+diff --git a/src/analytics/ccusage.rs b/src/analytics/ccusage.rs
+index 67be9151..2de803bf 100644
+--- a/src/analytics/ccusage.rs
++++ b/src/analytics/ccusage.rs
+@@ -189,7 +189,12 @@ pub fn fetch(granularity: Granularity) -> Result<Option<Vec<CcusagePeriod>>> {
+                 requested_monday = true;
+                 continue;
+             }
+-            periods = aggregate_weekly_periods(periods)?;
++            periods = aggregate_periods(periods, subcommand)?;
++        }
++
++        if matches!(granularity, Granularity::Monthly) {
++            // Per-project grouping repeats a month once per project.
++            periods = aggregate_periods(periods, subcommand)?;
+         }
+ 
+         return Ok(Some(periods));
+@@ -211,46 +216,47 @@ fn canonicalize_weekly_keys(periods: &mut [CcusagePeriod]) -> Result<bool> {
+     Ok(all_mondays)
+ }
+ 
+-/// Combine the final Monday report's disjoint project rows. Legacy ccusage can
+-/// emit multiple rows per week while omitting project identity from JSON.
+-/// Sum totalTokens independently; some sources count cache tokens differently.
+-fn aggregate_weekly_periods(periods: Vec<CcusagePeriod>) -> Result<Vec<CcusagePeriod>> {
+-    let mut weeks: BTreeMap<String, CcusageMetrics> = BTreeMap::new();
++/// Combine a report's disjoint project rows into one bucket per period key.
++/// Legacy ccusage can emit multiple rows per period while omitting project
++/// identity from JSON. Sum totalTokens independently; some sources count cache
++/// tokens differently. `label` names the granularity in overflow errors.
++fn aggregate_periods(periods: Vec<CcusagePeriod>, label: &str) -> Result<Vec<CcusagePeriod>> {
++    let mut buckets: BTreeMap<String, CcusageMetrics> = BTreeMap::new();
+     for period in periods {
+-        let week = weeks.entry(period.key).or_default();
++        let sum = buckets.entry(period.key).or_default();
+         let metrics = period.metrics;
+-        week.input_tokens = week
++        sum.input_tokens = sum
+             .input_tokens
+             .checked_add(metrics.input_tokens)
+-            .context("ccusage weekly input tokens overflow")?;
+-        week.output_tokens = week
++            .with_context(|| format!("ccusage {label} input tokens overflow"))?;
++        sum.output_tokens = sum
+             .output_tokens
+             .checked_add(metrics.output_tokens)
+-            .context("ccusage weekly output tokens overflow")?;
+-        week.cache_creation_tokens = week
++            .with_context(|| format!("ccusage {label} output tokens overflow"))?;
++        sum.cache_creation_tokens = sum
+             .cache_creation_tokens
+             .checked_add(metrics.cache_creation_tokens)
+-            .context("ccusage weekly cache creation tokens overflow")?;
+-        week.cache_read_tokens = week
++            .with_context(|| format!("ccusage {label} cache creation tokens overflow"))?;
++        sum.cache_read_tokens = sum
+             .cache_read_tokens
+             .checked_add(metrics.cache_read_tokens)
+-            .context("ccusage weekly cache read tokens overflow")?;
+-        week.total_tokens = week
++            .with_context(|| format!("ccusage {label} cache read tokens overflow"))?;
++        sum.total_tokens = sum
+             .total_tokens
+             .checked_add(metrics.total_tokens)
+-            .context("ccusage weekly total tokens overflow")?;
+-        week.total_cost += metrics.total_cost;
++            .with_context(|| format!("ccusage {label} total tokens overflow"))?;
++        sum.total_cost += metrics.total_cost;
+         anyhow::ensure!(
+-            week.total_cost.is_finite(),
+-            "ccusage weekly total cost overflow"
++            sum.total_cost.is_finite(),
++            "ccusage {label} total cost overflow"
+         );
+     }
+-    for week in weeks.values() {
+-        week.input_tokens
+-            .checked_add(week.output_tokens)
+-            .context("ccusage weekly active tokens overflow")?;
++    for sum in buckets.values() {
++        sum.input_tokens
++            .checked_add(sum.output_tokens)
++            .with_context(|| format!("ccusage {label} active tokens overflow"))?;
+     }
+-    Ok(weeks
++    Ok(buckets
+         .into_iter()
+         .map(|(key, metrics)| CcusagePeriod { key, metrics })
+         .collect())
+@@ -371,7 +377,7 @@ mod tests {
+         let mut empty = parse_json(r#"{"weekly": []}"#, Granularity::Weekly).expect("empty weekly");
+         assert!(canonicalize_weekly_keys(&mut empty).expect("empty keys"));
+         assert!(
+-            aggregate_weekly_periods(empty)
++            aggregate_periods(empty, "weekly")
+                 .expect("empty metrics")
+                 .is_empty()
+         );
+@@ -408,7 +414,7 @@ mod tests {
+             let mut periods =
+                 parse_json(&json.to_string(), Granularity::Weekly).expect("weekly rows");
+             assert!(canonicalize_weekly_keys(&mut periods).expect("Monday dates"));
+-            let result = aggregate_weekly_periods(periods).expect("safe weekly sums");
++            let result = aggregate_periods(periods, "weekly").expect("safe weekly sums");
+             assert_eq!(result.len(), 2);
+             assert_eq!(result[0].key, "2026-09-28");
+             assert_eq!(result[0].metrics.input_tokens, 200);
+@@ -442,7 +448,7 @@ mod tests {
+             json["weekly"][1][field] = serde_json::json!(1);
+             let periods =
+                 parse_json(&json.to_string(), Granularity::Weekly).expect("valid u64 values");
+-            let error = aggregate_weekly_periods(periods).expect_err("sum must not overflow");
++            let error = aggregate_periods(periods, "weekly").expect_err("sum must not overflow");
+             assert!(
+                 error.to_string().contains(&format!("{label} overflow")),
+                 "{field}: {error}"
+@@ -456,7 +462,7 @@ mod tests {
+         let periods =
+             parse_json(&json.to_string(), Granularity::Weekly).expect("finite source costs");
+         assert!(
+-            aggregate_weekly_periods(periods)
++            aggregate_periods(periods, "weekly")
+                 .expect_err("finite sum required")
+                 .to_string()
+                 .contains("total cost overflow")
+@@ -469,7 +475,7 @@ mod tests {
+         let periods =
+             parse_json(&json.to_string(), Granularity::Weekly).expect("valid source counters");
+         assert!(
+-            aggregate_weekly_periods(periods)
++            aggregate_periods(periods, "weekly")
+                 .expect_err("active sum must fit")
+                 .to_string()
+                 .contains("active tokens overflow")
+@@ -504,7 +510,7 @@ mod tests {
+         let mut periods =
+             parse_json(json, Granularity::Weekly).expect("source-derived synthetic fixture");
+         assert!(canonicalize_weekly_keys(&mut periods).expect("valid Monday"));
+-        let periods = aggregate_weekly_periods(periods).expect("valid metrics");
++        let periods = aggregate_periods(periods, "weekly").expect("valid metrics");
+         assert_eq!(periods.len(), 1);
+         assert_eq!(periods[0].key, "2025-12-29");
+         assert_eq!(periods[0].metrics.input_tokens, 100);
+diff --git a/src/cmds/rust/cargo_cmd.rs b/src/cmds/rust/cargo_cmd.rs
+index 312bd121..b023e323 100644
+--- a/src/cmds/rust/cargo_cmd.rs
++++ b/src/cmds/rust/cargo_cmd.rs
+@@ -630,11 +630,31 @@ fn flush_failure_block(header: &mut String, body: &mut Vec<String>, failures: &m
+     body.clear();
+ }
+ 
++/// A nextest status line without the `TRY n ` prefix nextest puts on each attempt of a retried test.
++fn nextest_status(trimmed: &str) -> &str {
++    match trimmed.strip_prefix("TRY ") {
++        Some(rest) => rest
++            .trim_start_matches(|c: char| c.is_ascii_digit())
++            .trim_start(),
++        None => trimmed,
++    }
++}
++
++/// The test a nextest status line or failure block names, e.g. `fx tests::hang` in
++/// `TRY 1 TMT [   2.003s] (───) fx tests::hang`. The `(1/2)` counter changes between attempts.
++fn nextest_test_name(block: &str) -> &str {
++    let line = block.lines().next().unwrap_or_default();
++    let name = line.split_once(']').map_or(line, |(_, rest)| rest).trim();
++    name.strip_prefix('(')
++        .and_then(|rest| rest.split_once(") "))
++        .map_or(name, |(_, name)| name)
++}
++
+ /// Filter cargo nextest output - show failures + compact summary
+ fn filter_cargo_nextest(output: &str) -> String {
+     // nextest annotates `passed` in place, e.g. `2 passed (1 slow), 1 failed`
+     let summary_re = regex::Regex::new(
+-        r"Summary \[\s*([\d.]+)s\]\s+(\d+) tests? run:\s+(\d+) passed(?:\s+\([^)]*\))?(?:,\s+(\d+) failed)?(?:,\s+(\d+) skipped)?"
++        r"Summary \[\s*([\d.]+)s\]\s+(\d+) tests? run:\s+(\d+) passed(?:\s+\([^)]*\))?(?:,\s+(\d+) failed)?(?:,\s+(\d+) exec failed)?(?:,\s+(\d+) timed out)?(?:,\s+(\d+) skipped)?"
+     ).expect("invalid nextest summary regex");
+ 
+     let starting_re = regex::Regex::new(r"Starting \d+ tests? across (\d+) binar(?:y|ies)")
+@@ -683,21 +703,14 @@ fn filter_cargo_nextest(output: &str) -> String {
+             continue;
+         }
+ 
+-        // Strip PASS lines
+-        if trimmed.starts_with("PASS") {
+-            if in_failure_block {
+-                flush_failure_block(
+-                    &mut current_failure_header,
+-                    &mut current_failure_body,
+-                    &mut failures,
+-                );
+-                in_failure_block = false;
+-            }
+-            continue;
+-        }
++        // A retried attempt reads `TRY 2 FAIL [...]`, a timeout `TIMEOUT [...]`, or `TRY 2 TMT [...]`
++        // when it is retried
++        let status = nextest_status(trimmed);
++        let is_failure = status.starts_with("FAIL")
++            || status.starts_with("TIMEOUT")
++            || status.starts_with("TMT");
+ 
+-        // Detect FAIL lines
+-        if trimmed.starts_with("FAIL") {
++        if is_failure || status.starts_with("PASS") {
+             // Close previous failure block if any
+             if in_failure_block {
+                 flush_failure_block(
+@@ -705,9 +718,16 @@ fn filter_cargo_nextest(output: &str) -> String {
+                     &mut current_failure_body,
+                     &mut failures,
+                 );
++                in_failure_block = false;
++            }
++            // Only the last attempt of a test counts. Attempts of different tests interleave,
++            // so earlier ones are found by name, not by being the block still open.
++            let name = nextest_test_name(trimmed);
++            failures.retain(|block| nextest_test_name(block) != name);
++            if is_failure {
++                current_failure_header = trimmed.to_string();
++                in_failure_block = true;
+             }
+-            current_failure_header = trimmed.to_string();
+-            in_failure_block = true;
+             continue;
+         }
+ 
+@@ -763,10 +783,18 @@ fn filter_cargo_nextest(output: &str) -> String {
+             .get(4)
+             .and_then(|m| m.as_str().parse().ok())
+             .unwrap_or(0);
+-        let skipped: u32 = caps
++        let exec_failed: u32 = caps
+             .get(5)
+             .and_then(|m| m.as_str().parse().ok())
+             .unwrap_or(0);
++        let timed_out: u32 = caps
++            .get(6)
++            .and_then(|m| m.as_str().parse().ok())
++            .unwrap_or(0);
++        let skipped: u32 = caps
++            .get(7)
++            .and_then(|m| m.as_str().parse().ok())
++            .unwrap_or(0);
+ 
+         let binary_text = match binaries.cmp(&1) {
+             Ordering::Greater => format!("{} binaries", binaries),
+@@ -774,7 +802,7 @@ fn filter_cargo_nextest(output: &str) -> String {
+             Ordering::Less => String::new(),
+         };
+ 
+-        if failed == 0 {
++        if failed + exec_failed + timed_out == 0 {
+             // All pass - compact single line
+             let mut parts = vec![format!("{} passed", passed)];
+             if skipped > 0 {
+@@ -804,6 +832,12 @@ fn filter_cargo_nextest(output: &str) -> String {
+         if failed > 0 {
+             summary_parts.push(format!("{} failed", failed));
+         }
++        if exec_failed > 0 {
++            summary_parts.push(format!("{} exec failed", exec_failed));
++        }
++        if timed_out > 0 {
++            summary_parts.push(format!("{} timed out", timed_out));
++        }
+         if skipped > 0 {
+             summary_parts.push(format!("{} skipped", skipped));
+         }
+@@ -2257,6 +2291,392 @@ error: test run failed
+         );
+     }
+ 
++    #[test]
++    fn test_filter_cargo_nextest_timeout_is_a_failure() {
++        let output = r#"    Starting 2 tests across 1 binary (5 tests skipped)
++        PASS [   0.001s] (1/2) fx tests::pass_fast
++     TIMEOUT [   2.002s] (2/2) fx tests::hang
++
++  stdout ───
++
++    running 1 test
++
++────────────────────────────
++     Summary [   2.004s] 2 tests run: 1 passed, 1 timed out, 5 skipped
++     TIMEOUT [   2.002s] (2/2) fx tests::hang
++error: test run failed
++"#;
++        let result = filter_cargo_nextest(output);
++        assert!(
++            result.contains("TIMEOUT [   2.002s] (2/2) fx tests::hang"),
++            "should show the timed-out test: {}",
++            result
++        );
++        assert!(
++            result.contains("1 passed, 1 timed out, 5 skipped"),
++            "should count the timeout: {}",
++            result
++        );
++        assert_eq!(result.matches("TIMEOUT [").count(), 1, "{}", result);
++    }
++
++    #[test]
++    fn test_filter_cargo_nextest_retried_failure_keeps_details() {
++        let output = r#"    Starting 2 tests across 1 binary (5 tests skipped)
++        PASS [   0.001s] (1/2) fx tests::pass_fast
++  TRY 1 FAIL [   0.003s] (2/2) fx tests::fail_fast
++
++  stderr ───
++
++    thread 'tests::fail_fast' panicked at src/lib.rs:9:9:
++    assertion `left == right` failed
++      left: 1
++     right: 2
++
++  RETRY 2/3 [         ] (2/2) fx tests::fail_fast
++  TRY 3 FAIL [   0.003s] (2/2) fx tests::fail_fast
++
++  stderr ───
++
++    thread 'tests::fail_fast' panicked at src/lib.rs:9:9:
++    assertion `left == right` failed
++      left: 1
++     right: 2
++
++────────────────────────────
++     Summary [   0.013s] 2 tests run: 1 passed, 1 failed, 5 skipped
++  TRY 3 FAIL [   0.003s] (2/2) fx tests::fail_fast
++error: test run failed
++"#;
++        let result = filter_cargo_nextest(output);
++        assert!(
++            result.contains("TRY 3 FAIL [   0.003s] (2/2) fx tests::fail_fast"),
++            "should name the failing test: {}",
++            result
++        );
++        assert!(
++            result.contains("assertion `left == right` failed"),
++            "should keep the panic message: {}",
++            result
++        );
++        assert!(
++            result.contains("1 passed, 1 failed, 5 skipped"),
++            "should show summary: {}",
++            result
++        );
++    }
++
++    #[test]
++    fn test_filter_cargo_nextest_retried_timeout_keeps_name() {
++        let output = r#"────────────
++    Starting 2 tests across 1 binary (2 tests skipped)
++        PASS [   0.005s] (1/2) fx tests::pass_fast
++        SLOW [>  1.000s] (───) fx tests::hang
++TRY 1 TRMNTG [>  2.000s] (───) fx tests::hang
++   TRY 1 TMT [   2.003s] (───) fx tests::hang
++  stdout ───
++
++    running 1 test
++    hang stdout line
++
++    (test timed out)
++
++  TRY 2 SLOW [>  1.000s] (───) fx tests::hang
++TRY 2 TRMNTG [>  2.000s] (───) fx tests::hang
++   TRY 2 TMT [   2.004s] (2/2) fx tests::hang
++  stdout ───
++
++    running 1 test
++    hang stdout line
++
++    (test timed out)
++
++────────────
++     Summary [   4.010s] 2 tests run: 1 passed, 1 timed out, 2 skipped
++   TRY 2 TMT [   2.004s] (2/2) fx tests::hang
++error: test run failed
++"#;
++        let result = filter_cargo_nextest(output);
++        assert!(
++            result.contains("TRY 2 TMT [   2.004s] (2/2) fx tests::hang"),
++            "should name the timed-out test: {}",
++            result
++        );
++        assert!(
++            result.contains("(test timed out)"),
++            "should keep the output of the last attempt: {}",
++            result
++        );
++        assert!(!result.contains("TRY 1 TMT"), "{}", result);
++        assert!(
++            result.contains("1 passed, 1 timed out, 2 skipped"),
++            "should count the timeout: {}",
++            result
++        );
++    }
++
++    #[test]
++    fn test_filter_cargo_nextest_passed_on_retry_is_not_a_failure() {
++        // The flaky attempt's block is not the open one when `TRY 2 PASS` arrives, fail_fast's is
++        let output = r#"────────────
++    Starting 2 tests across 1 binary (2 tests skipped)
++  TRY 1 FAIL [   0.004s] (───) fx tests::flaky
++  stdout ───
++
++    running 1 test
++    test tests::flaky ... FAILED
++
++    failures:
++
++    failures:
++        tests::flaky
++
++    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
++
++  stderr ───
++
++    thread 'tests::flaky' (229) panicked at src/lib.rs:23:13:
++    flaky first attempt
++    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
++
++  TRY 1 FAIL [   0.004s] (───) fx tests::fail_fast
++  stdout ───
++
++    running 1 test
++    fail_fast stdout line
++    test tests::fail_fast ... FAILED
++
++    failures:
++
++    failures:
++        tests::fail_fast
++
++    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
++
++  stderr ───
++
++    thread 'tests::fail_fast' (230) panicked at src/lib.rs:9:9:
++    assertion `left == right` failed
++      left: 1
++     right: 2
++    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
++
++  TRY 2 PASS [   0.005s] (1/2) fx tests::flaky
++  TRY 2 FAIL [   0.005s] (───) fx tests::fail_fast
++  stdout ───
++
++    running 1 test
++    fail_fast stdout line
++    test tests::fail_fast ... FAILED
++
++    failures:
++
++    failures:
++        tests::fail_fast
++
++    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
++
++  stderr ───
++
++    thread 'tests::fail_fast' (234) panicked at src/lib.rs:9:9:
++    assertion `left == right` failed
++      left: 1
++     right: 2
++    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
++
++  TRY 3 FAIL [   0.005s] (2/2) fx tests::fail_fast
++  stdout ───
++
++    running 1 test
++    fail_fast stdout line
++    test tests::fail_fast ... FAILED
++
++    failures:
++
++    failures:
++        tests::fail_fast
++
++    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
++
++  stderr ───
++
++    thread 'tests::fail_fast' (236) panicked at src/lib.rs:9:9:
++    assertion `left == right` failed
++      left: 1
++     right: 2
++    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
++
++────────────
++     Summary [   0.017s] 2 tests run: 1 passed (1 flaky), 1 failed, 2 skipped
++   FLAKY 2/3 [   0.005s] (1/2) fx tests::flaky
++  TRY 3 FAIL [   0.005s] (2/2) fx tests::fail_fast
++error: test run failed
++"#;
++        let result = filter_cargo_nextest(output);
++        assert!(
++            !result.contains("tests::flaky"),
++            "a test that passed on retry is not a failure: {}",
++            result
++        );
++        assert!(!result.contains("flaky first attempt"), "{}", result);
++        assert!(
++            result.contains("TRY 3 FAIL [   0.005s] (2/2) fx tests::fail_fast"),
++            "should keep the test that kept failing: {}",
++            result
++        );
++        assert!(
++            result.contains("1 passed, 1 failed, 2 skipped"),
++            "should show summary: {}",
++            result
++        );
++        let savings = 100.0 - (result.len() as f64 / output.len() as f64) * 100.0;
++        assert!(savings >= 20.0, "savings below 20%: {savings:.1}%");
++    }
++
++    #[test]
++    fn test_filter_cargo_nextest_retries_keep_only_the_last_attempt() {
++        let output = r#"────────────
++    Starting 2 tests across 1 binary (2 tests skipped)
++        PASS [   0.005s] (1/2) fx tests::pass_fast
++  TRY 1 FAIL [   0.005s] (───) fx tests::fail_fast
++  stdout ───
++
++    running 1 test
++    fail_fast stdout line
++    test tests::fail_fast ... FAILED
++
++    failures:
++
++    failures:
++        tests::fail_fast
++
++    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
++
++  stderr ───
++
++    thread 'tests::fail_fast' (152) panicked at src/lib.rs:9:9:
++    assertion `left == right` failed
++      left: 1
++     right: 2
++    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
++
++  TRY 2 FAIL [   0.005s] (───) fx tests::fail_fast
++  stdout ───
++
++    running 1 test
++    fail_fast stdout line
++    test tests::fail_fast ... FAILED
++
++    failures:
++
++    failures:
++        tests::fail_fast
++
++    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
++
++  stderr ───
++
++    thread 'tests::fail_fast' (154) panicked at src/lib.rs:9:9:
++    assertion `left == right` failed
++      left: 1
++     right: 2
++    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
++
++  TRY 3 FAIL [   0.005s] (2/2) fx tests::fail_fast
++  stdout ───
++
++    running 1 test
++    fail_fast stdout line
++    test tests::fail_fast ... FAILED
++
++    failures:
++
++    failures:
++        tests::fail_fast
++
++    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
++
++  stderr ───
++
++    thread 'tests::fail_fast' (156) panicked at src/lib.rs:9:9:
++    assertion `left == right` failed
++      left: 1
++     right: 2
++    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
++
++────────────
++     Summary [   0.017s] 2 tests run: 1 passed, 1 failed, 2 skipped
++  TRY 3 FAIL [   0.005s] (2/2) fx tests::fail_fast
++error: test run failed
++"#;
++        let result = filter_cargo_nextest(output);
++        assert!(
++            result.contains("TRY 3 FAIL [   0.005s] (2/2) fx tests::fail_fast"),
++            "should name the failing test: {}",
++            result
++        );
++        assert!(
++            result.contains("thread 'tests::fail_fast' (156) panicked"),
++            "should keep the last panic: {}",
++            result
++        );
++        assert_eq!(result.matches("panicked at").count(), 1, "{}", result);
++        assert_eq!(result.matches("TRY ").count(), 1, "{}", result);
++        let savings = 100.0 - (result.len() as f64 / output.len() as f64) * 100.0;
++        assert!(savings >= 20.0, "savings below 20%: {savings:.1}%");
++    }
++
++    #[test]
++    fn test_filter_cargo_nextest_retries_keep_each_failing_test() {
++        let output = r#"    Starting 2 tests across 1 binary (3 tests skipped)
++  TRY 1 FAIL [   0.004s] (───) fx tests::fail_fast
++  stderr ───
++
++    fail_fast attempt 1
++
++  TRY 1 FAIL [   0.004s] (───) fx tests::fail_other
++  stderr ───
++
++    fail_other attempt 1
++
++  TRY 2 FAIL [   0.004s] (1/2) fx tests::fail_other
++  stderr ───
++
++    fail_other attempt 2
++
++  TRY 2 FAIL [   0.005s] (2/2) fx tests::fail_fast
++  stderr ───
++
++    fail_fast attempt 2
++
++────────────
++     Summary [   0.017s] 2 tests run: 0 passed, 2 failed, 3 skipped
++  TRY 2 FAIL [   0.004s] (1/2) fx tests::fail_other
++  TRY 2 FAIL [   0.005s] (2/2) fx tests::fail_fast
++error: test run failed
++"#;
++        let result = filter_cargo_nextest(output);
++        assert!(result.contains("fail_other attempt 2"), "{}", result);
++        assert!(result.contains("fail_fast attempt 2"), "{}", result);
++        assert!(!result.contains("attempt 1"), "{}", result);
++    }
++
++    #[test]
++    fn test_filter_cargo_nextest_exec_failed_is_a_failure() {
++        // the summary line alone decides the verdict; its order is nextest's own
++        let output = r#"    Starting 1 test across 1 binary
++────────────────────────────
++     Summary [   0.005s] 1 test run: 0 passed, 1 exec failed
++error: test run failed
++"#;
++        let result = filter_cargo_nextest(output);
++        assert!(
++            result.contains("0 passed, 1 exec failed"),
++            "should count the exec failure instead of reporting a green run: {}",
++            result
++        );
++    }
++
+     #[test]
+     fn test_filter_cargo_nextest_multiple_binaries() {
+         let output = r#"    Starting 100 tests across 5 binaries
+diff --git a/src/cmds/system/read.rs b/src/cmds/system/read.rs
+index db9b0943..acf3e568 100644
+--- a/src/cmds/system/read.rs
++++ b/src/cmds/system/read.rs
+@@ -59,15 +59,19 @@ pub fn run(
+     // Read file content
+     let bytes =
+         fs::read(file).with_context(|| format!("Failed to read file: {}", file.display()))?;
+-    if level == FilterLevel::None
+-        && !line_numbers
+-        && let Some(window) = byte_line_window(&bytes, head_lines, tail_lines)
+-    {
++    if let Some(window) = raw_byte_window(
++        &bytes,
++        level,
++        max_lines,
++        head_lines,
++        tail_lines,
++        line_numbers,
++    ) {
+         io::stdout()
+             .lock()
+             .write_all(window)
+-            .context("Failed to write line window")?;
+-        // A user-requested window is the baseline too: see `tracking_baseline`.
++            .context("Failed to write raw bytes")?;
++        // A plain or windowed raw read is the baseline too: see `tracking_baseline`.
+         let window = String::from_utf8_lossy(window);
+         timer.track(&cat_label(file), "rtk read", &window, &window);
+         return Ok(());
+@@ -159,14 +163,18 @@ pub fn run_stdin(
+         .lock()
+         .read_to_end(&mut bytes)
+         .context("Failed to read from stdin")?;
+-    if level == FilterLevel::None
+-        && !line_numbers
+-        && let Some(window) = byte_line_window(&bytes, head_lines, tail_lines)
+-    {
++    if let Some(window) = raw_byte_window(
++        &bytes,
++        level,
++        max_lines,
++        head_lines,
++        tail_lines,
++        line_numbers,
++    ) {
+         io::stdout()
+             .lock()
+             .write_all(window)
+-            .context("Failed to write line window")?;
++            .context("Failed to write raw bytes")?;
+         let window = String::from_utf8_lossy(window);
+         timer.track("cat - (stdin)", "rtk read -", &window, &window);
+         return Ok(());
+@@ -398,6 +406,26 @@ fn tail_window(content: &[u8], n: usize) -> &[u8] {
+     content
+ }
+ 
++/// The slice to write out verbatim, or `None` when a later step needs a `&str`:
++/// a filter level, line numbers, or `--max-lines` (counted on filtered text).
++/// Head and tail windows slice on byte offsets, so they stay here, and so does a
++/// plain read — that is what lets `rtk read` handle a file or a stdin stream that
++/// is not valid UTF-8.
++fn raw_byte_window(
++    content: &[u8],
++    level: FilterLevel,
++    max_lines: Option<usize>,
++    head_lines: Option<usize>,
++    tail_lines: Option<usize>,
++    line_numbers: bool,
++) -> Option<&[u8]> {
++    if level != FilterLevel::None || line_numbers {
++        return None;
++    }
++    byte_line_window(content, head_lines, tail_lines)
++        .or_else(|| max_lines.is_none().then_some(content))
++}
++
+ fn byte_line_window(
+     content: &[u8],
+     head_lines: Option<usize>,
+@@ -766,6 +794,44 @@ fn main() {{
+         assert!(output.contains("more lines"));
+     }
+ 
++    #[test]
++    fn test_raw_byte_window_passes_a_plain_read_through() {
++        let input: &[u8] = b"alpha\nbravo\n";
++        assert_eq!(
++            raw_byte_window(input, FilterLevel::None, None, None, None, false),
++            Some(input)
++        );
++    }
++
++    #[test]
++    fn test_raw_byte_window_declines_when_decoding_is_needed() {
++        let input: &[u8] = b"alpha\nbravo\n";
++        for (level, max_lines, line_numbers) in [
++            (FilterLevel::Minimal, None, false),
++            (FilterLevel::Aggressive, None, false),
++            (FilterLevel::None, None, true),
++            (FilterLevel::None, Some(1), false),
++        ] {
++            assert_eq!(
++                raw_byte_window(input, level, max_lines, None, None, line_numbers),
++                None
++            );
++        }
++    }
++
++    #[test]
++    fn test_raw_byte_window_keeps_line_windows() {
++        let input: &[u8] = b"alpha\nbravo\ncharlie\n";
++        assert_eq!(
++            raw_byte_window(input, FilterLevel::None, None, Some(1), None, false),
++            Some(&b"alpha\n"[..])
++        );
++        assert_eq!(
++            raw_byte_window(input, FilterLevel::None, None, None, Some(1), false),
++            Some(&b"charlie\n"[..])
++        );
++    }
++
+     #[test]
+     #[ignore]
+     fn test_read_two_valid_files_concatenated() {
+diff --git a/src/core/test_isolation/mod.rs b/src/core/test_isolation/mod.rs
+index d9c8df65..602a4fa6 100644
+--- a/src/core/test_isolation/mod.rs
++++ b/src/core/test_isolation/mod.rs
+@@ -597,6 +597,18 @@ fn a_child_keeps_none_of_the_shell_settings() {
+     }
+ }
+ 
++/// A proto or volta shim on PATH finds its toolchain through these roots when
++/// the developer exports them, and under the scratch home finds none. Without
++/// them only the go -json help test fails, and only on a machine with such a
++/// toolchain; the help comparisons pass on the manager's error against itself.
++/// This pins the roots on every machine.
++#[test]
++fn a_child_keeps_where_version_managers_keep_their_toolchains() {
++    for name in ["PROTO_HOME", "VOLTA_HOME"] {
++        assert!(scratch::kept(name), "{name} does not reach a child's shims");
++    }
++}
++
+ /// `user_env` keeps a test on its own side, but a spawned rtk is built without
+ /// `cfg(test)` and obeys whatever it inherits. Every variable rtk reads must
+ /// therefore be pinned — to a fixed value, or a path inside the scratch
+diff --git a/src/core/test_isolation/scratch.rs b/src/core/test_isolation/scratch.rs
+index 5c65dd6b..95e83807 100644
+--- a/src/core/test_isolation/scratch.rs
++++ b/src/core/test_isolation/scratch.rs
+@@ -166,10 +166,16 @@ fn remove_at_exit(dir: &Path) {
+ /// temporary files go (`TMPDIR`), whose path a socket there must fit within;
+ /// the locale and the time zone with the data and character set converters
+ /// they load, which a test comparing the child's output with a native tool
+-/// pins for both or neither; and the toolchain rustup sets for the tools it
++/// pins for both or neither; the toolchain rustup sets for the tools it
+ /// proxies, so a child's `cargo` is the suite's once `HOME` no longer leads to
+-/// it, though with `CARGO_HOME` under the scratch home. A test binary run
+-/// outside cargo has them only if the shell exports them.
++/// it, though with `CARGO_HOME` under the scratch home (a test binary run
++/// outside cargo has the rustup variables only if the shell exports them); and
++/// the roots where proto and volta keep the toolchains their shims on `PATH`
++/// run, when the shell exports them. `RUSTUP_HOME`, `PROTO_HOME` and
++/// `VOLTA_HOME` are the developer's own directories, where those managers write
++/// their bookkeeping and logs, and where volta, or proto set to auto-install,
++/// installs a version a project asks for: the price of a child running the
++/// developer's toolchains at all.
+ const KEPT: &[&str] = &[
+     "PATH",
+     "LD_LIBRARY_PATH",
+@@ -200,6 +206,8 @@ const KEPT: &[&str] = &[
+     "TZDIR",
+     "RUSTUP_HOME",
+     "RUSTUP_TOOLCHAIN",
++    "PROTO_HOME",
++    "VOLTA_HOME",
+ ];
+ 
+ /// What a Windows child keeps besides: the system and program directories its
+diff --git a/src/discover/fish_script.rs b/src/discover/fish_script.rs
+index 70126c1d..08b56931 100644
+--- a/src/discover/fish_script.rs
++++ b/src/discover/fish_script.rs
+@@ -132,15 +132,6 @@ pub(crate) fn wrap(script: &str) -> String {
+     )
+ }
+ 
+-/// True for a command [`wrap`] produced.
+-///
+-/// The Claude hook asks about a wrap explicitly rather than leaving the
+-/// decision to the host: what the host would check is the `rtk run` command,
+-/// not the script's own (`hooks::hook_cmd::process_claude_payload_from_decision`).
+-pub(crate) fn is_wrapped(cmd: &str) -> bool {
+-    cmd.starts_with("rtk run --shell fish -c '")
+-}
+-
+ /// True for fish's `(cmd)` command substitution, which the shared lexer reads
+ /// as a POSIX subshell and therefore does not refuse.
+ fn contains_fish_substitution(cmd: &str) -> bool {
+diff --git a/src/hooks/README.md b/src/hooks/README.md
+index 00cc777b..38509426 100644
+--- a/src/hooks/README.md
++++ b/src/hooks/README.md
+@@ -112,8 +112,14 @@ Claude Code's rule sources never reach the hook at all (`--settings`,
+ `cd`'d away from), so a rule in one of those becomes a prompt rather than a
+ refusal. The user docs say so.
+ 
++The decision records a wrap it built as an `AskRewrite` whose `AskOwner` is
++`Hook`, and only that carries the explicit ask. A command the user typed as
++`rtk run --shell fish -c ...` that the rules only rewrote around keeps its
++normal permission decision, also when the rewrite drops a leading line
++continuation; the hook does not infer wrap ownership from the resulting string.
++
+ **It is offered only on `rtk hook claude`** (`DenyRules` and
+-`claude_hook_deny_rules` in `permissions.rs`), and only when every Claude Code
++`check_claude_hook_command` in `permissions.rs`), and only when every Claude Code
+ settings file RTK reads parsed and none of them has a deny rule. Once the
+ script reaches a fish, RTK's own view of it stops describing what runs: fish
+ starts a command where the bash-shaped segmenter does not look — the condition
+@@ -148,6 +154,12 @@ and Claude Code's hook is the only one:
+ The cost is deliberate and belongs in the user docs: a user with any deny rule
+ keeps the behaviour they had before the wrap existed.
+ 
++The Claude hook and `rtk hook check --agent claude` share one settings scan for
++the verdict and wrap attestation, so a malformed file is not read and warned
++about again for a fish command. Attestation uses the scan's raw deny entries and
++read/parse status only after the wrapper's syntax gates and fish probe pass.
++Other hosts do not enter the wrapper or perform its probes.
++
+ **Why it runs before the unattestable gate.** Every other rewrite refuses a
+ command the gate could not decompose. The wrap cannot wait for that gate and
+ still do its job: a host that evaluates the command string with a POSIX layer
+diff --git a/src/hooks/decision.rs b/src/hooks/decision.rs
+index 20d07747..0fc2e2cd 100644
+--- a/src/hooks/decision.rs
++++ b/src/hooks/decision.rs
+@@ -15,7 +15,7 @@
+ //! is what decides whether a fish script may be wrapped, because once a
+ //! script reaches a fish the verdict no longer describes what runs. Only
+ //! `rtk hook claude` qualifies — see
+-//! [`claude_hook_deny_rules`](super::permissions::claude_hook_deny_rules).
++//! [`ClaudeHookPermissions`](super::permissions::ClaudeHookPermissions).
+ //!
+ //! [`decide`] is the shared answer. What legitimately differs between callers
+ //! stays outside it: the verdict is passed in rather than looked up, so each
+@@ -39,14 +39,35 @@ use crate::discover::registry::rewrite_command;
+ pub(crate) enum HookDecision {
+     /// Rewrite, and the host may auto-allow it — an explicit user allow rule matched.
+     AllowRewrite(String),
+-    /// Rewrite, but leave approval to the host's own prompt.
+-    AskRewrite(String),
++    /// Rewrite, without an allow from RTK; [`AskOwner`] says whether the host's
++    /// own permission check decides or the hook asks itself.
++    AskRewrite(String, AskOwner),
+     /// Say nothing; let the host handle the command untouched.
+     Defer,
+     /// A deny rule matched — stay out of the way of the host's native deny.
+     Deny,
+ }
+ 
++/// Whether an [`HookDecision::AskRewrite`] may be left to the host's own
++/// permission rules, or the hook has to ask itself.
++///
++/// Each host renders an ask its own way. Only the Claude hook's path can be
++/// handed a [`AskOwner::Hook`] ask today (`rtk hook check --agent claude`
++/// prints it like any rewrite), and `rtk hook claude` is the host response that
++/// tells the two apart: no `permissionDecision` for [`AskOwner::Host`], `"ask"`
++/// for [`AskOwner::Hook`].
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub(crate) enum AskOwner {
++    /// The host's rules may judge the rewritten command as they would any
++    /// other: it says what runs.
++    Host,
++    /// The rewritten command hides its parts from the host's rules (the fish
++    /// wrap is one `rtk run` command), so no rule of the host may allow it
++    /// unprompted, no delegate relaxes it, and a rewrite that changed nothing
++    /// keeps its ask.
++    Hook,
++}
++
+ /// The environment variable a delegate sets to say which agent it speaks for.
+ ///
+ /// Deliberately not a CLI flag. `Commands::Rewrite`'s positional is
+@@ -117,13 +138,16 @@ impl ApprovalOwner {
+     /// the user's own instruction and is left for the host to honour; every
+     /// other decision passes through by construction.
+     ///
+-    /// A fish wrap cannot arrive here: the delegate paths are
+-    /// [`DenyRules::Unattested`], so they never produce one.
++    /// Only an ask the host owns relaxes. An [`AskOwner::Hook`] ask is never
++    /// promoted, though none reaches a delegate today: the delegate paths are
++    /// [`DenyRules::Unattested`], so they never wrap.
+     pub(crate) fn apply(self, decision: HookDecision, verdict: PermissionVerdict) -> HookDecision {
+         match (self, verdict, decision) {
+-            (Self::Delegate, PermissionVerdict::Default, HookDecision::AskRewrite(rewritten)) => {
+-                HookDecision::AllowRewrite(rewritten)
+-            }
++            (
++                Self::Delegate,
++                PermissionVerdict::Default,
++                HookDecision::AskRewrite(rewritten, AskOwner::Host),
++            ) => HookDecision::AllowRewrite(rewritten),
+             (_, _, other) => other,
+         }
+     }
+@@ -204,6 +228,27 @@ pub(crate) fn decide_with_wrap(
+     transparent_prefixes: &[String],
+     deny_rules: DenyRules,
+     wrap_fish: fn(&str) -> Option<String>,
++) -> HookDecision {
++    decide_with_attestation(
++        cmd,
++        verdict,
++        excluded,
++        transparent_prefixes,
++        deny_rules.permit_wrap().then_some(|| deny_rules),
++        wrap_fish,
++    )
++}
++
++/// `None` keeps callers without wrap authority out of the wrapper entirely.
++/// A Claude settings snapshot is attested only after the wrapper's pure gates
++/// and environment probes succeed.
++fn decide_with_attestation(
++    cmd: &str,
++    verdict: PermissionVerdict,
++    excluded: &[String],
++    transparent_prefixes: &[String],
++    attest: Option<impl FnOnce() -> DenyRules>,
++    wrap_fish: fn(&str) -> Option<String>,
+ ) -> HookDecision {
+     if verdict == PermissionVerdict::Deny {
+         return HookDecision::Deny;
+@@ -229,10 +274,16 @@ pub(crate) fn decide_with_wrap(
+     // the *host* rather than about the script: this host's deny rules are ones
+     // RTK reads, and there are none. Every other case defers, which is what
+     // the command did before the wrap existed. See [`DenyRules`].
+-    if deny_rules.permit_wrap() && wrap_fish(cmd).is_some() {
++    if let Some(attest) = attest
++        && wrap_fish(cmd).is_some()
++        && attest().permit_wrap()
++    {
+         let rewritten = rewrite_command(cmd, excluded, transparent_prefixes);
+         let script = rewritten.as_deref().unwrap_or(cmd);
+-        return HookDecision::AskRewrite(crate::discover::fish_script::wrap(script));
++        return HookDecision::AskRewrite(
++            crate::discover::fish_script::wrap(script),
++            AskOwner::Hook,
++        );
+     }
+ 
+     if crate::discover::lexer::contains_unattestable_construct(cmd) {
+@@ -243,7 +294,7 @@ pub(crate) fn decide_with_wrap(
+         Some(rewritten) if verdict == PermissionVerdict::Allow => {
+             HookDecision::AllowRewrite(rewritten)
+         }
+-        Some(rewritten) => HookDecision::AskRewrite(rewritten),
++        Some(rewritten) => HookDecision::AskRewrite(rewritten, AskOwner::Host),
+         None => HookDecision::Defer,
+     }
+ }
+@@ -279,6 +330,34 @@ pub(crate) fn decide_for_agent_at(
+     verdict: PermissionVerdict,
+     deny_rules: DenyRules,
+     cwd: Option<&str>,
++) -> HookDecision {
++    decide_for_agent_at_with_attestation(
++        cmd,
++        verdict,
++        deny_rules.permit_wrap().then_some(|| deny_rules),
++        cwd,
++    )
++}
++
++/// The real Claude hook and its diagnostic share the same permission snapshot.
++pub(crate) fn decide_for_claude_hook_at(
++    cmd: &str,
++    permissions: &super::permissions::ClaudeHookPermissions,
++    cwd: Option<&str>,
++) -> HookDecision {
++    decide_for_agent_at_with_attestation(
++        cmd,
++        permissions.verdict,
++        Some(|| permissions.deny_rules()),
++        cwd,
++    )
++}
++
++fn decide_for_agent_at_with_attestation(
++    cmd: &str,
++    verdict: PermissionVerdict,
++    attest: Option<impl FnOnce() -> DenyRules>,
++    cwd: Option<&str>,
+ ) -> HookDecision {
+     let (mut excluded, transparent_prefixes) = crate::core::config::hook_rewrite_params();
+     if cwd.is_some_and(in_claude_worktree) {
+@@ -286,7 +365,14 @@ pub(crate) fn decide_for_agent_at(
+     }
+     suppress_identity(
+         cmd,
+-        decide_with_params(cmd, verdict, &excluded, &transparent_prefixes, deny_rules),
++        decide_with_attestation(
++            cmd,
++            verdict,
++            &excluded,
++            &transparent_prefixes,
++            attest,
++            crate::discover::fish_script::try_wrap,
++        ),
+     )
+ }
+ 
+@@ -331,7 +417,8 @@ pub(crate) fn in_claude_worktree(cwd: &str) -> bool {
+ /// pins the difference.
+ pub(crate) fn suppress_identity(cmd: &str, decision: HookDecision) -> HookDecision {
+     match decision {
+-        HookDecision::AllowRewrite(ref rewritten) | HookDecision::AskRewrite(ref rewritten)
++        HookDecision::AllowRewrite(ref rewritten)
++        | HookDecision::AskRewrite(ref rewritten, AskOwner::Host)
+             if rewritten == cmd =>
+         {
+             HookDecision::Defer
+@@ -353,7 +440,7 @@ pub(crate) fn suppress_identity(cmd: &str, decision: HookDecision) -> HookDecisi
+ pub(crate) enum AgentPath {
+     /// `rtk hook claude` — the one host whose rules RTK reads and whose hook
+     /// asks explicitly for every wrap it builds, which is what the fish wrap needs
+-    /// (`permissions::claude_hook_deny_rules`). Copilot reads the same
++    /// (`permissions::ClaudeHookPermissions`). Copilot reads the same
+     /// settings but judges the returned command itself, so it is
+     /// [`AgentPath::InProcess`] like every other host.
+     ClaudeHook,
+@@ -465,23 +552,6 @@ impl AgentPath {
+         }
+     }
+ 
+-    /// Whether a fish script may be wrapped for this agent.
+-    ///
+-    /// Only Claude Code's own hook can say so. Every other path either reads a
+-    /// rule source that is not the one enforced, or hands the rewritten
+-    /// command to a host that judges it again — see
+-    /// [`claude_hook_deny_rules`](super::permissions::claude_hook_deny_rules).
+-    /// A rules-file install has no hook at all, so `rtk hook check` must not
+-    /// show it a wrap nothing would ever emit. The Claude hook's answer comes
+-    /// from the same gate the hook itself uses, so the two walk the settings
+-    /// alike.
+-    fn deny_rules(&self, cmd: &str) -> DenyRules {
+-        match self {
+-            Self::ClaudeHook => super::permissions::claude_hook_deny_rules_for(cmd),
+-            Self::InProcess(_) | Self::ViaRewrite(_) | Self::RulesOnly => DenyRules::Unattested,
+-        }
+-    }
+-
+     /// Who owns approval for this agent — [`ApprovalOwner::Rtk`] for every
+     /// path but a delegate that gates the rewritten command itself.
+     fn approval_owner(&self) -> ApprovalOwner {
+@@ -495,9 +565,13 @@ impl AgentPath {
+     /// runtime, including discarding a rewrite that changed nothing and
+     /// relaxing the default ask the agent would only ask about twice.
+     pub(crate) fn decide(&self, cmd: &str) -> HookDecision {
++        if matches!(self, Self::ClaudeHook) {
++            let permissions = super::permissions::check_claude_hook_command(cmd);
++            return decide_for_claude_hook_at(cmd, &permissions, None);
++        }
+         let verdict = self.verdict(cmd);
+         self.approval_owner().apply(
+-            decide_for_agent(cmd, verdict, self.deny_rules(cmd)),
++            decide_for_agent(cmd, verdict, DenyRules::Unattested),
+             verdict,
+         )
+     }
+@@ -618,7 +692,7 @@ mod tests {
+                 &[],
+                 DenyRules::NoneConfigured
+             ),
+-            HookDecision::AskRewrite(_)
++            HookDecision::AskRewrite(_, AskOwner::Host)
+         ));
+     }
+ 
+@@ -684,7 +758,7 @@ mod tests {
+                 &[],
+                 DenyRules::Unattested
+             ),
+-            HookDecision::AskRewrite(_)
++            HookDecision::AskRewrite(_, AskOwner::Host)
+         ));
+     }
+ 
+@@ -724,7 +798,7 @@ mod tests {
+                 &[],
+                 DenyRules::NoneConfigured
+             ),
+-            HookDecision::AskRewrite(_)
++            HookDecision::AskRewrite(_, AskOwner::Host)
+         ));
+     }
+ 
+@@ -755,12 +829,15 @@ mod tests {
+             &[],
+             DenyRules::NoneConfigured,
+         );
+-        assert_eq!(decided, HookDecision::AskRewrite(cmd.to_string()));
++        assert_eq!(
++            decided,
++            HookDecision::AskRewrite(cmd.to_string(), AskOwner::Host)
++        );
+         assert_eq!(suppress_identity(cmd, decided), HookDecision::Defer);
+     }
+ 
+     mod fish_wrap {
+-        use super::super::{HookDecision, decide_with_wrap};
++        use super::super::{AskOwner, HookDecision, decide_with_attestation, decide_with_wrap};
+         use crate::hooks::permissions::{DenyRules, PermissionVerdict};
+ 
+         /// Real classification and assembly, with the environment gates pinned
+@@ -787,7 +864,8 @@ mod tests {
+                     wrap_stub
+                 ),
+                 HookDecision::AskRewrite(
+-                    "rtk run --shell fish -c 'test -d src; and git status'".to_string()
++                    "rtk run --shell fish -c 'test -d src; and git status'".to_string(),
++                    AskOwner::Hook
+                 )
+             );
+         }
+@@ -807,7 +885,8 @@ mod tests {
+                     wrap_stub
+                 ),
+                 HookDecision::AskRewrite(
+-                    "rtk run --shell fish -c 'rtk git diff HEAD~3 HEAD; and true'".to_string()
++                    "rtk run --shell fish -c 'rtk git diff HEAD~3 HEAD; and true'".to_string(),
++                    AskOwner::Hook
+                 )
+             );
+         }
+@@ -835,7 +914,7 @@ mod tests {
+                         &[],
+                         &[],
+                         DenyRules::Unattested,
+-                        wrap_stub
++                        |_| panic!("unattested callers must not probe fish")
+                     ),
+                     decide_with_wrap(
+                         cmd,
+@@ -864,7 +943,8 @@ mod tests {
+                     wrap_stub
+                 ),
+                 HookDecision::AskRewrite(
+-                    "rtk run --shell fish -c 'test -d src; and git status'".to_string()
++                    "rtk run --shell fish -c 'test -d src; and git status'".to_string(),
++                    AskOwner::Hook
+                 )
+             );
+         }
+@@ -884,7 +964,8 @@ mod tests {
+                     wrap_stub
+                 ),
+                 HookDecision::AskRewrite(
+-                    "rtk run --shell fish -c 'git diff HEAD~3 HEAD; and true'".to_string()
++                    "rtk run --shell fish -c 'git diff HEAD~3 HEAD; and true'".to_string(),
++                    AskOwner::Hook
+                 )
+             );
+         }
+@@ -903,7 +984,7 @@ mod tests {
+                     DenyRules::NoneConfigured,
+                     wrap_stub
+                 ),
+-                HookDecision::AskRewrite(_)
++                HookDecision::AskRewrite(_, AskOwner::Hook)
+             ));
+         }
+ 
+@@ -911,13 +992,13 @@ mod tests {
+         #[test]
+         fn deny_outranks_the_wrap() {
+             assert_eq!(
+-                decide_with_wrap(
++                decide_with_attestation(
+                     "test -d src; and git status",
+                     PermissionVerdict::Deny,
+                     &[],
+                     &[],
+-                    DenyRules::NoneConfigured,
+-                    wrap_stub
++                    Some(|| panic!("denied commands must not be attested")),
++                    |_| panic!("denied commands must not probe fish")
+                 ),
+                 HookDecision::Deny
+             );
+@@ -928,12 +1009,12 @@ mod tests {
+             // No fish available: `and git status` is just a command bash would
+             // run, and nothing in it is rewritable, so the decision defers.
+             assert_eq!(
+-                decide_with_wrap(
++                decide_with_attestation(
+                     "test -d src; and git status",
+                     PermissionVerdict::Default,
+                     &[],
+                     &[],
+-                    DenyRules::NoneConfigured,
++                    Some(|| panic!("a refused wrap must not be attested")),
+                     wrap_none
+                 ),
+                 HookDecision::Defer
+@@ -951,7 +1032,7 @@ mod tests {
+                     DenyRules::NoneConfigured,
+                     wrap_stub
+                 ),
+-                HookDecision::AskRewrite(rewritten) if rewritten.starts_with("rtk git status")
++                HookDecision::AskRewrite(rewritten, AskOwner::Host) if rewritten.starts_with("rtk git status")
+             ));
+         }
+     }
+@@ -986,6 +1067,27 @@ mod tests {
+         );
+     }
+ 
++    /// Only an ask the host may judge is dropped as a no-op: one the hook owns
++    /// keeps its explicit ask, whatever the text.
++    #[test]
++    fn suppress_identity_keeps_an_ask_the_hook_owns() {
++        let cmd = "rtk run --shell fish -c 'test -d src; and git status'";
++        assert_eq!(
++            suppress_identity(
++                cmd,
++                HookDecision::AskRewrite(cmd.to_string(), AskOwner::Hook)
++            ),
++            HookDecision::AskRewrite(cmd.to_string(), AskOwner::Hook)
++        );
++        assert_eq!(
++            suppress_identity(
++                cmd,
++                HookDecision::AskRewrite(cmd.to_string(), AskOwner::Host)
++            ),
++            HookDecision::Defer
++        );
++    }
++
+     /// Every install target `rtk` supports must resolve, or `rtk hook check`
+     /// rejects an agent the user really installed. Derived from `AgentTarget`
+     /// so a new variant fails here instead of silently going unanswerable.
+@@ -1098,19 +1200,27 @@ mod tests {
+     #[test]
+     fn a_delegate_owning_approval_relaxes_the_default_ask_only() {
+         let rewritten = || "rtk git status".to_string();
++        let wrapped = || "rtk run --shell fish -c 'rtk git status; and true'".to_string();
+         assert_eq!(
+             ApprovalOwner::Delegate.apply(
+-                HookDecision::AskRewrite(rewritten()),
++                HookDecision::AskRewrite(rewritten(), AskOwner::Host),
+                 PermissionVerdict::Default
+             ),
+             HookDecision::AllowRewrite(rewritten())
+         );
+         assert_eq!(
+             ApprovalOwner::Delegate.apply(
+-                HookDecision::AskRewrite(rewritten()),
++                HookDecision::AskRewrite(wrapped(), AskOwner::Hook),
++                PermissionVerdict::Default
++            ),
++            HookDecision::AskRewrite(wrapped(), AskOwner::Hook)
++        );
++        assert_eq!(
++            ApprovalOwner::Delegate.apply(
++                HookDecision::AskRewrite(rewritten(), AskOwner::Host),
+                 PermissionVerdict::Ask
+             ),
+-            HookDecision::AskRewrite(rewritten())
++            HookDecision::AskRewrite(rewritten(), AskOwner::Host)
+         );
+         assert_eq!(
+             ApprovalOwner::Delegate.apply(HookDecision::Deny, PermissionVerdict::Default),
+@@ -1136,7 +1246,7 @@ mod tests {
+         for (verdict, decision) in [
+             (
+                 PermissionVerdict::Ask,
+-                HookDecision::AskRewrite("rtk git status".to_string()),
++                HookDecision::AskRewrite("rtk git status".to_string(), AskOwner::Host),
+             ),
+             (
+                 PermissionVerdict::Allow,
+@@ -1146,7 +1256,7 @@ mod tests {
+             (PermissionVerdict::Default, HookDecision::Defer),
+         ] {
+             let expected = match &decision {
+-                HookDecision::AskRewrite(r) => HookDecision::AskRewrite(r.clone()),
++                HookDecision::AskRewrite(r, owner) => HookDecision::AskRewrite(r.clone(), *owner),
+                 HookDecision::AllowRewrite(r) => HookDecision::AllowRewrite(r.clone()),
+                 HookDecision::Deny => HookDecision::Deny,
+                 HookDecision::Defer => HookDecision::Defer,
+diff --git a/src/hooks/hook_cmd.rs b/src/hooks/hook_cmd.rs
+index e6dcaf23..a5a58823 100644
+--- a/src/hooks/hook_cmd.rs
++++ b/src/hooks/hook_cmd.rs
+@@ -4,7 +4,7 @@
+ //! corrupts the JSON protocol (Claude Code bug #4669 silently disables the hook).
+ 
+ use super::constants::PRE_TOOL_USE_KEY;
+-use super::decision::{self, HookDecision};
++use super::decision::{self, AskOwner, HookDecision};
+ use super::permissions::{self, PermissionVerdict};
+ use super::permissions_opencode;
+ use anyhow::{Context, Result};
+@@ -270,12 +270,12 @@ fn decide_hook_action(cmd: &str, host: permissions::Host, cwd: Option<&str>) ->
+ /// shares `Host::Claude` for its verdict but judges the returned command
+ /// itself, so it keeps [`decide_hook_action`].
+ fn decide_claude_hook_action(cmd: &str, cwd: Option<&str>) -> HookDecision {
+-    decide_from_verdict(
+-        cmd,
+-        permissions::check_command_for(cmd, permissions::Host::Claude),
+-        permissions::claude_hook_deny_rules_for(cmd),
+-        cwd,
+-    )
++    let permissions = permissions::check_claude_hook_command(cmd);
++    if permissions.verdict == PermissionVerdict::Deny {
++        return HookDecision::Deny;
++    }
++    crate::hooks::rewrite_cmd::track_tee_read(cmd);
++    decision::decide_for_claude_hook_at(cmd, &permissions, cwd)
+ }
+ 
+ fn handle_vscode(cmd: &str, input: &Value) -> Result<()> {
+@@ -313,7 +313,7 @@ fn vscode_response_from_decision(
+         }
+         HookDecision::Defer => return None,
+         HookDecision::AllowRewrite(r) => (r, true),
+-        HookDecision::AskRewrite(r) => (r, false),
++        HookDecision::AskRewrite(r, _) => (r, false),
+     };
+ 
+     audit_log("rewrite", cmd, &rewritten);
+@@ -349,7 +349,7 @@ fn copilot_ide_response_from_decision(decision: HookDecision, cmd: &str) -> Opti
+             audit_log("deny", cmd, "");
+             "Blocked by RTK permission rule".to_string()
+         }
+-        HookDecision::AllowRewrite(rewritten) | HookDecision::AskRewrite(rewritten) => {
++        HookDecision::AllowRewrite(rewritten) | HookDecision::AskRewrite(rewritten, _) => {
+             audit_log("rewrite", cmd, &rewritten);
+             format!("RTK token optimization: re-run this command as `{rewritten}` instead.")
+         }
+@@ -381,7 +381,7 @@ fn copilot_cli_response_from_decision(
+         }
+         HookDecision::Defer => return None,
+         HookDecision::AllowRewrite(r) => (r, true),
+-        HookDecision::AskRewrite(r) => (r, false),
++        HookDecision::AskRewrite(r, _) => (r, false),
+     };
+ 
+     audit_log("rewrite", cmd, &rewritten);
+@@ -471,7 +471,7 @@ fn run_gemini_inner_impl(
+             audit_log("rewrite", cmd, rewritten);
+             gemini_json("allow", Some(rewritten))
+         }
+-        HookDecision::AskRewrite(ref rewritten) => {
++        HookDecision::AskRewrite(ref rewritten, _) => {
+             audit_log("ask", cmd, rewritten);
+             gemini_json("ask_user", Some(rewritten))
+         }
+@@ -534,7 +534,7 @@ fn run_antigravity_inner(input: &str) -> Value {
+             "decision": "deny",
+             "reason": "Blocked by RTK permission rule"
+         }),
+-        HookDecision::AllowRewrite(ref rewritten) | HookDecision::AskRewrite(ref rewritten) => {
++        HookDecision::AllowRewrite(ref rewritten) | HookDecision::AskRewrite(ref rewritten, _) => {
+             audit_log("rewrite", cmd, rewritten);
+             json!({
+                 "decision": "allow",
+@@ -594,7 +594,7 @@ fn run_vibe_inner(input: &str) -> Option<String> {
+             audit_log("deny", cmd, "");
+             Some(r#"{"decision":"deny","reason":"Blocked by RTK permission rule"}"#.to_string())
+         }
+-        HookDecision::AllowRewrite(ref rewritten) | HookDecision::AskRewrite(ref rewritten) => {
++        HookDecision::AllowRewrite(ref rewritten) | HookDecision::AskRewrite(ref rewritten, _) => {
+             audit_log("rewrite", cmd, rewritten);
+             Some(vibe_rewrite_json(rewritten))
+         }
+@@ -723,7 +723,7 @@ fn process_claude_payload_from_decision(
+     cmd: &str,
+     decision: HookDecision,
+ ) -> PayloadAction {
+-    let (rewritten, allow) = match decision {
++    let (rewritten, permission_decision, outcome) = match decision {
+         HookDecision::Deny => {
+             return PayloadAction::Skip {
+                 decision: HookOutcome::Deny,
+@@ -738,42 +738,18 @@ fn process_claude_payload_from_decision(
+                 cmd: cmd.to_string(),
+             };
+         }
+-        HookDecision::AllowRewrite(r) => (r, true),
+-        HookDecision::AskRewrite(r) => (r, false),
+-    };
+-
+-    // A wrap carries its ask explicitly. Without a `permissionDecision`,
+-    // Claude Code runs its own permission check on what RTK returned — and
+-    // what it sees is one `rtk run --shell fish -c '…'` command, not the
+-    // script's own. An allow rule matching `rtk` would run the whole script
+-    // unprompted, and a rule RTK cannot read (`--settings`,
+-    // `--disallowedTools`, managed settings, a project the agent has moved
+-    // away from) could no longer match anything inside it. Asking is the only
+-    // outcome that does not depend on rules this hook cannot see.
+-    //
+-    // Only a wrap RTK built qualifies. None exists with the flag off, so the
+-    // hook then answers exactly as it does without the feature. With it on,
+-    // `try_wrap` never wraps a command whose first word is `rtk`, so a command
+-    // that already starts in the wrap form is one the agent typed: the rules
+-    // only rewrote around it, and it keeps its ordinary decision.
+-    let permission_decision = if crate::core::config::cached_config().hooks.wrap_fish_scripts
+-        && crate::discover::fish_script::is_wrapped(&rewritten)
+-        && !crate::discover::fish_script::is_wrapped(cmd.trim_start())
+-    {
+-        Some("ask")
+-    } else {
+-        allow.then_some("allow")
++        HookDecision::AllowRewrite(r) => (r, Some("allow"), HookOutcome::Allow),
++        HookDecision::AskRewrite(r, AskOwner::Host) => (r, None, HookOutcome::Ask),
++        // The host would judge the command RTK built, not the parts inside it
++        // (a fish wrap is one `rtk run` command), so the hook asks itself.
++        HookDecision::AskRewrite(r, AskOwner::Hook) => (r, Some("ask"), HookOutcome::Ask),
+     };
+ 
+     PayloadAction::Rewrite {
+         cmd: cmd.to_string(),
+         output: pre_tool_use_rewrite_output(v, &rewritten, permission_decision),
+         rewritten,
+-        decision: if allow {
+-            HookOutcome::Allow
+-        } else {
+-            HookOutcome::Ask
+-        },
++        decision: outcome,
+     }
+ }
+ 
+@@ -917,7 +893,7 @@ fn process_trae_payload(v: &Value) -> Option<TraeRewrite> {
+         .and_then(Value::as_str)
+         .filter(|command| !command.is_empty())?;
+     let rewritten = match decide_hook_action(command, permissions::Host::Trae, None) {
+-        HookDecision::AllowRewrite(rewritten) | HookDecision::AskRewrite(rewritten) => rewritten,
++        HookDecision::AllowRewrite(rewritten) | HookDecision::AskRewrite(rewritten, _) => rewritten,
+         HookDecision::Deny | HookDecision::Defer => return None,
+     };
+ 
+@@ -1031,7 +1007,7 @@ fn process_codex_payload_from_decision(
+ ) -> PayloadAction {
+     let (rewritten, outcome) = match decision {
+         HookDecision::AllowRewrite(rewritten) => (rewritten, HookOutcome::Allow),
+-        HookDecision::AskRewrite(rewritten) => (rewritten, HookOutcome::Ask),
++        HookDecision::AskRewrite(rewritten, _) => (rewritten, HookOutcome::Ask),
+         HookDecision::Deny => {
+             return PayloadAction::Skip {
+                 decision: HookOutcome::Deny,
+@@ -1152,7 +1128,7 @@ pub fn run_cursor() -> Result<()> {
+             audit_log("rewrite", &cmd, &rewritten);
+             cursor_allow(&rewritten)
+         }
+-        HookDecision::AskRewrite(rewritten) => {
++        HookDecision::AskRewrite(rewritten, _) => {
+             audit_log("ask", &cmd, &rewritten);
+             cursor_ask(&rewritten)
+         }
+@@ -1215,7 +1191,7 @@ fn run_cursor_inner_with_rules(
+     let verdict = permissions::check_command_with_rules(&cmd, deny_rules, ask_rules, allow_rules);
+     match decide_from_verdict(&cmd, verdict, permissions::DenyRules::Unattested, None) {
+         HookDecision::AllowRewrite(rewritten) => cursor_allow(&rewritten),
+-        HookDecision::AskRewrite(rewritten) => cursor_ask(&rewritten),
++        HookDecision::AskRewrite(rewritten, _) => cursor_ask(&rewritten),
+         _ => "{}".to_string(),
+     }
+ }
+@@ -1265,7 +1241,7 @@ fn droid_response_from_decision(v: &Value, cmd: &str, decision: HookDecision) ->
+             return None;
+         }
+         HookDecision::Defer => return None,
+-        HookDecision::AllowRewrite(r) | HookDecision::AskRewrite(r) => r,
++        HookDecision::AllowRewrite(r) | HookDecision::AskRewrite(r, _) => r,
+     };
+ 
+     audit_log("rewrite", cmd, &rewritten);
+@@ -1323,7 +1299,7 @@ fn opencode_answer(cmd: &str, rules: &[permissions_opencode::Rule]) -> Value {
+             return json!({});
+         }
+         HookDecision::Defer => return json!({}),
+-        HookDecision::AllowRewrite(r) | HookDecision::AskRewrite(r) => r,
++        HookDecision::AllowRewrite(r) | HookDecision::AskRewrite(r, _) => r,
+     };
+ 
+     let after = permissions_opencode::check_command_with_opencode_rules(&rewritten, rules);
+@@ -1528,7 +1504,7 @@ mod tests {
+         });
+         for decision in [
+             HookDecision::AllowRewrite("rtk git status".into()),
+-            HookDecision::AskRewrite("rtk git status".into()),
++            HookDecision::AskRewrite("rtk git status".into(), AskOwner::Host),
+         ] {
+             let response = vscode_response_from_decision(decision, "git status", &input).unwrap();
+             let mut expected = input["tool_input"].clone();
+@@ -1560,7 +1536,7 @@ mod tests {
+         // Copilot CLI 1.0.66+ treats it as authoritative and forces a blocking
+         // dialog with no "remember" option on every rewritten command.
+         let r = vscode_response_from_decision(
+-            HookDecision::AskRewrite("rtk cargo test".into()),
++            HookDecision::AskRewrite("rtk cargo test".into(), AskOwner::Host),
+             "cargo test",
+             &vscode_input("Bash", "cargo test"),
+         )
+@@ -1617,7 +1593,7 @@ mod tests {
+         // Copilot CLI 1.0.66+ forced-prompt bug from #3037.
+         let r = copilot_cli_response_from_decision(
+             &cli_args("cargo test"),
+-            HookDecision::AskRewrite("rtk cargo test".into()),
++            HookDecision::AskRewrite("rtk cargo test".into(), AskOwner::Host),
+             "cargo test",
+         )
+         .unwrap();
+@@ -1669,7 +1645,7 @@ mod tests {
+     #[test]
+     fn test_copilot_ide_rewrite_returns_deny_with_suggestion() {
+         let response = copilot_ide_response_from_decision(
+-            HookDecision::AskRewrite("rtk git status".into()),
++            HookDecision::AskRewrite("rtk git status".into(), AskOwner::Host),
+             "git status",
+         )
+         .unwrap();
+@@ -1757,7 +1733,7 @@ mod tests {
+         });
+         let r = copilot_cli_response_from_decision(
+             &args,
+-            HookDecision::AskRewrite("rtk cargo install ripgrep".into()),
++            HookDecision::AskRewrite("rtk cargo install ripgrep".into(), AskOwner::Host),
+             "cargo install ripgrep",
+         )
+         .unwrap();
+@@ -2073,7 +2049,7 @@ mod tests {
+         match process_claude_payload_from_decision(
+             &v,
+             "git status",
+-            HookDecision::AskRewrite("rtk git status".to_string()),
++            HookDecision::AskRewrite("rtk git status".to_string(), AskOwner::Host),
+         ) {
+             PayloadAction::Rewrite { decision, .. } => assert_eq!(decision, HookOutcome::Ask),
+             other => {
+@@ -2082,6 +2058,51 @@ mod tests {
+         }
+     }
+ 
++    /// A wrap RTK built asks explicitly, since the host would only judge the
++    /// `rtk run` command, and is logged as an ask. The same text as an
++    /// ordinary ask leaves the decision to the host.
++    #[test]
++    fn test_process_claude_payload_decision_fish_wrap_asks_explicitly() {
++        let cmd = "test -d src; and git status";
++        let wrapped = "rtk run --shell fish -c 'test -d src; and git status'";
++        let v = claude_input_value(cmd);
++        for (decision, expected) in [
++            (
++                HookDecision::AskRewrite(wrapped.to_string(), AskOwner::Hook),
++                Some("ask"),
++            ),
++            (
++                HookDecision::AskRewrite(wrapped.to_string(), AskOwner::Host),
++                None,
++            ),
++        ] {
++            match process_claude_payload_from_decision(&v, cmd, decision) {
++                PayloadAction::Rewrite {
++                    decision,
++                    output,
++                    rewritten,
++                    ..
++                } => {
++                    assert_eq!(decision, HookOutcome::Ask, "{expected:?}");
++                    assert_eq!(rewritten, wrapped);
++                    assert_eq!(
++                        output
++                            .pointer("/hookSpecificOutput/updatedInput/command")
++                            .and_then(Value::as_str),
++                        Some(wrapped)
++                    );
++                    assert_eq!(
++                        output
++                            .pointer("/hookSpecificOutput/permissionDecision")
++                            .and_then(Value::as_str),
++                        expected
++                    );
++                }
++                other => panic!("expected Rewrite, got {other:?}"),
++            }
++        }
++    }
++
+     #[test]
+     fn test_process_claude_payload_decision_deny() {
+         let v = claude_input_value("rm -rf /");
+@@ -2959,7 +2980,7 @@ mod tests {
+     fn test_decide_ask_for_default_verdict() {
+         assert!(matches!(
+             decide_with_rules("git status", &[], &[], &[]),
+-            HookDecision::AskRewrite(_)
++            HookDecision::AskRewrite(_, AskOwner::Host)
+         ));
+     }
+ 
+@@ -3040,7 +3061,7 @@ mod tests {
+                 r#"{"decision":"deny","reason":"Blocked by RTK permission rule"}"#.to_string()
+             }
+             HookDecision::AllowRewrite(r) => gemini_json("allow", Some(&r)),
+-            HookDecision::AskRewrite(r) => gemini_json("ask_user", Some(&r)),
++            HookDecision::AskRewrite(r, _) => gemini_json("ask_user", Some(&r)),
+             HookDecision::Defer => gemini_json("ask_user", None),
+         }
+     }
+@@ -3623,7 +3644,7 @@ mod tests {
+             &[],
+             &all_allowed(),
+         ) {
+-            HookDecision::AskRewrite(rewritten) => {
++            HookDecision::AskRewrite(rewritten, AskOwner::Host) => {
+                 assert_eq!(
+                     rewritten,
+                     r#"bash -c "rtk read foo --head-lines 10 && rtk grep -R bar .""#
+diff --git a/src/hooks/hook_cmd/claude_pipeline.rs b/src/hooks/hook_cmd/claude_pipeline.rs
+index 4b224772..31fc2f64 100644
+--- a/src/hooks/hook_cmd/claude_pipeline.rs
++++ b/src/hooks/hook_cmd/claude_pipeline.rs
+@@ -157,7 +157,7 @@ fn shell_gate(v: &Value) -> bool {
+             // it does without the feature: a fish script the ordinary rewrite
+             // would defer stays deferred, and one it would rewrite swaps.
+             match decision::decide_for_agent(cmd, verdict, permissions::DenyRules::Unattested) {
+-                HookDecision::AllowRewrite(_) | HookDecision::AskRewrite(_) => {
++                HookDecision::AllowRewrite(_) | HookDecision::AskRewrite(_, _) => {
+                     let output = pre_tool_use_rewrite_output(v, &command, None);
+                     let _ = writeln!(io::stdout(), "{output}");
+                     audit_log("rewrite", cmd, &command);
+diff --git a/src/hooks/init/mod.rs b/src/hooks/init/mod.rs
+index a9046b47..87a18ff0 100644
+--- a/src/hooks/init/mod.rs
++++ b/src/hooks/init/mod.rs
+@@ -897,7 +897,7 @@ fn report_pipeline_health() {
+ /// config channel (settings.json `env`); everyone else keeps the manual
+ /// export line from `rtk llm-proxy start --env`.
+ /// The base URL the global settings point Claude Code at, if any.
+-fn proxy_env_target() -> Option<String> {
++pub(super) fn proxy_env_target() -> Option<String> {
+     let dir = resolve_claude_dir().ok()?;
+     let content = fs::read_to_string(dir.join(SETTINGS_JSON)).ok()?;
+     let root: serde_json::Value = from_json_str(strip_leading_bom(&content)).ok()?;
+diff --git a/src/hooks/permissions.rs b/src/hooks/permissions.rs
+index 6fc275c8..1ec43aad 100644
+--- a/src/hooks/permissions.rs
++++ b/src/hooks/permissions.rs
+@@ -88,14 +88,13 @@ pub fn check_command_for_agent(cmd: &str, host: Host, agent: Option<&str>) -> Pe
+ /// So the wrap is offered on one host only, Claude Code's own hook: RTK reads
+ /// its settings files, and the hook asks explicitly for every wrap it builds, so no
+ /// allow rule matching `rtk` can run the script unprompted. See
+-/// [`claude_hook_deny_rules`].
++/// [`ClaudeHookPermissions::deny_rules`].
+ #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+ pub(crate) enum DenyRules {
+     /// Every settings file RTK reads parsed, and none carries a deny rule.
+     NoneConfigured,
+-    /// Anything else: a deny rule is present, a file could not be parsed, the
+-    /// wrap is off, the command is not provably fish, or this caller is not
+-    /// the Claude hook.
++    /// Anything else: a deny rule is present, a file could not be parsed, or
++    /// this caller is not the Claude hook.
+     Unattested,
+ }
+ 
+@@ -106,7 +105,7 @@ impl DenyRules {
+     }
+ }
+ 
+-/// What RTK can say about the deny rules in force for `rtk hook claude`.
++/// One Claude settings scan, shared by the verdict and lazy wrap attestation.
+ ///
+ /// The settings files [`load_permission_rules`] reads are the rules RTK can
+ /// see, not all of Claude Code's: `--settings`, `--disallowedTools`, managed
+@@ -137,32 +136,39 @@ impl DenyRules {
+ /// - `rtk rewrite` reads Claude's rules for delegates that do not prompt on
+ ///   exit 3 at all (`hooks/pi/rtk.ts`, `hooks/hermes/rtk-rewrite`), and
+ ///   OpenClaw matches its exec checks against the returned string.
+-pub(crate) fn claude_hook_deny_rules() -> DenyRules {
+-    let mut scan = SettingsScan::default();
+-    let _ = load_permission_rules_tracking(&get_settings_paths(), &mut scan);
+-    if scan.every_file_read && !scan.any_deny_entry {
+-        DenyRules::NoneConfigured
+-    } else {
+-        DenyRules::Unattested
+-    }
++pub(crate) struct ClaudeHookPermissions {
++    pub(crate) verdict: PermissionVerdict,
++    scan: SettingsScan,
+ }
+ 
+-/// [`claude_hook_deny_rules`] where a wrap is possible at all: the wrap is
+-/// enabled and `cmd` is provably fish. Anywhere else the answer cannot change
+-/// a decision, so the settings are not walked a second time for it.
+-///
+-/// `rtk hook claude` and `rtk hook check --agent claude` both ask here, so the
+-/// two read the settings the same number of times.
+-pub(crate) fn claude_hook_deny_rules_for(cmd: &str) -> DenyRules {
+-    if crate::core::config::cached_config().hooks.wrap_fish_scripts
+-        && crate::discover::fish_script::is_unambiguous_fish(cmd)
+-    {
+-        claude_hook_deny_rules()
+-    } else {
+-        DenyRules::Unattested
++impl ClaudeHookPermissions {
++    /// Consulted only after the command passes the fish wrapper's gates.
++    pub(crate) fn deny_rules(&self) -> DenyRules {
++        if self.scan.every_file_read && !self.scan.any_deny_entry {
++            DenyRules::NoneConfigured
++        } else {
++            DenyRules::Unattested
++        }
+     }
+ }
+ 
++/// Read the Claude hook's rules once, retaining the raw deny-entry and read
++/// status needed if the decision later considers a fish wrap.
++pub(crate) fn check_claude_hook_command(cmd: &str) -> ClaudeHookPermissions {
++    let mut scan = SettingsScan::default();
++    let (deny_rules, ask_rules, allow_rules) =
++        load_permission_rules_tracking(&get_settings_paths(), &mut scan);
++    let (_, transparent_prefixes) = crate::core::config::hook_rewrite_params();
++    let verdict = check_command_with_rules_and_prefixes(
++        cmd,
++        &deny_rules,
++        &ask_rules,
++        &allow_rules,
++        &transparent_prefixes,
++    );
++    ClaudeHookPermissions { verdict, scan }
++}
++
+ /// What [`load_permission_rules_tracking`] saw besides the rules themselves.
+ struct SettingsScan {
+     /// Every settings file that exists was opened, decoded and parsed.
+@@ -398,9 +404,9 @@ fn load_permission_rules_from(paths: &[PathBuf]) -> (Vec<String>, Vec<String>, V
+ /// whether any deny entry exists at all.
+ ///
+ /// Both are the difference between "this user configured no deny rule" and
+-/// "RTK saw none" — see [`claude_hook_deny_rules`]. The rules themselves are
+-/// unaffected: the fail-closed `ask *` a skipped file contributes is the same
+-/// either way.
++/// "RTK saw none" — see [`ClaudeHookPermissions::deny_rules`]. The rules
++/// themselves are unaffected: the fail-closed `ask *` a skipped file
++/// contributes is the same either way.
+ fn load_permission_rules_tracking(
+     paths: &[PathBuf],
+     scan: &mut SettingsScan,
+diff --git a/src/hooks/rewrite_cmd.rs b/src/hooks/rewrite_cmd.rs
+index 3f4bc29d..56dc3517 100644
+--- a/src/hooks/rewrite_cmd.rs
++++ b/src/hooks/rewrite_cmd.rs
+@@ -114,7 +114,7 @@ pub fn run(cmd: &str) -> anyhow::Result<()> {
+             let _ = std::io::stdout().flush();
+             Ok(())
+         }
+-        HookDecision::AskRewrite(rewritten) => {
++        HookDecision::AskRewrite(rewritten, _) => {
+             print!("{}", rewritten);
+             let _ = std::io::stdout().flush();
+             std::process::exit(3);
+diff --git a/src/hooks/session_start.rs b/src/hooks/session_start.rs
+index e4c15033..7848b353 100644
+--- a/src/hooks/session_start.rs
++++ b/src/hooks/session_start.rs
+@@ -1,13 +1,16 @@
+ //! SessionStart processor: keep the proxy alive for sessions routed through it.
+ //!
+ //! Registered by the `rtk init -g` proxy on-ramp. When the session's
+-//! `ANTHROPIC_BASE_URL` points at a loopback address and nothing answers
++//! `ANTHROPIC_BASE_URL` points at a loopback address and nothing listens
+ //! there, launch `rtk llm-proxy start` (a no-op when the daemon is already
+ //! running) and report through `systemMessage` — user-visible, never model
+-//! context, so RTK spends no tokens configuring itself. Every failure path
+-//! returns silence rather than disrupting the session.
++//! context, so RTK spends no tokens configuring itself. A listener that does
++//! not answer as the RTK proxy is never replaced: the hook warns if RTK was set
++//! up for its address and otherwise leaves it to whoever runs it. A problem is
++//! at most a warning; nothing here disrupts the session.
+ 
+ use std::io::Write;
++use std::net::TcpStream;
+ use std::time::{Duration, Instant};
+ 
+ use anyhow::Context;
+@@ -26,6 +29,8 @@ pub fn ensure_proxy() -> Option<String> {
+     ensure_proxy_impl(
+         &url,
+         |addr| probe(addr, Duration::from_millis(150)),
++        |addr| is_listening(addr, Duration::from_millis(150)),
++        rtk_set_up_for,
+         spawn_start,
+         Duration::from_millis(700),
+     )
+@@ -34,18 +39,28 @@ pub fn ensure_proxy() -> Option<String> {
+ fn ensure_proxy_impl(
+     url: &str,
+     probe: impl Fn(&str) -> bool,
++    is_listening: impl Fn(&str) -> bool,
++    set_up_for: impl FnOnce(&[String]) -> bool,
+     spawn: impl FnOnce(&str) -> anyhow::Result<()>,
+     wait: Duration,
+ ) -> Option<String> {
+-    let addr = loopback_hostport(url)?;
+-    if probe(&addr) {
++    let addrs = loopback_addrs(url)?;
++    let addr = addrs.first()?;
++    if addrs.iter().any(|addr| probe(addr)) {
+         return None;
+     }
+-    match spawn(&addr) {
++    if addrs.iter().any(|addr| is_listening(addr)) {
++        return set_up_for(&addrs).then(|| {
++            format!(
++                "rtk: settings.json or RTK_PROXY_BIND expects the RTK proxy at {url}, but whatever holds that port is not answering as the RTK proxy — requests may fail or reach another service; free the port and run `rtk llm-proxy start --bind {addr}`, or remove that setting"
++            )
++        });
++    }
++    match spawn(addr) {
+         Ok(()) => {
+             let deadline = Instant::now() + wait;
+             loop {
+-                if probe(&addr) {
++                if probe(addr) {
+                     return Some(format!(
+                         "rtk: started the RTK proxy for this session ({url})"
+                     ));
+@@ -65,7 +80,10 @@ fn ensure_proxy_impl(
+     }
+ }
+ 
+-fn loopback_hostport(url: &str) -> Option<String> {
++/// Every address a client of `url` can land on, the one RTK binds first.
++/// `localhost` may resolve to either loopback family, so a listener on `[::1]`
++/// alone still takes the session's requests.
++fn loopback_addrs(url: &str) -> Option<Vec<String>> {
+     let rest = url
+         .strip_prefix("http://")
+         .or_else(|| url.strip_prefix("https://"))?;
+@@ -73,12 +91,26 @@ fn loopback_hostport(url: &str) -> Option<String> {
+     let (host, port) = hostport.rsplit_once(':')?;
+     port.parse::<u16>().ok()?;
+     match host {
+-        "localhost" => Some(format!("127.0.0.1:{port}")),
+-        "127.0.0.1" | "[::1]" => Some(format!("{host}:{port}")),
++        "localhost" => Some(vec![format!("127.0.0.1:{port}"), format!("[::1]:{port}")]),
++        "127.0.0.1" | "[::1]" => Some(vec![format!("{host}:{port}")]),
+         _ => None,
+     }
+ }
+ 
++/// Whether RTK was set up to serve one of `addrs`: the settings value the
++/// on-ramp writes, or a daemon moved with `RTK_PROXY_BIND`. `daemon_bind` does
++/// not fit here, because its default would claim any gateway on port 8080.
++fn rtk_set_up_for(addrs: &[String]) -> bool {
++    let bind =
++        crate::core::user_env::var("RTK_PROXY_BIND").map(|bind| format!("http://{}", bind.trim()));
++    [crate::hooks::init::proxy_env_target(), bind]
++        .into_iter()
++        .flatten()
++        .filter_map(|url| loopback_addrs(&url))
++        .flatten()
++        .any(|addr| addrs.contains(&addr))
++}
++
+ fn probe(addr: &str, timeout: Duration) -> bool {
+     // Identity, not liveness: a bare TCP connect accepts anything listening
+     // on the port (8080 is the most common dev-server port), so a stranger
+@@ -86,6 +118,12 @@ fn probe(addr: &str, timeout: Duration) -> bool {
+     crate::llm_proxy::is_rtk_proxy_at(addr, timeout)
+ }
+ 
++fn is_listening(addr: &str, timeout: Duration) -> bool {
++    addr.parse()
++        .ok()
++        .is_some_and(|addr| TcpStream::connect_timeout(&addr, timeout).is_ok())
++}
++
+ fn spawn_start(addr: &str) -> anyhow::Result<()> {
+     let exe = std::env::current_exe().context("resolve the rtk binary path")?;
+     std::process::Command::new(exe)
+@@ -101,25 +139,65 @@ fn spawn_start(addr: &str) -> anyhow::Result<()> {
+ #[cfg(test)]
+ mod tests {
+     use super::*;
++    use crate::core::test_isolation;
++    use crate::core::user_env;
++    use crate::hooks::constants::SETTINGS_JSON;
++    use crate::hooks::init::with_claude_dir_override;
+     use std::cell::Cell;
+ 
++    /// Answers one health check with `status`, like a gateway that is not RTK.
++    /// The returned listener holds the port until the test drops it.
++    fn http_gateway(
++        status: &'static str,
++    ) -> (
++        std::net::TcpListener,
++        std::net::SocketAddr,
++        std::thread::JoinHandle<()>,
++    ) {
++        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind gateway");
++        let addr = listener.local_addr().expect("gateway address");
++        let server = listener.try_clone().expect("clone gateway listener");
++        let responder = std::thread::spawn(move || {
++            use std::io::Read;
++
++            let (mut stream, _) = server.accept().expect("accept health check");
++            stream
++                .set_read_timeout(Some(Duration::from_secs(2)))
++                .expect("bound request read");
++            let read = stream.read(&mut [0; 1024]).expect("read health check");
++            assert!(read > 0, "health check request must not be empty");
++            write!(
++                stream,
++                "HTTP/1.1 {status}\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{{}}"
++            )
++            .expect("answer health check");
++        });
++        (listener, addr, responder)
++    }
++
++    fn write_base_url(claude_dir: &std::path::Path, url: &str) {
++        std::fs::write(
++            claude_dir.join(SETTINGS_JSON),
++            serde_json::json!({ "env": { "ANTHROPIC_BASE_URL": url } }).to_string(),
++        )
++        .expect("write settings.json");
++    }
++
++    fn addrs_of(url: &str) -> Vec<String> {
++        loopback_addrs(url).expect("a loopback url")
++    }
++
+     #[test]
+     fn only_loopback_urls_are_ours() {
++        assert_eq!(addrs_of("http://127.0.0.1:8080"), ["127.0.0.1:8080"]);
+         assert_eq!(
+-            loopback_hostport("http://127.0.0.1:8080").as_deref(),
+-            Some("127.0.0.1:8080")
+-        );
+-        assert_eq!(
+-            loopback_hostport("http://localhost:9000/v1").as_deref(),
+-            Some("127.0.0.1:9000")
+-        );
+-        assert_eq!(
+-            loopback_hostport("https://[::1]:8080").as_deref(),
+-            Some("[::1]:8080")
++            addrs_of("http://localhost:9000/v1"),
++            ["127.0.0.1:9000", "[::1]:9000"]
+         );
+-        assert_eq!(loopback_hostport("https://api.anthropic.com"), None);
+-        assert_eq!(loopback_hostport("http://127.0.0.1"), None);
+-        assert_eq!(loopback_hostport("ftp://127.0.0.1:8080"), None);
++        assert_eq!(addrs_of("https://[::1]:8080"), ["[::1]:8080"]);
++        assert_eq!(loopback_addrs("https://api.anthropic.com"), None);
++        assert_eq!(loopback_addrs("http://127.0.0.1"), None);
++        assert_eq!(loopback_addrs("ftp://127.0.0.1:8080"), None);
+     }
+ 
+     #[test]
+@@ -127,6 +205,8 @@ mod tests {
+         let out = ensure_proxy_impl(
+             "https://api.anthropic.com",
+             |_| panic!("must not probe a remote url"),
++            |_| panic!("must not connect to a remote url"),
++            |_| panic!("must not read the setup for a remote url"),
+             |_| panic!("must not spawn for a remote url"),
+             Duration::ZERO,
+         );
+@@ -138,12 +218,174 @@ mod tests {
+         let out = ensure_proxy_impl(
+             "http://127.0.0.1:8080",
+             |_| true,
++            |_| panic!("the health response already confirms a listener"),
++            |_| panic!("a daemon that answers needs no setup check"),
+             |_| panic!("must not spawn when the daemon answers"),
+             Duration::ZERO,
+         );
+         assert_eq!(out, None);
+     }
+ 
++    #[test]
++    fn occupied_port_is_silent_when_rtk_was_not_set_up() {
++        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind gateway");
++        let addr = listener.local_addr().expect("gateway address");
++        let out = ensure_proxy_impl(
++            &format!("http://{addr}"),
++            |addr| probe(addr, Duration::from_millis(150)),
++            |addr| is_listening(addr, Duration::from_millis(150)),
++            |_| false,
++            |_| panic!("must not start a proxy on an occupied port"),
++            Duration::ZERO,
++        );
++        assert_eq!(out, None);
++    }
++
++    #[test]
++    fn non_rtk_http_server_is_silent_when_rtk_was_not_set_up() {
++        for status in ["200 OK", "401 Unauthorized", "404 Not Found"] {
++            let (_listener, addr, responder) = http_gateway(status);
++            let out = ensure_proxy_impl(
++                &format!("http://{addr}"),
++                |addr| probe(addr, Duration::from_secs(2)),
++                |addr| is_listening(addr, Duration::from_secs(2)),
++                |_| false,
++                |_| panic!("must not start a proxy over a gateway returning {status}"),
++                Duration::ZERO,
++            );
++            responder.join().expect("gateway responder");
++            assert_eq!(out, None, "gateway returning {status}");
++        }
++    }
++
++    #[test]
++    fn hung_daemon_warns_when_settings_name_its_address() {
++        let tmp = test_isolation::tempdir();
++        with_claude_dir_override(&tmp, |claude_dir| {
++            let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind daemon");
++            let addr = listener.local_addr().expect("daemon address");
++            let url = format!("http://{addr}");
++            write_base_url(claude_dir, &url);
++            let out = ensure_proxy_impl(
++                &url,
++                |addr| probe(addr, Duration::from_millis(150)),
++                |addr| is_listening(addr, Duration::from_millis(150)),
++                rtk_set_up_for,
++                |_| panic!("must not start a proxy on an occupied port"),
++                Duration::ZERO,
++            );
++            let msg = out.expect("a port RTK was set up for must not go quiet");
++            assert!(msg.contains(&url), "{msg}");
++            assert!(msg.contains("not answering as the RTK proxy"), "{msg}");
++            assert!(msg.contains(&format!("--bind {addr}")), "{msg}");
++        });
++    }
++
++    #[test]
++    fn another_service_warns_when_rtk_proxy_bind_names_its_address() {
++        let tmp = test_isolation::tempdir();
++        with_claude_dir_override(&tmp, |_| {
++            let (_listener, addr, responder) = http_gateway("200 OK");
++            let bind = addr.to_string();
++            let out = user_env::with_vars(&[("RTK_PROXY_BIND", Some(bind.as_str()))], || {
++                ensure_proxy_impl(
++                    &format!("http://{addr}"),
++                    |addr| probe(addr, Duration::from_secs(2)),
++                    |addr| is_listening(addr, Duration::from_secs(2)),
++                    rtk_set_up_for,
++                    |_| panic!("must not start a proxy over another service"),
++                    Duration::ZERO,
++                )
++            });
++            responder.join().expect("gateway responder");
++            let msg = out.expect("a port RTK was set up for must not go quiet");
++            assert!(msg.contains("not answering as the RTK proxy"), "{msg}");
++        });
++    }
++
++    #[test]
++    fn setup_is_read_from_settings_and_rtk_proxy_bind_only() {
++        let tmp = test_isolation::tempdir();
++        with_claude_dir_override(&tmp, |claude_dir| {
++            let session = addrs_of("http://127.0.0.1:8080");
++            assert!(
++                !rtk_set_up_for(&session),
++                "the default port alone must not claim a gateway"
++            );
++
++            let bound = |bind, addrs: &[String]| {
++                user_env::with_vars(&[("RTK_PROXY_BIND", Some(bind))], || rtk_set_up_for(addrs))
++            };
++            assert!(bound(" 127.0.0.1:8080 ", &session));
++            assert!(bound("localhost:8080", &session));
++            assert!(!bound("127.0.0.1:8580", &session));
++            assert!(!bound("", &session));
++
++            write_base_url(claude_dir, "http://localhost:8080/");
++            assert!(rtk_set_up_for(&session));
++            assert!(rtk_set_up_for(&addrs_of("http://[::1]:8080")));
++            assert!(!rtk_set_up_for(&addrs_of("http://127.0.0.1:8580")));
++
++            write_base_url(claude_dir, "https://api.anthropic.com");
++            assert!(!rtk_set_up_for(&session));
++        });
++    }
++
++    #[test]
++    fn localhost_gateway_on_ipv6_only_is_never_replaced() {
++        let only_ipv6 = |addr: &str| addr == "[::1]:8580";
++        let silent = ensure_proxy_impl(
++            "http://localhost:8580/v1",
++            |_| false,
++            only_ipv6,
++            |_| false,
++            |_| panic!("must not start a proxy while [::1] takes the requests"),
++            Duration::ZERO,
++        );
++        assert_eq!(silent, None);
++
++        let warned = ensure_proxy_impl(
++            "http://localhost:8580/v1",
++            |_| false,
++            only_ipv6,
++            |_| true,
++            |_| panic!("must not start a proxy while [::1] takes the requests"),
++            Duration::ZERO,
++        );
++        let msg = warned.expect("a port RTK was set up for must not go quiet");
++        assert!(msg.contains("not answering as the RTK proxy"), "{msg}");
++    }
++
++    #[test]
++    fn localhost_daemon_on_ipv6_only_counts_as_running() {
++        let out = ensure_proxy_impl(
++            "http://localhost:8580",
++            |addr| addr == "[::1]:8580",
++            |_| panic!("the health response already confirms a listener"),
++            |_| panic!("a daemon that answers needs no setup check"),
++            |_| panic!("must not spawn when the daemon answers"),
++            Duration::ZERO,
++        );
++        assert_eq!(out, None);
++    }
++
++    #[test]
++    fn localhost_sees_a_real_ipv6_listener() {
++        let Ok(listener) = std::net::TcpListener::bind("[::1]:0") else {
++            return; // No IPv6 loopback on this machine.
++        };
++        let port = listener.local_addr().expect("gateway address").port();
++        let out = ensure_proxy_impl(
++            &format!("http://localhost:{port}"),
++            |addr| probe(addr, Duration::from_millis(150)),
++            |addr| is_listening(addr, Duration::from_millis(150)),
++            |_| false,
++            |_| panic!("must not start a proxy while [::1] takes the requests"),
++            Duration::ZERO,
++        );
++        assert_eq!(out, None);
++    }
++
+     #[test]
+     fn dead_daemon_is_started_and_reported() {
+         let calls = Cell::new(0usize);
+@@ -153,6 +395,8 @@ mod tests {
+                 calls.set(calls.get() + 1);
+                 calls.get() > 1
+             },
++            |_| false,
++            |_| panic!("a free port needs no setup check"),
+             |_| Ok(()),
+             Duration::from_millis(200),
+         );
+@@ -167,6 +411,8 @@ mod tests {
+         ensure_proxy_impl(
+             "http://localhost:8580/v1",
+             |_| false,
++            |_| false,
++            |_| panic!("a free port needs no setup check"),
+             |addr| {
+                 *spawned_on.borrow_mut() = addr.to_string();
+                 Ok(())
+@@ -181,6 +427,8 @@ mod tests {
+         let out = ensure_proxy_impl(
+             "http://127.0.0.1:8080",
+             |_| false,
++            |_| false,
++            |_| panic!("a free port needs no setup check"),
+             |_| Ok(()),
+             Duration::ZERO,
+         );
+@@ -193,6 +441,8 @@ mod tests {
+         let out = ensure_proxy_impl(
+             "http://127.0.0.1:8080",
+             |_| false,
++            |_| false,
++            |_| panic!("a free port needs no setup check"),
+             |_| anyhow::bail!("binary missing"),
+             Duration::ZERO,
+         );
+diff --git a/src/lib.rs b/src/lib.rs
+index 0d01017e..262fac9d 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -3718,7 +3718,8 @@ fn run_cli() -> Result<i32> {
+                     return Ok(2);
+                 };
+                 match path.decide(&raw) {
+-                    HookDecision::AllowRewrite(rewritten) | HookDecision::AskRewrite(rewritten) => {
++                    HookDecision::AllowRewrite(rewritten)
++                    | HookDecision::AskRewrite(rewritten, _) => {
+                         println!("{}", rewritten);
+                         0
+                     }

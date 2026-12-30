@@ -1,0 +1,40 @@
+# Shipped competitor: rtk, run only as an external binary built from the
+# pinned commit inside the container and registered with `rtk init -g`
+# against the cell's sandboxed HOME / CLAUDE_CONFIG_DIR. Never vendored:
+# the CLI is Apache-2.0, but the default build links the BUSL-1.1 engine.
+schema_version = 1
+id = "rtk"
+title = "rtk v0.49.0 via rtk init -g (external binary)"
+kind = "competitor"
+family = "descriptive"
+hosts = ["claude-code"]
+install_method = "vendor"
+
+[injection]
+kind = "none"
+
+[vendor]
+name = "rtk"
+version = "0.49.0"
+sha = "fcc2eb0"
+license = "Apache-2.0 CLI; the default build links the BUSL-1.1 rtk-engine (external binary only)"
+source = "OWNER: canonical rtk repository URL at fcc2eb0"
+run_as = "external_binary"
+vendored = false
+verified = false
+install = { claude-code = [
+  "git clone --no-checkout ${SOURCE} ${VENDOR_ROOT}/src/rtk",
+  "git -C ${VENDOR_ROOT}/src/rtk checkout --detach fcc2eb0",
+  "cargo build --release --locked --manifest-path ${VENDOR_ROOT}/src/rtk/Cargo.toml",
+  "install -m 0755 ${VENDOR_ROOT}/src/rtk/target/release/rtk ${VENDOR_ROOT}/bin/rtk",
+  "per cell: PATH=${VENDOR_ROOT}/bin:$PATH rtk init -g (HOME and CLAUDE_CONFIG_DIR are the cell's sandbox)",
+] }
+post_cell = { "rtk_gain.txt" = "rtk gain" }
+uninstall = ["rm -rf ${VENDOR_ROOT}/src/rtk ${VENDOR_ROOT}/bin/rtk"]
+
+[activation]
+threshold = 0.90
+probes = [
+  { kind = "bash_prefix", prefix = "rtk ", min_count = 1, note = "at least one PreToolUse rewrite reached the transcript" },
+  { kind = "post_cell_regex", file = "rtk_gain.txt", pattern = "(?i)saved[^0-9\\n]*([0-9][0-9,]*)", example = "Tokens saved: 1,234", min_value = 0, verified = false, note = "`rtk gain` must report saved > 0; pin its output format from the wiring check" },
+]

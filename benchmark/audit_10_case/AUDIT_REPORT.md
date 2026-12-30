@@ -5,6 +5,17 @@
 > [`LATEST_6_ARM_REPORT.md`](LATEST_6_ARM_REPORT.md); use that report for
 > current public numbers. Older transition artifacts remain local and are not
 > part of the public source snapshot.
+>
+> **Status: exploratory, in-sample. Corrected on 2026-11-03.** The published
+> totals (Normal 814,127, TokenMe 756,177, -7.12%) can no longer be reproduced
+> from the raw JSONL in `runs_luna/` (owner-machine only): in all three arms the
+> `rtk_routes` usage file was written 10-23 s after its `result.json`, so two
+> runner invocations wrote to one artifact directory. The table below now shows
+> the on-disk totals (Normal 836,810, Caveman 941,258, TokenMe 751,435, TokenMe
+> -10.20%). Per-task, per-stratum, tool-output and bootstrap figures further
+> down are the original published values and were not re-derived. See C18 in
+> [CLAIMS.md](../../CLAIMS.md).
+> <!-- evidence: benchmark/evidence/claims_audit.json#stats.audit_report_runs_luna class=recomputed-historic -->
 
 Tanggal run lokal: 15 Agustus 2026. Repo yang diaudit: `C:\Users\Pc\Downloads\tokenme`. Repo Caveman: `C:\Users\Pc\Downloads\caveman-main`.
 
@@ -39,40 +50,47 @@ Setiap cell menyimpan prompt, raw JSONL, stderr, final response, copied workspac
 
 ## 2. Hasil live provider telemetry
 
+Raw on-disk totals, recomputed on 2026-11-03 (in-sample, one batch). The
+original published row values were Normal 814,127, Caveman 925,572 and
+TokenMe 756,177.
+<!-- evidence: benchmark/evidence/claims_audit.json#runs.runs_luna.arms class=recomputed-historic -->
+
 | Arm | Sesi lengkap | Input | Cache read | Cache write | Fresh input | Reasoning | Output | Total | Quality predicate | Estimasi Luna* |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Normal | 10/10 | 800,664 | 644,352 | 0 | 156,312 | 1,998 | 13,463 | 814,127 | 10/10 | $0.060305 |
-| Caveman skill | 10/10 | 913,062 | 741,376 | 0 | 171,686 | 2,158 | 12,510 | 925,572 | 10/10 | $0.064177 |
-| TokenMe | 10/10 | 744,249 | 591,872 | 0 | 152,377 | 2,314 | 11,928 | 756,177 | 10/10 | $0.056626 |
+| Normal | 10/10 | 823,381 | 672,512 | 0 | 150,869 | 2,011 | 13,429 | 836,810 | 10/10 | $0.059739 |
+| Caveman skill | 10/10 | 928,544 | 751,616 | 0 | 176,928 | 2,284 | 12,714 | 941,258 | 10/10 | $0.065675 |
+| TokenMe | 10/10 | 739,038 | 570,624 | 0 | 168,414 | 2,292 | 12,397 | 751,435 | 10/10 | $0.059972 |
 
 `*` Formula: uncached input × $0.20/MTok + cache-read × $0.02/MTok + cache-write × $0.25/MTok + output × $1.20/MTok. Harga diambil dari [halaman resmi GPT-5.6 Luna](https://developers.openai.com/api/docs/models/gpt-5.6-luna); sesi Codex lokal ini bukan API invoice.
 
-Perubahan terhadap Normal (positif berarti lebih rendah):
+Perubahan terhadap Normal, dihitung ulang dari raw JSONL (negatif berarti lebih rendah; in-sample, satu batch):
+<!-- evidence: benchmark/evidence/claims_audit.json#runs.runs_luna class=recomputed-historic -->
+- **TokenMe:** total −10.20%, input −10.24%, fresh input +11.63%, output −7.68%, estimasi cost +0.39%.
+- **Caveman skill:** total **+12.48% lebih tinggi**, input +12.77%, fresh input +17.27%, output −5.32%, estimasi cost +9.94% lebih tinggi.
+- Reasoning output TokenMe naik 13.97% (2,292 vs 2,011). Ia tidak boleh dianggap sebagai saving tambahan; reasoning sudah berada di dalam output provider.
+- Angka yang dulu dipublikasikan (TokenMe total −7.12%, Caveman +13.69%) tidak bisa direproduksi dari file raw.
 
-- **TokenMe:** total −7.12%, input −7.05%, fresh input −2.52%, output −11.40%, estimasi cost −6.10%.
-- **Caveman skill:** total **+13.69% lebih tinggi**, input +14.04%, fresh input +9.84%, output −7.08%, estimasi cost +6.42% lebih tinggi.
-- Reasoning output TokenMe naik 15.82% (2,314 vs 1,998). Ia tidak boleh dianggap sebagai saving tambahan; reasoning sudah berada di dalam output provider.
-
-Tool-output chars turun (Normal 73,824; Caveman 57,736; TokenMe 51,873), tetapi jumlah `item.completed` command naik (Normal 28; Caveman 32; TokenMe 33). Ini menjelaskan mengapa kompresi/ketelitian output lokal tidak otomatis menjadi penghematan bill: extra turn, re-read, dan hidden/system context tetap dominan.
+Published, not re-derived (in-sample): tool-output chars turun (Normal 73,824; Caveman 57,736; TokenMe 51,873), tetapi jumlah `item.completed` command naik (Normal 28; Caveman 32; TokenMe 33). Ini menjelaskan mengapa kompresi/ketelitian output lokal tidak otomatis menjadi penghematan bill: extra turn, re-read, dan hidden/system context tetap dominan. <!-- evidence: benchmark/evidence/claims_audit.json#stats.audit_report_runs_luna class=recomputed-historic -->
 
 Ada transient tool-router errors di stderr yang tidak menggagalkan final predicate: Normal 5 event pada 3 cell, Caveman 5 pada 4 cell, TokenMe 2 pada 2 cell. Runner saat ini menilai workspace/final result, bukan retry/error tax; angka ini harus masuk ke net-saving metric berikutnya.
 
-Paired bootstrap dari runner:
-
+Paired bootstrap dari runner (published values from the non-reproducible table; in-sample):
+<!-- evidence: benchmark/evidence/claims_audit.json#stats.audit_report_runs_luna class=recomputed-historic -->
 - TokenMe total delta mean −5,795 token, tetapi median +257.5 dan 95% CI mean [−29,155, +14,851]. Jadi aggregate −7.12% adalah hasil task pack, bukan bukti universal.
 - TokenMe output delta mean −153.5 token; 95% CI [−290, −15] pada pack ini.
 - Price-sheet cost delta CI juga melintasi nol.
 
 ## 3. Pola per task dan diagnosis
 
-TokenMe menang total pada `prose_release` (−61.61%), `pony_strip_version` (−28.03%), `rtk_errors` (−20.87%), dan `rtk_redact` (−20.18%). Ia kalah pada `prose_api` (+141.66%), `pony_csv_column` (+46.67%), `prose_arch` (+27.27%), `pony_dedupe` (+1.88%), `rtk_routes` (+0.32%), dan `prose_security` (+0.44%).
+Published per-task values, not re-derived (in-sample). TokenMe menang total pada `prose_release` (−61.61%), `pony_strip_version` (−28.03%), `rtk_errors` (−20.87%), dan `rtk_redact` (−20.18%). Ia kalah pada `prose_api` (+141.66%), `pony_csv_column` (+46.67%), `prose_arch` (+27.27%), `pony_dedupe` (+1.88%), `rtk_routes` (+0.32%), dan `prose_security` (+0.44%). <!-- evidence: benchmark/evidence/claims_audit.json#stats.audit_report_runs_luna class=recomputed-historic -->
 
-Regresi paling jelas adalah `prose_api`: router TokenMe membaca kata “api” sebagai sinyal code dan menambahkan layer code/tool policy. Sesi TokenMe melakukan 5 shell calls dan berakhir 92,461 token, dibanding Normal 2 shell calls dan 38,261 token. Ini bukan kegagalan model memahami API; ini kegagalan **route economics**. Kata “run one focused check” juga memicu layer tools pada helper tasks yang sebenarnya tidak memerlukan command-output compression.
+Regresi paling jelas adalah `prose_api`: router TokenMe membaca kata “api” sebagai sinyal code dan menambahkan layer code/tool policy. Sesi TokenMe melakukan 5 shell calls dan berakhir 92,461 token, dibanding Normal 2 shell calls dan 38,261 token. Ini bukan kegagalan model memahami API; ini kegagalan **route economics**. (Published, in-sample.)
+<!-- evidence: benchmark/evidence/claims_audit.json#stats.audit_report_runs_luna class=recomputed-historic --> Kata “run one focused check” juga memicu layer tools pada helper tasks yang sebenarnya tidak memerlukan command-output compression.
 
 **Post-benchmark fix:** `tokenme/router.py` sekarang v4 mengenali read-only prose deliverables (final report, fixed headings, `do not modify`) dan menekan layer code/tool kecuali ada implementation verb atau noisy-output signal. Regression tests memastikan `prose_api` dan `prose_security` menjadi `[layer1-prose]`, sementara implementation/RTK tasks tetap mendapat layer yang diperlukan. Angka 10-case di atas adalah hasil router v3 sebelum fix ini; belum diklaim sebagai hasil rerun v4.
 
-Per stratum:
-
+Per stratum (published values, not re-derived; in-sample):
+<!-- evidence: benchmark/evidence/claims_audit.json#stats.audit_report_runs_luna class=recomputed-historic -->
 | Stratum | Normal | Caveman | TokenMe |
 |---|---:|---:|---:|
 | Bash/RTK-heavy | 329,264 | 330,007 | **280,673 (−14.76%)** |
@@ -83,6 +101,8 @@ Per stratum:
 
 Riset JetBrains mengukur tool pada model, harness, dan counter yang berbeda. Karena itu angka tidak boleh dicampur sebagai satu leaderboard.
 
+Angka JetBrains di bawah adalah kutipan pihak ketiga yang tidak kami jalankan ulang; angka audit kami sendiri di daftar ini adalah exploratory, in-sample (Caveman total memakai nilai lama yang tidak bisa direproduksi).
+<!-- evidence: benchmark/evidence/claims_audit.json#external.jetbrains_2026_07 class=exploratory -->
 1. [Caveman: “Does Speaking to Agents Like Cavemen Really Save 65%?”](https://blog.jetbrains.com/ai/2026/07/speak-to-ai-agents-like-cavemen-tosave-tokens/) memisahkan klaim iklan 65% dari paired Claude Code benchmark: forced activation menghasilkan sekitar 8.5% output-token saving pada 82 task, tanpa quality degradation yang terdeteksi. JetBrains juga menunjukkan cost total dapat terbalik karena satu long-context outlier. Audit Luna kita melihat Caveman skill output −7.08% tetapi total +13.69% karena policy panjang dan perilaku sesi.
 2. [RTK: “Does rtk skill really cut agent tokens by 60–90%?”](https://blog.jetbrains.com/ai/2026/07/rtk-claude-code-token-savings/) menemukan +7.6% median cost pada low effort dan sekitar 0% pada high effort, sambil menunjukkan scoreboard RTK menghitung counterfactual chars/4 dan raw output yang sebagian sudah dipotong host. Audit kita **tidak menjalankan RTK binary sebagai arm**; kasus Bash/RTK-heavy hanya dipakai sebagai stress stratum untuk Normal/Caveman/TokenMe. Jadi tidak ada klaim RTK-vs-TokenMe baru dari run ini.
 3. [Ponytail: “Does It Really Cut Agent Code by 54%?”](https://blog.jetbrains.com/ai/2026/07/ponytail-skill-claude-tested/) melaporkan −15% code dan −10.3% cost pada 80 paired task, dengan efek terkonsentrasi pada task yang memang over-build. Audit kita **tidak menjalankan Ponytail sebagai arm**; tiga kasus over-build hanya menguji apakah policy TokenMe/Normal/Caveman ikut menghasilkan pola yang sama. Karena itu angka Ponytail yang sah di sini adalah angka JetBrains, bukan hasil re-run kita.

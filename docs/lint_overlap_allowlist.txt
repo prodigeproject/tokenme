@@ -1,0 +1,11 @@
+# Reviewed allowlist for bench/lint_overlap.py (P1-6).
+#
+# One normalised 5-word n-gram per line (lowercase, punctuation removed).
+# An n-gram listed here may appear both in a default-active router/prompt/
+# policy literal and in a dev or sealed ticket. Add only ordinary phrasing
+# that carries no ticket-specific intent (for example "do not change the
+# public"), and note who reviewed it and why. Never add a phrase that a
+# router pattern uses to pick a task mode.
+#
+# Currently empty: the default router and prompt share no 5-gram with any
+# dev or sealed ticket.

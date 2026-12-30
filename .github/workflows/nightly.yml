@@ -1,0 +1,178 @@
+# TokenMe nightly (P0-1): mutation ratchet, long stress, and a host-hygiene
+# snapshot of each runner. Release gates read these runs (docs/RELEASE_CHECKLIST.md).
+name: nightly
+
+on:
+  schedule:
+    - cron: "17 3 * * *"     # daily
+    - cron: "41 4 * * 0"     # weekly (Sunday): adds the Windows mutation run
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUTF8: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  mutation:
+    # 18 audit-targeted mutants plus a fixed-seed random sample. The ratchet
+    # floors live in repository variables so raising them needs no code
+    # change: MUTATION_MIN_KILLED (targeted; default 18, all killed locally on
+    # 2026-11-03) and
+    # MUTATION_MIN_SCORE (random, target 0.75). They only ever go up.
+    # Ubuntu nightly; Windows joins on the weekly schedule and manual runs.
+    name: mutation (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON((github.event.schedule == '41 4 * * 0' || github.event_name == 'workflow_dispatch') && '["ubuntu-latest", "windows-latest"]' || '["ubuntu-latest"]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: targeted mutants
+        shell: bash
+        run: >
+          python tests/mutation/run_mutants.py --targeted
+          --json mutation-targeted.json
+          --min-killed "${{ vars.MUTATION_MIN_KILLED || '18' }}"
+      - name: invariant mutants (P0-6)
+        # Runs its own unmutated baseline: without one, a suite that already
+        # fails would count every mutant (even a no-op) as killed.
+        if: always()
+        shell: bash
+        run: >
+          python tests/mutation/run_mutants.py --targeted
+          --mutants tests/mutation/invariant_mutants.json
+          --json mutation-invariants.json --min-killed 4
+      - name: random mutants
+        if: always()
+        shell: bash
+        run: >
+          python tests/mutation/run_mutants.py --random 60 --seed 0
+          --json mutation-random.json
+          --min-score "${{ vars.MUTATION_MIN_SCORE || '0' }}"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-${{ matrix.os }}
+          path: mutation-*.json
+          if-no-files-found: ignore
+
+  stress:
+    # TM-14 nightly: 10 runs of 16 processes x 400 events, plus the 2,000
+    # payload hook fuzz per shell (the 10,000-payload fuzz is deferred until
+    # the fuzz count is configurable).
+    name: stress (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - shell: bash
+        env:
+          TOKENME_HOME: ${{ runner.temp }}/tokenme-home
+          TOKENME_STRESS: "1"
+          TOKENME_STRESS_RUNS: "10"
+        run: |
+          python -m unittest discover -s tests -p "test_concurrency.py" -v
+          python -m unittest discover -s tests -p "test_hook_commands.py" -v
+
+  hostcheck:
+    # Read-only snapshot of how each runner resolves Python. Informational:
+    # the gate (--assert-clean) applies to the maintainer machine.
+    name: hostcheck (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - shell: bash
+        run: python scripts/hostcheck.py --out hostcheck-${{ matrix.os }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hostcheck-${{ matrix.os }}
+          path: hostcheck-${{ matrix.os }}.json
+
+  host-probe:
+    # P1-1: re-probe the pinned Claude Code build and fail, naming the probe,
+    # when a result differs from tests/fixtures/host/. Every probe is a paid
+    # session, so this runs only when the owner sets TOKENME_LIVE_PROBES=1 and
+    # the ANTHROPIC_API_KEY secret. Not run yet (see docs/host-conformance.md).
+    name: host probe (claude-code ${{ vars.TOKENME_PROBE_HOST_VERSION || '2.1.123' }})
+    if: vars.TOKENME_LIVE_PROBES == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - shell: bash
+        run: npm install -g "@anthropic-ai/claude-code@${{ vars.TOKENME_PROBE_HOST_VERSION || '2.1.123' }}"
+      - shell: bash
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TOKENME_SPIKE_ALLOW_SPEND: "1"
+        run: |
+          python scripts/host_spike/run_spike.py --live --out spike-out
+          python scripts/host_spike/run_spike.py --compare spike-out --against "tests/fixtures/host/claude-code-${{ vars.TOKENME_PROBE_HOST_VERSION || '2.1.123' }}"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: host-probe
+          path: spike-out
+          if-no-files-found: ignore
+
+  live-smoke:
+    # P1-2: `claude -p --plugin-dir .` must record >= 1 event keyed by that
+    # run's session_id. Paid; same opt-in as host-probe. windows-latest has
+    # Git Bash; the "no Git Bash" cell hides it from PATH.
+    name: live smoke (${{ matrix.cell }})
+    if: vars.TOKENME_LIVE_PROBES == '1'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {cell: linux, os: ubuntu-latest, hide_git_bash: "0"}
+          - {cell: macos, os: macos-latest, hide_git_bash: "0"}
+          - {cell: windows-git-bash, os: windows-latest, hide_git_bash: "0"}
+          - {cell: windows-no-git-bash, os: windows-latest, hide_git_bash: "1"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - shell: bash
+        run: npm install -g "@anthropic-ai/claude-code@${{ vars.TOKENME_PROBE_HOST_VERSION || '2.1.123' }}"
+      - shell: bash
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TOKENME_SMOKE_ALLOW_SPEND: "1"
+          TOKENME_SMOKE_HIDE_GIT_BASH: ${{ matrix.hide_git_bash }}
+        run: python scripts/live_smoke_claude.py --plugin-dir . --json live-smoke-${{ matrix.cell }}.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-smoke-${{ matrix.cell }}
+          path: live-smoke-*.json
+          if-no-files-found: ignore
